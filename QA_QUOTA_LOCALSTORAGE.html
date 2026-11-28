@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Bv75oVl0l6T2F37N6nE+H4SeUD6kPbQZVuZgjRrdMaQ='; style-src 'sha256-cogctmGRYOsocv7Aua8nEaUg7tKilP1EyHtSdx/asY8='; base-uri 'none'; form-action 'none'"><title>QA A5.5.3.1 — Quota LocalStorage</title><style>body{font-family:system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;line-height:1.55;color:#1b1b1b;background:#fff}h1{font-size:1.5rem}button{font:inherit;padding:.55rem .8rem;margin:.4rem .25rem .4rem 0}p[role=status]{white-space:pre-wrap;border:1px solid #666;padding:1rem}label{display:block}button:focus-visible,input:focus-visible{outline:3px solid #2463ba;outline-offset:3px}</style></head><body><main><h1>QA A5.5.3.1 — Quota LocalStorage</h1><p><strong>Somente laboratório isolado:</strong> origem HTTP/HTTPS segura e perfil descartável, sem dados reais. Este instrumento pode impedir temporariamente gravações do VIVO NOTE no LocalStorage da mesma origem. Não testa quota IndexedDB.</p><p>Ele escreve apenas uma chave própria, limitada a 6 Mi unidades de texto, e nunca limpa o armazenamento inteiro. Mantenha esta aba disponível para liberar o preenchimento.</p><label><input type="checkbox" id="confirm"> Confirmo que estou em ambiente descartável e que todos os dados são de teste.</label><div><button type="button" id="fill" disabled>Preencher até a quota</button><button type="button" id="release">Liberar preenchimento QA</button><button type="button" id="inspect">Conferir estado</button></div><p id="report" role="status" aria-live="polite">Conferindo…</p><p>Ao terminar, libere o preenchimento antes de recarregar a aplicação. A remoção da chave não salva automaticamente rascunhos já existentes; faça uma nova edição ou salve fisicamente e confira.</p></main><script>
+(() => {
+  "use strict";
+  const key = "qa-vivo-a5531-filler-952db7b9";
+  const marker = "QA_A5531_FILLER:";
+  const limit = 6 * 1024 * 1024;
+  const step = 64;
+  const confirm = document.getElementById("confirm");
+  const fill = document.getElementById("fill");
+  const release = document.getElementById("release");
+  const report = document.getElementById("report");
+  const supported = isSecureContext && ["http:", "https:"].includes(location.protocol);
+  const display = (message) => { report.textContent = message; };
+  const readOwn = () => {
+    const value = localStorage.getItem(key);
+    if (value !== null && !value.startsWith(marker)) throw new Error("Chave QA ocupada por valor desconhecido; nenhuma alteração permitida.");
+    return value;
+  };
+  const inspect = () => {
+    try {
+      if (!supported) throw new Error("Use uma origem segura HTTP/HTTPS exclusiva de QA.");
+      const value = readOwn();
+      display(value === null ? "Nenhum preenchimento QA ativo." : `Preenchimento QA ativo: ${value.length} unidades UTF-16. Libere ao terminar.`);
+    } catch (error) { display(`${error.name}: ${error.message}`); }
+  };
+  fill.addEventListener("click", () => {
+    if (!supported || !confirm.checked) return;
+    let low = 0;
+    try {
+      if (readOwn() !== null) { display("Já existe preenchimento QA; libere-o antes de repetir."); return; }
+      const write = (size) => {
+        const value = marker + "Q".repeat(size);
+        localStorage.setItem(key, value);
+        if (localStorage.getItem(key) !== value) throw new Error("Readback da chave QA divergente.");
+      };
+      // Uma escrita mínima bem-sucedida distingue a sondagem de uma recusa inicial.
+      write(0);
+      let high = limit;
+      let quotaSeen = false;
+      try { write(high); low = high; }
+      catch (error) { if (error.name !== "QuotaExceededError") throw error; quotaSeen = true; }
+      if (!quotaSeen) {
+        display(`Limite de segurança atingido (${limit} unidades de preenchimento), sem QuotaExceededError. Teste inconclusivo. Libere o preenchimento.`);
+        return;
+      }
+      // Manter o último valor confirmado, sem limpar outras chaves.
+      while (high - low > step) {
+        const mid = Math.floor((low + high) / 2);
+        try { write(mid); low = mid; }
+        catch (error) { if (error.name !== "QuotaExceededError") throw error; high = mid; }
+      }
+      if (readOwn()?.length !== marker.length + low) throw new Error("Última escrita QA não confirmada.");
+      display(`QuotaExceededError observado após escrita mínima bem-sucedida. Preenchimento confirmado: ${low} unidades de texto, margem da sondagem ≤ ${step} unidades. Não é medida exata de bytes. Mantenha a aba aberta, faça somente os ensaios QA e depois libere.`);
+    } catch (error) { display(`Teste interrompido (${error.name}): ${error.message}. Se houver preenchimento QA, libere-o. Não feche uma nota com rascunho em risco.`); }
+  });
+  release.addEventListener("click", () => {
+    if (!supported) return;
+    try {
+      if (readOwn() !== null) localStorage.removeItem(key);
+      if (localStorage.getItem(key) !== null) throw new Error("Remoção QA não confirmada.");
+      display("Preenchimento QA liberado. Nenhuma chave da aplicação foi removida.");
+    } catch (error) { display(`${error.name}: ${error.message}`); }
+  });
+  document.getElementById("inspect").addEventListener("click", inspect);
+  confirm.addEventListener("change", () => { fill.disabled = !supported || !confirm.checked; });
+  fill.disabled = true;
+  release.disabled = !supported;
+  inspect();
+})();
+</script></body></html>
