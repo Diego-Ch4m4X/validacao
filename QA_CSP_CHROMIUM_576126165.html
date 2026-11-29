@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Ix63E8jpKb5fvOJPFB43MgL7Qsk2k8MNudHxmxFzUi4='; script-src-attr 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>QA CSP — Chromium 576126165</title>
+</head>
+<body>
+<main>
+<h1>QA CSP — Chromium 576126165</h1>
+<p>Diagnóstico independente do VIVO NOTE. Nenhuma biblioteca, acesso a arquivos, conexão externa ou armazenamento é utilizado. O HTML de teste permanece em documentos inertes.</p>
+<p>O controle final cria deliberadamente um evento inline inofensivo no documento ativo. A CSP deve bloqueá-lo. Essa mensagem é esperada somente neste laboratório.</p>
+<button id="run" type="button">Executar diagnóstico</button>
+<pre id="resultado" role="status">Aguardando execução.</pre>
+</main>
+<script>"use strict";
+const run = document.getElementById("run");
+const output = document.getElementById("resultado");
+const events = [];
+let running = false;
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+document.addEventListener("securitypolicyviolation", event => {
+  if (running) events.push({directive: event.effectiveDirective, uri: event.blockedURI});
+});
+run.addEventListener("click", async () => {
+  run.disabled = true;
+  running = true;
+  events.length = 0;
+  const title = document.title;
+  const cases = [
+    ["DOMParser", () => {
+      const doc = new DOMParser().parseFromString('<button onclick="void(0)">QA</button>', "text/html");
+      return doc.defaultView === null && doc.querySelector("button").hasAttribute("onclick");
+    }],
+    ["DOMParser — body", () => {
+      const doc = new DOMParser().parseFromString('<body onload="void(0)"></body>', "text/html");
+      return doc.defaultView === null && doc.body.hasAttribute("onload");
+    }],
+    ["template.innerHTML", () => {
+      const template = document.createElement("template");
+      template.innerHTML = '<button onclick="void(0)">QA</button>';
+      return template.content.ownerDocument.defaultView === null && template.content.firstElementChild.hasAttribute("onclick");
+    }],
+    ["setAttribute em template", () => {
+      const template = document.createElement("template");
+      const element = template.content.ownerDocument.createElement("button");
+      template.content.append(element);
+      element.setAttribute("onclick", "void(0)");
+      return element.ownerDocument.defaultView === null && element.hasAttribute("onclick");
+    }],
+    ["createHTMLDocument", () => {
+      const doc = document.implementation.createHTMLDocument("");
+      const element = doc.createElement("button");
+      doc.body.append(element);
+      element.setAttribute("onclick", "void(0)");
+      return doc.defaultView === null && element.hasAttribute("onclick");
+    }]
+  ];
+  const lines = ["Navegador: " + navigator.userAgent, "Protocolo: " + location.protocol, ""];
+  let valid = true;
+  try {
+    for (const [name, test] of cases) {
+      const start = events.length;
+      let ok = false;
+      try { ok = test(); } catch (error) { lines.push(name + ": " + String(error)); }
+      await sleep(400);
+      const count = events.slice(start).filter(e => e.directive === "script-src-attr").length;
+      valid = valid && ok;
+      lines.push(name + ": " + (ok ? "documento inerte confirmado" : "pré-condição não confirmada") + "; violações CSP = " + count);
+      output.textContent = lines.join("\n");
+    }
+    await sleep(600);
+    const inert = events.filter(e => e.directive === "script-src-attr").length;
+    const start = events.length;
+    const control = document.createElement("button");
+    control.textContent = "Controle interno";
+    document.body.append(control);
+    try {
+      control.setAttribute("onclick", "document.title='QA_CONTROLE_EXECUTADO'");
+      control.click();
+    } finally { control.remove(); }
+    await sleep(600);
+    const positive = events.slice(start).filter(e => e.directive === "script-src-attr").length;
+    const intact = document.title === title;
+    document.title = title;
+    lines.push("", "Violações em documentos inertes: " + inert,
+      "Controle positivo em documento ativo: " + positive + " violação(ões)",
+      "Título preservado: " + (intact ? "SIM" : "NÃO"));
+    const other = events.filter(e => e.directive !== "script-src-attr").length;
+    const status = !valid || !intact || !positive || other ? "INCONCLUSIVO — controle/pré-condição inválidos" : inert ? "RISK_REPRODUCED — diagnóstico CSP sem contexto de navegação" : "NOT_REPRODUCED — nenhum diagnóstico CSP inerte observado";
+    lines.push("", "Resultado: " + status, "", "O controle positivo produz uma mensagem CSP deliberada. Não é falha do VIVO NOTE.");
+    output.textContent = lines.join("\n");
+  } catch (error) { output.textContent = lines.join("\n") + "\nINCONCLUSIVO: " + String(error); }
+  finally { running = false; run.disabled = false; }
+});
+</script>
+</body>
+</html>
