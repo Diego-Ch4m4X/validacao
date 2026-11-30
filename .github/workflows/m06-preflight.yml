@@ -1,0 +1,79 @@
+name: M06 public preflight (no product)
+on:
+  push:
+    branches: [qa-m06-preflight]
+    paths: ['.github/workflows/m06-preflight.yml']
+  workflow_dispatch:
+permissions: {}
+jobs:
+  fastdom:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Verify official npm archive and recover license
+        shell: bash
+        run: |
+          set -euo pipefail
+          work=$(mktemp -d)
+          trap 'rm -rf -- "$work"' EXIT
+          curl -fsSL --proto '=https' --proto-redir '=https' --max-time 90 https://registry.npmjs.org/fastdom/-/fastdom-1.0.12.tgz -o "$work/fastdom.tgz"
+          python3 - "$work/fastdom.tgz" <<'PY'
+          import base64, hashlib, json, sys, tarfile
+          from pathlib import Path
+          raw = Path(sys.argv[1]).read_bytes()
+          digest = base64.b64encode(hashlib.sha512(raw).digest()).decode()
+          assert digest == 'LB+xjSTEbjHE1cWsxu+tN2Xqr1kpi+V9aADI7sVM5ZMaXyYGPHULQMzpJMYqOTULK/73pUkWVzzObFRBkPr+hg==', 'SRI mismatch'
+          print('SRI SHA-512 PASS:', digest)
+          with tarfile.open(sys.argv[1], 'r:gz') as t:
+              members = [m for m in t.getmembers() if m.isfile()]
+              def read(name):
+                  matches = [m for m in members if m.name.lower() == name.lower()]
+                  assert len(matches) == 1 and matches[0].size < 1048576
+                  return t.extractfile(matches[0]).read()
+              package = json.loads(read('package/package.json'))
+              assert package['name'] == 'fastdom' and package['version'] == '1.0.12' and package['license'] == 'MIT'
+              readme = read('package/README.md')
+              print('README SHA-256:', hashlib.sha256(readme).hexdigest())
+              lines = readme.decode('utf-8').splitlines()
+              starts = [i for i, line in enumerate(lines) if line.strip().lower() in ('## license', '### license', '# license')]
+              assert len(starts) == 1, 'License heading not unique'
+              license_text = '\n'.join(lines[starts[0]:])
+              assert 'Permission is hereby granted' in license_text and 'THE SOFTWARE IS PROVIDED' in license_text and 'Wilson Page' in license_text
+              print('BEGIN OFFICIAL LICENSE SECTION\n' + license_text + '\nEND OFFICIAL LICENSE SECTION')
+          PY
+  nu-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - name: Validate only synthetic HTML over HTTP
+        shell: bash
+        run: |
+          set -euo pipefail
+          work=$(mktemp -d)
+          pid=''
+          trap 'if [[ -n "$pid" ]]; then kill "$pid" 2>/dev/null || true; fi; rm -rf -- "$work"' EXIT
+          curl -fsSL --proto '=https' --proto-redir '=https' --max-time 120 https://github.com/validator/validator/releases/download/latest/vnu.jar -o "$work/vnu.jar"
+          printf '%s  %s\n' 'b9f00d0500e39e7550c527aa650f4486635d1e4f511b41a04c06b03b82e49dc4' "$work/vnu.jar" | sha256sum -c -
+          mkdir "$work/site"
+          printf '%s\n' '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>QA</title></head><body><p>QA</p></body></html>' > "$work/site/good.html"
+          printf '%s\n' '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>QA</title></head><body><p id="x">A</p><p id="x">B</p></body></html>' > "$work/site/bad.html"
+          python3 -m http.server 18754 --bind 127.0.0.1 --directory "$work/site" > "$work/server.log" 2>&1 &
+          pid=$!
+          ready=0
+          for _ in {1..20}; do if curl -fsS --max-time 2 -o /dev/null http://127.0.0.1:18754/good.html; then ready=1; break; fi; sleep 1; done
+          [[ "$ready" == 1 ]]
+          java -jar "$work/vnu.jar" --version
+          java -jar "$work/vnu.jar" --stdout --format json --Werror http://127.0.0.1:18754/good.html > "$work/good.json"
+          cat "$work/good.json"
+          set +e
+          java -jar "$work/vnu.jar" --stdout --format json --Werror http://127.0.0.1:18754/bad.html > "$work/bad.json"
+          rc=$?
+          set -e
+          cat "$work/bad.json"
+          python3 - "$work/good.json" "$work/bad.json" "$rc" <<'PY'
+          import json, sys
+          good, bad = (json.load(open(p, encoding='utf-8'))['messages'] for p in sys.argv[1:3])
+          assert not any(m.get('type') == 'error' or m.get('subType') == 'warning' for m in good)
+          assert int(sys.argv[3]) != 0 and any(m.get('type') == 'error' and 'duplicate id' in m.get('message','').lower() for m in bad)
+          print('NU SYNTHETIC POSITIVE AND NEGATIVE CONTROLS PASS')
+          PY
