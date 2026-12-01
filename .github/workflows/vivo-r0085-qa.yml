@@ -1,0 +1,578 @@
+name: VIVO NOTE R0085 — catálogo externo nativo (sem deploy)
+'on':
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+    - name: Catálogo e APIs nativas — laboratório
+      id: probe
+      continue-on-error: true
+      shell: bash
+      run: |
+        set -euo pipefail
+        cd "$RUNNER_TEMP"
+        mkdir -p r0085-lab
+        cd r0085-lab
+        cat > real-codec.mjs <<'R0085_SRC_0'
+        const storageReplicaDigest = async (value) => {
+                     const bytes = new TextEncoder().encode(JSON.stringify(value));
+                     const digest = await globalThis.crypto.subtle.digest("SHA-256", bytes);
+                     return Array.from(new Uint8Array(digest), (v) => v.toString(16).padStart(2, "0")).join("");
+                   };
+        const parseV6TabSessionSnapshot = (raw, { legacy = false } = {}) => {
+                     if (typeof raw !== "string" || !raw) return null;
+                     try {
+                       const parsed = JSON.parse(raw);
+                       if (!parsed || !Array.isArray(parsed.tabs)) return null;
+                       const entries = legacy && parsed.tabState == null ? [] : parsed.tabState;
+                       if (!Array.isArray(entries)) return null;
+                       const ids = new Map();
+                       for (const tab of parsed.tabs) {
+                         if (!tab || typeof tab.id !== "string" || typeof tab.nodeId !== "string"
+                             || !tab.id || !tab.nodeId || ids.has(tab.id)) return null;
+                         ids.set(tab.id, tab.nodeId);
+                       }
+                       const seen = new Set();
+                       const dirtyNodes = new Set();
+                       let dirty = 0;
+                       for (const entry of entries) {
+                         if (!Array.isArray(entry) || entry.length !== 2 || !ids.has(entry[0]) || seen.has(entry[0])
+                             || !entry[1] || typeof entry[1] !== "object" || Array.isArray(entry[1])
+                             || (entry[1].draft != null && typeof entry[1].draft !== "string")) return null;
+                         seen.add(entry[0]);
+                         if (typeof entry[1].draft === "string") {
+                           dirty += 1;
+                           dirtyNodes.add(ids.get(entry[0]));
+                         }
+                       }
+                       // Não aceitar um snapshot que declara rascunhos mas não contém seus textos.
+                       if (Array.isArray(parsed.dirtyNodeIds) && parsed.dirtyNodeIds.some((id) =>
+                           !dirtyNodes.has(id))) return null;
+                       return { parsed, entries, dirty };
+                     } catch (_) { return null; }
+                   };
+                   // Experimental: envelopes autocontidos, sem âncora externa; legado mantém seu leitor.
+                   const tabSessionCodec = (() => {
+                     const parseV6 = parseV6TabSessionSnapshot;
+                     const fail = () => { throw new Error('Invalid self-contained session'); };
+                     const canonical = raw => {
+                       const result = parseV6(raw);
+                       if (!result || JSON.stringify(result.parsed) !== raw) fail();
+                       return result.parsed;
+                     };
+                     function baselines(p) {
+                       const map = new Map();
+                       if (!Array.isArray(p.draftOrigin?.baselines)) return map;
+                       for (const b of p.draftOrigin.baselines) {
+                         if (!b || typeof b.tabId !== 'string') continue;
+                         map.set(b.tabId, map.has(b.tabId) ? null : b);
+                       }
+                       return map;
+                     }
+                     function patch(base, text) {
+                       if (text.startsWith(base)) return [base.length,0,text.slice(base.length)];
+                       if (base.startsWith(text)) return [text.length,base.length-text.length,''];
+                       let start=0, end=0, min=Math.min(base.length,text.length);
+                       while (start<min && base.charCodeAt(start)===text.charCodeAt(start)) start++;
+                       while (end<min-start && base.charCodeAt(base.length-1-end)===text.charCodeAt(text.length-1-end)) end++;
+                       return [start, base.length-start-end, text.slice(start,text.length-end)];
+                     }
+                     // Trusted application payload only; this is not a reader of untrusted persisted data.
+                     // The lower bound avoids serializing the uncompressed form just to measure it.
+                     function encodePayload(p) {
+                       const bs=baselines(p), tabs=new Map(p.tabs.map(t=>[t.id,t.nodeId]));
+                       const patches=[], replacements=new Map();let lowerBound=0;
+                       for (const [id,state] of p.tabState) {
+                         const b=bs.get(id);
+                         if (!b || b.nodeId!==tabs.get(id) || typeof b.content!=='string' || typeof state.draft!=='string') continue;
+                         if (state.draft.length<100000) continue;
+                         const d=patch(b.content,state.draft);
+                         if (JSON.stringify(d).length+JSON.stringify(id).length+16>=state.draft.length) continue;
+                         patches.push([id,d]);replacements.set(id,{...state,draft:null});
+                         lowerBound+=b.content.length+state.draft.length;
+                       }
+                       if (!patches.length) return JSON.stringify(p);
+                       const compact={...p,tabState:p.tabState.map(entry=>replacements.has(entry[0])?[entry[0],replacements.get(entry[0])]:entry)};
+                       const encoded=JSON.stringify({format:'vivo-session-self-contained-1',payload:compact,patches});
+                       return encoded.length<lowerBound?encoded:JSON.stringify(p);
+                     }
+                     function decode(raw) {
+                       if (typeof raw!=='string') fail();
+                       if (parseV6(raw)) {canonical(raw);return raw;}
+                       const env=JSON.parse(raw);
+                       if (!env || env.format!=='vivo-session-self-contained-1' || Object.keys(env).length!==3 || !Array.isArray(env.patches) || !env.patches.length || JSON.stringify(env)!==raw) fail();
+                       const p=env.payload;
+                       if (!p || !Array.isArray(p.tabs) || !Array.isArray(p.tabState)) fail();
+                       const bs=baselines(p), tabs=new Map(p.tabs.map(t=>[t.id,t.nodeId])), entries=new Map(p.tabState), seen=new Set();
+                       for (const record of env.patches) {
+                         if (!Array.isArray(record)||record.length!==2) fail();
+                         const [id,d]=record, b=bs.get(id), state=entries.get(id);
+                         if (typeof id!=='string'||seen.has(id)||!state||state.draft!==null||!b||b.nodeId!==tabs.get(id)||typeof b.content!=='string'||!Array.isArray(d)||d.length!==3) fail();
+                         const [start,remove,insert]=d, base=b.content;
+                         if (!Number.isSafeInteger(start)||!Number.isSafeInteger(remove)||start<0||remove<0||start>base.length||remove>base.length-start||typeof insert!=='string') fail();
+                         const text=base.slice(0,start)+insert+base.slice(start+remove);
+                         if (JSON.stringify(patch(base,text))!==JSON.stringify(d)) fail();
+                         state.draft=text;seen.add(id);
+                       }
+                       const restored=JSON.stringify(p);canonical(restored);return restored;
+                     }
+                     return {encodePayload,decode};
+                   })();
+                   const parseTabSessionSnapshot = (raw, options = {}) => {
+                     const full = parseV6TabSessionSnapshot(raw, options);
+                     if (full || options.legacy || typeof raw !== "string" || !raw) return full;
+                     try { return parseV6TabSessionSnapshot(tabSessionCodec.decode(raw)); }
+                     catch (_) { return null; }
+                   };
+        export {storageReplicaDigest,parseV6TabSessionSnapshot,parseTabSessionSnapshot,tabSessionCodec};
+
+        const LS = {TABS:"vivo_note_tabs_v5",TABS_LEGACY:["anotacoes_tabs_v4","mempad_tabs_v4"],TABS_V6_PREFIX:"qa-r0084:live:",TABS_V6_RESOLVED_PREFIX:"qa-r0084:receipt:"};
+                   const sessionArchive = (() => {
+                     const format = "vivo-note-session-archive/1";
+                     const dbName = "vivo-note-session-archives-v1";
+                     const legacy = key => key === LS.TABS || LS.TABS_LEGACY.includes(key);
+                     const allowed = key => typeof key === "string" && (legacy(key) || key.startsWith(LS.TABS_V6_PREFIX));
+                     const request = r => new Promise((resolve, reject) => { r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); });
+                     const done = t => new Promise((resolve, reject) => { t.oncomplete = resolve; t.onabort = () => reject(t.error || new Error("Transação abortada.")); });
+                     const exact = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+                     const identify = async ({key, raw, receipt}) => {
+                       if (!allowed(key) || typeof raw !== "string" || (receipt !== null && typeof receipt !== "string")) throw new Error("Registro incompatível.");
+                       const digest = await storageReplicaDigest(raw);
+                       const id = await storageReplicaDigest([key, digest, receipt]);
+                       const snapshot = parseTabSessionSnapshot(raw, {legacy: legacy(key)});
+                       return {id, key, digest, receipt, classification: !snapshot ? "invalid" : !snapshot.dirty ? "clean" : receipt === digest ? "resolved" : "recoverable", dirty: snapshot?.dirty ?? null};
+                     };
+                     const observe = () => {
+                       const keys = new Set();
+                       for (let i = 0; i < localStorage.length; i += 1) {
+                         const key = localStorage.key(i);
+                         if (allowed(key)) keys.add(key);
+                       }
+                       return [...keys].sort().map(key => {
+                         const raw = localStorage.getItem(key);
+                         if (raw === null) throw new Error("A origem mudou durante a leitura.");
+                         return {key, raw, receipt: localStorage.getItem(LS.TABS_V6_RESOLVED_PREFIX + key)};
+                       });
+                     };
+                     const capture = () => {
+                       const a = observe();
+                       if (!exact(a, observe())) throw new Error("A origem mudou durante a leitura.");
+                       return a; // Observação histórica, não inventário atômico nem prova de exclusividade.
+                     };
+                     const encode = async captures => {
+                       const raw = new Map(), records = new Map();
+                       for (const item of captures) {
+                         const r = await identify(item);
+                         if (raw.has(r.digest) && raw.get(r.digest) !== item.raw) throw new Error("Colisão de conteúdo.");
+                         raw.set(r.digest, item.raw);
+                         if (records.has(r.id) && !exact(records.get(r.id), r)) throw new Error("Colisão de registro.");
+                         records.set(r.id, r);
+                       }
+                       if (!records.size) throw new Error("Nenhuma sessão disponível.");
+                       const body = {format, raw: [...raw].sort(([a], [b]) => a.localeCompare(b)), records: [...records.values()].sort((a,b) => a.id.localeCompare(b.id))};
+                       return JSON.stringify({body, sha256: await storageReplicaDigest(body)});
+                     };
+                     const decode = async text => {
+                       const envelope = JSON.parse(text), body = envelope?.body;
+                       if (!body || body.format !== format || !Array.isArray(body.raw) || !Array.isArray(body.records) || !body.records.length || Object.keys(envelope).length !== 2 || Object.keys(body).length !== 3 || JSON.stringify(envelope) !== text || await storageReplicaDigest(body) !== envelope.sha256) throw new Error("Formato ou integridade incompatível.");
+                       const raw = new Map(), seen = new Set(), used = new Set(), captures = [];
+                       for (const pair of body.raw) {
+                         if (!Array.isArray(pair) || pair.length !== 2 || typeof pair[0] !== "string" || typeof pair[1] !== "string" || raw.has(pair[0]) || await storageReplicaDigest(pair[1]) !== pair[0]) throw new Error("Conteúdo incompatível.");
+                         raw.set(pair[0], pair[1]);
+                       }
+                       for (const r of body.records) {
+                         if (!r || seen.has(r.id) || !raw.has(r.digest)) throw new Error("Registro incompatível.");
+                         const c = {key: r.key, raw: raw.get(r.digest), receipt: r.receipt};
+                         if (!exact(await identify(c), r)) throw new Error("Registro incompatível.");
+                         seen.add(r.id); used.add(r.digest); captures.push(c);
+                       }
+                       if (used.size !== raw.size) throw new Error("Conteúdo sem vínculo.");
+                       return {body, captures};
+                     };
+                     const connect = () => new Promise((resolve, reject) => {
+                       const r = indexedDB.open(dbName, 1);
+                       let blocked = false;
+                       r.onupgradeneeded = () => { for (const n of ["raw", "archives"]) r.result.createObjectStore(n); };
+                       r.onblocked = () => { blocked = true; reject(new Error("Arquivo local indisponível.")); };
+                       r.onerror = () => reject(r.error);
+                       r.onsuccess = () => { if (blocked) r.result.close(); else { r.result.onversionchange = () => r.result.close(); resolve(r.result); } };
+                     });
+                     const read = async db => {
+                       const t = db.transaction(["raw", "archives"], "readonly"), completion = done(t);
+                       let keys, values, recordKeys, records;
+                       try { [keys, values, recordKeys, records] = await Promise.all([request(t.objectStore("raw").getAllKeys()), request(t.objectStore("raw").getAll()), request(t.objectStore("archives").getAllKeys()), request(t.objectStore("archives").getAll())]); }
+                       finally { await completion; }
+                       if (recordKeys.some((k,i) => records[i]?.id !== k)) throw new Error("Chave de arquivo incompatível.");
+                       const raw = keys.map((k,i) => [k,values[i]]);
+                       return {raw, records};
+                     };
+                     const restore = async text => {
+                       const {body} = await decode(text), db = await connect();
+                       try {
+                         const t = db.transaction(["raw", "archives"], "readwrite", {durability: "strict"}), completion = done(t);
+                         const putExact = (store, key, value) => { const r = store.get(key); r.onsuccess = () => { if (r.result === undefined) store.add(value, key); else if (!exact(r.result, value)) t.abort(); }; };
+                         try {
+                           for (const [key, value] of body.raw) putExact(t.objectStore("raw"), key, value);
+                           for (const r of body.records) putExact(t.objectStore("archives"), r.id, r);
+                         } catch (error) { t.abort(); await completion.catch(() => {}); throw error; }
+                         await completion;
+                         const actual = await read(db), raw = new Map(actual.raw), records = new Map(actual.records.map(r => [r.id,r]));
+                         if (body.raw.some(([k,v]) => raw.get(k) !== v) || body.records.some(r => !exact(records.get(r.id), r))) throw new Error("Conferência local incompleta.");
+                         return body.records.length;
+                       } finally { db.close(); }
+                     };
+                     const exportRestored = async () => {
+                       const db = await connect();
+                       try {
+                         const {raw, records} = await read(db);
+                         const body = {format, raw, records};
+                         const text = JSON.stringify({body, sha256: await storageReplicaDigest(body)});
+                         const {captures} = await decode(text);
+                         return encode(captures);
+                       } finally { db.close(); }
+                     };
+                     return {capture, encode, decode, restore, exportRestored};
+                   })();
+
+        export {sessionArchive};
+        R0085_SRC_0
+        cat > catalog-plan.mjs <<'R0085_SRC_1'
+        // R0084: decision/planning component, not a productive writer or deletion routine.
+        import {storageReplicaDigest as digest,parseTabSessionSnapshot as parse,sessionArchive} from './real-codec.mjs';
+        const managed = key => typeof key === 'string' && /^qa-r0084:live:[a-f0-9]{32}$/.test(key);
+        const fail = code => {throw new Error(code);};
+        const exact = (a,b) => a?.key===b?.key && a?.raw===b?.raw && a?.receipt===b?.receipt;
+        const validMarker = m => m && Object.keys(m).length===3 && m.format==='qa-r0084-catalog/1' && /^[a-f0-9]{64}$/.test(m.digest) && Number.isSafeInteger(m.count) && m.count>0;
+        async function decodeManaged(text){
+          const {captures}=await sessionArchive.decode(text);
+          const byKey=new Map();
+          for(const r of captures){
+            if(!managed(r.key)||!parse(r.raw)||byKey.has(r.key)) fail('invalid-managed-catalog');
+            byKey.set(r.key,r);
+          }
+          return byKey;
+        }
+        async function readCatalog(marker,text){
+          if(!validMarker(marker)||typeof text!=='string'||await digest(text)!==marker.digest)fail('catalog-unavailable-or-mismatch');
+          const records=await decodeManaged(text);
+          if(records.size!==marker.count)fail('catalog-count-mismatch');
+          return records;
+        }
+        // This accepts actual *read-back bytes* as a string. Trust/independence of the file
+        // and exclusive lock ownership are preconditions of a future native adapter, not
+        // proven by strings. No method here removes or writes storage.
+        export async function planCatalog({previousMarker=null,previousText=null,independentReadback,selected}){
+          if(previousMarker===null && previousText!==null) fail('unexpected-previous-file');
+          const previous=previousMarker===null?new Map():await readCatalog(previousMarker,previousText);
+          if(!Array.isArray(selected)||!selected.length)fail('no-selection');
+          const proposed=new Map(previous);const release=[];const seen=new Set();
+          for(const r of selected){
+            if(!managed(r.key)||typeof r.raw!=='string'||(r.receipt!==null&&typeof r.receipt!=='string')||!parse(r.raw)||seen.has(r.key))fail('invalid-selection');
+            seen.add(r.key);
+            const snapshot=parse(r.raw);
+            // Unresolved drafts remain live, even if copied. A future explicit resolution
+            // must use the real recovery/save/discard workflow; a digest alone is not consent.
+            if(snapshot.dirty && r.receipt!==await digest(r.raw))fail('unresolved-draft');
+            if(previous.has(r.key)&&!exact(previous.get(r.key),r))fail('identity-conflict');
+            proposed.set(r.key,r);release.push(r);
+          }
+          const actual=await decodeManaged(independentReadback);
+          if(actual.size!==proposed.size||[...proposed].some(([k,r])=>!exact(actual.get(k),r)))fail('catalog-not-exact-union');
+          return {marker:{format:'qa-r0084-catalog/1',digest:await digest(independentReadback),count:actual.size},release};
+        }
+        // Preflight only: must be called under the managed owner's exclusive lock.
+        // A native caller MUST commit/read back marker before performing any removal,
+        // recheck exact raw + receipt under that lock, and preserve source on error.
+        export function matchesLive(r,readRaw,readReceipt){
+          if(!managed(r.key))return false;
+          try{return readRaw(r.key)===r.raw&&readReceipt(r.key)===r.receipt;}catch{return false;}
+        }
+        export {readCatalog};
+        R0085_SRC_1
+        cat > bridge-reader.mjs <<'R0085_SRC_2'
+        const storageReplicaDigest = async (value) => {
+                     const bytes = new TextEncoder().encode(JSON.stringify(value));
+                     const digest = await globalThis.crypto.subtle.digest("SHA-256", bytes);
+                     return Array.from(new Uint8Array(digest), (v) => v.toString(16).padStart(2, "0")).join("");
+                   };
+        const parseV6TabSessionSnapshot = (raw, { legacy = false } = {}) => {
+                     if (typeof raw !== "string" || !raw) return null;
+                     try {
+                       const parsed = JSON.parse(raw);
+                       if (!parsed || !Array.isArray(parsed.tabs)) return null;
+                       const entries = legacy && parsed.tabState == null ? [] : parsed.tabState;
+                       if (!Array.isArray(entries)) return null;
+                       const ids = new Map();
+                       for (const tab of parsed.tabs) {
+                         if (!tab || typeof tab.id !== "string" || typeof tab.nodeId !== "string"
+                             || !tab.id || !tab.nodeId || ids.has(tab.id)) return null;
+                         ids.set(tab.id, tab.nodeId);
+                       }
+                       const seen = new Set();
+                       const dirtyNodes = new Set();
+                       let dirty = 0;
+                       for (const entry of entries) {
+                         if (!Array.isArray(entry) || entry.length !== 2 || !ids.has(entry[0]) || seen.has(entry[0])
+                             || !entry[1] || typeof entry[1] !== "object" || Array.isArray(entry[1])
+                             || (entry[1].draft != null && typeof entry[1].draft !== "string")) return null;
+                         seen.add(entry[0]);
+                         if (typeof entry[1].draft === "string") {
+                           dirty += 1;
+                           dirtyNodes.add(ids.get(entry[0]));
+                         }
+                       }
+                       // Não aceitar um snapshot que declara rascunhos mas não contém seus textos.
+                       if (Array.isArray(parsed.dirtyNodeIds) && parsed.dirtyNodeIds.some((id) =>
+                           !dirtyNodes.has(id))) return null;
+                       return { parsed, entries, dirty };
+                     } catch (_) { return null; }
+                   };
+                   // Compatibilidade de retorno: lê envelopes autocontidos e grava v6.
+                   const tabSessionCodec = (() => {
+                     const parseV6 = parseV6TabSessionSnapshot;
+                     const fail = () => { throw new Error('Invalid self-contained session'); };
+                     const canonical = raw => {
+                       const result = parseV6(raw);
+                       if (!result || JSON.stringify(result.parsed) !== raw) fail();
+                       return result.parsed;
+                     };
+                     function baselines(p) {
+                       const map = new Map();
+                       if (!Array.isArray(p.draftOrigin?.baselines)) return map;
+                       for (const b of p.draftOrigin.baselines) {
+                         if (!b || typeof b.tabId !== 'string') continue;
+                         map.set(b.tabId, map.has(b.tabId) ? null : b);
+                       }
+                       return map;
+                     }
+                     function patch(base, text) {
+                       if (text.startsWith(base)) return [base.length,0,text.slice(base.length)];
+                       if (base.startsWith(text)) return [text.length,base.length-text.length,''];
+                       let start=0, end=0, min=Math.min(base.length,text.length);
+                       while (start<min && base.charCodeAt(start)===text.charCodeAt(start)) start++;
+                       while (end<min-start && base.charCodeAt(base.length-1-end)===text.charCodeAt(text.length-1-end)) end++;
+                       return [start, base.length-start-end, text.slice(start,text.length-end)];
+                     }
+                     function decode(raw) {
+                       if (typeof raw!=='string') fail();
+                       if (parseV6(raw)) {canonical(raw);return raw;}
+                       const env=JSON.parse(raw);
+                       if (!env || env.format!=='vivo-session-self-contained-1' || Object.keys(env).length!==3 || !Array.isArray(env.patches) || !env.patches.length || JSON.stringify(env)!==raw) fail();
+                       const p=env.payload;
+                       if (!p || !Array.isArray(p.tabs) || !Array.isArray(p.tabState)) fail();
+                       const bs=baselines(p), tabs=new Map(p.tabs.map(t=>[t.id,t.nodeId])), entries=new Map(p.tabState), seen=new Set();
+                       for (const record of env.patches) {
+                         if (!Array.isArray(record)||record.length!==2) fail();
+                         const [id,d]=record, b=bs.get(id), state=entries.get(id);
+                         if (typeof id!=='string'||seen.has(id)||!state||state.draft!==null||!b||b.nodeId!==tabs.get(id)||typeof b.content!=='string'||!Array.isArray(d)||d.length!==3) fail();
+                         const [start,remove,insert]=d, base=b.content;
+                         if (!Number.isSafeInteger(start)||!Number.isSafeInteger(remove)||start<0||remove<0||start>base.length||remove>base.length-start||typeof insert!=='string') fail();
+                         const text=base.slice(0,start)+insert+base.slice(start+remove);
+                         if (JSON.stringify(patch(base,text))!==JSON.stringify(d)) fail();
+                         state.draft=text;seen.add(id);
+                       }
+                       const restored=JSON.stringify(p);canonical(restored);return restored;
+                     }
+                     return {decode};
+                   })();
+                   const parseTabSessionSnapshot = (raw, options = {}) => {
+                     const full = parseV6TabSessionSnapshot(raw, options);
+                     if (full || options.legacy || typeof raw !== "string" || !raw) return full;
+                     try { return parseV6TabSessionSnapshot(tabSessionCodec.decode(raw)); }
+                     catch (_) { return null; }
+                   };
+        export {storageReplicaDigest,parseV6TabSessionSnapshot,parseTabSessionSnapshot,tabSessionCodec};
+        R0085_SRC_2
+        cat > catalog-runtime.mjs <<'R0085_SRC_3'
+        // R0085 — laboratory namespace only. No productive storage migration.
+        import {sessionArchive as codec,parseTabSessionSnapshot as parse} from './real-codec.mjs';
+        import {planCatalog,readCatalog,matchesLive} from './catalog-plan.mjs';
+        export const markerKey='qa-r0084:catalog', receiptPrefix='qa-r0084:receipt:';
+        const valid=k=>typeof k==='string'&&/^qa-r0084:live:[a-f0-9]{32}$/.test(k);
+        const owner=k=>'qa-r0084:owner:'+k, globalLock='qa-r0084:maintenance';
+        const fail=c=>{throw Error(c);};
+        const equal=(a,b)=>a?.key===b?.key&&a?.raw===b?.raw&&a?.receipt===b?.receipt;
+        export function createRuntime(storage,locks){
+         const raw=k=>storage.getItem(k), receipt=k=>storage.getItem(receiptPrefix+k);
+         const capture=k=>({key:k,raw:raw(k),receipt:receipt(k)});
+         const exclusive=(name,fn)=>locks.request(name,{mode:'exclusive',ifAvailable:true},lock=>{if(!lock)fail('busy');return fn();});
+         const keysOf=keys=>{if(!Array.isArray(keys)||!keys.length||keys.length>100||keys.some(k=>!valid(k))||new Set(keys).size!==keys.length)fail('invalid-selection');return [...keys].sort();};
+         const lockAll=(keys,fn,i=0)=>i===keys.length?fn():exclusive(owner(keys[i]),()=>lockAll(keys,fn,i+1));
+         const marker=()=>{const text=raw(markerKey);if(text===null)return null;const value=JSON.parse(text);if(!value||typeof value!=="object")fail("invalid-marker");return value;};
+         const readFile=async file=>{if(!file||typeof file.arrayBuffer!=='function')fail('file-unavailable');const bytes=await file.arrayBuffer();return new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes);};
+         const previous=async file=>{const m=marker();if(m===null){if(file!==null)fail('unexpected-previous-file');return {m,text:null,records:new Map()};}const text=await readFile(file);return {m,text,records:await readCatalog(m,text)};};
+         const clean=k=>{const r=capture(k), s=parse(r.raw);if(!s||s.dirty||r.receipt!==null)fail('not-clean');return r;};
+         // A new writer must check the catalog and acquire its own lock before first write.
+         // Keep owner lock across synchronous writes; no per-edit external I/O.
+         async function openWriter(key,previousFile=null){
+           if(!valid(key))fail('foreign-key');
+           let release,readyResolve,readyReject,active=false;
+           const ready=new Promise((res,rej)=>{readyResolve=res;readyReject=rej;});
+           const held=new Promise(res=>{release=res;});
+           const task=exclusive(owner(key),async()=>{
+             await exclusive(globalLock,async()=>{const p=await previous(previousFile);if(raw(key)!==null||receipt(key)!==null||p.records.has(key))fail('identity-used');active=true;});
+             readyResolve({key,write(value){if(!active)fail('writer-closed');if(typeof value!=='string'||!value)fail('invalid-raw');storage.setItem(key,value);if(raw(key)!==value)fail('readback-mismatch');},async close(){active=false;release();await task;}});
+             await held;
+           });
+           task.catch(e=>{active=false;readyReject(e);});return ready;
+         }
+         // Export proposal only. No destructive operation; selected closed writers are rechecked in commit.
+         async function prepare(keys,previousFile=null){
+           keys=keysOf(keys);return exclusive(globalLock,()=>lockAll(keys,async()=>{
+             const p=await previous(previousFile),selected=keys.map(clean),all=new Map(p.records);
+             for(const r of selected){if(all.has(r.key)&&!equal(all.get(r.key),r))fail('identity-conflict');all.set(r.key,r);}
+             return codec.encode([...all.values()]);
+           }));
+         }
+         // Explicit operator-confirmed file selection is outside this adapter. In native QA,
+         // File inputs are backed by actual files on runner disk, not synthetic Blob objects.
+         // Only closed CLEAN sessions are released here, never a dirty session or legacy key.
+         async function commit(keys,previousFile,nextFile){
+           keys=keysOf(keys);return exclusive(globalLock,()=>lockAll(keys,async()=>{
+             const p=await previous(previousFile),selected=keys.map(clean),next=await readFile(nextFile);
+             const plan=await planCatalog({previousMarker:p.m,previousText:p.text,independentReadback:next,selected});
+             const text=JSON.stringify(plan.marker);
+             if(plan.release.some(r=>!matchesLive(r,raw,receipt)))fail('source-changed');
+             storage.setItem(markerKey,text);if(raw(markerKey)!==text)fail('marker-readback');
+             for(const r of plan.release){
+               if(raw(markerKey)!==text||!matchesLive(r,raw,receipt))fail('source-changed');
+               storage.removeItem(r.key);if(raw(r.key)!==null)fail('remove-readback');
+             }
+             return {released:plan.release.length,marker:plan.marker};
+           }));
+         }
+         // Read through common catalogue boundary using each product's own parser.
+         // Fail closed on missing catalogue, divergent duplicate or invalid record.
+         async function inspect(key,file,reader=parse){
+           if(!valid(key))return {status:'blocked'};
+           try{return await exclusive(globalLock,()=>exclusive(owner(key),async()=>{
+             const p=await previous(file),live=capture(key),archived=p.records.get(key);
+             if(live.raw!==null&&archived&&!equal(live,archived))fail('identity-conflict');
+             const r=live.raw===null?archived:live;if(!r)return {status:'missing'};
+             if(!reader(r.raw))fail('invalid-record');return {status:'available',...r,location:live.raw===null?'catalog':'live'};
+           }));}catch{return {status:'blocked'};}
+         }
+         return {openWriter,prepare,commit,inspect};
+        }
+        R0085_SRC_3
+        cat > runtime-cases.mjs <<'R0085_SRC_4'
+        import {createRuntime,markerKey,receiptPrefix} from './catalog-runtime.mjs';
+        import {sessionArchive as archive,storageReplicaDigest as digest,tabSessionCodec} from './real-codec.mjs';
+        import {parseTabSessionSnapshot as bridge} from './bridge-reader.mjs';
+        const key=n=>'qa-r0084:live:'+n.toString(16).padStart(32,'0');
+        const raw=(n,dirty=false)=>tabSessionCodec.encodePayload({tabs:[{id:'t',nodeId:'n'}],activeTabId:'t',tabState:[['t',{draft:dirty?'α\r\n\ud800'+n:null}]],dirtyNodeIds:dirty?['n']:[],draftOrigin:{version:1,scopeKey:'root-A',requiresRecovery:false,baselines:[{tabId:'t',nodeId:'n',relPath:'note.txt',content:'a'}]},savedAt:n});
+        const check=(v,m='assertion')=>{if(!v)throw Error(m);};
+        async function refused(fn,pattern){try{await fn();}catch(e){check(pattern.test(String(e)),String(e));return;}throw Error('unexpected-success');}
+        export function environment(storage,locks,file){
+         let fault=null;
+         const adapter={getItem:k=>storage.getItem(k),setItem(k,v){if(fault?.('set',k))throw Error('injected-write-failure');storage.setItem(k,v);},removeItem(k){if(fault?.('remove',k))throw Error('injected-remove-failure');storage.removeItem(k);}};
+         const api=createRuntime(adapter,locks);
+         const create=async(n,dirty=false,prior=null)=>{const w=await api.openWriter(key(n),prior);w.write(raw(n,dirty));await w.close();return key(n);};
+         const prepare=async(keys,prior=null)=>file(await api.prepare(keys,prior));
+         return {api,storage,create,prepare,file,fault:f=>{fault=f;}};
+        }
+        export const cases={
+         async 'clean-roundtrip'(e){const k=await e.create(1),f=await e.prepare([k]);const r=await e.api.commit([k],null,f);check(r.released===1&&e.storage.getItem(k)===null);const c=await e.api.inspect(k,f),b=await e.api.inspect(k,f,bridge);check(c.status==='available'&&c.location==='catalog'&&b.raw===raw(1)&&c.raw===b.raw);},
+         async 'cumulative-and-identity'(e){const a=await e.create(1),f=await e.prepare([a]);await e.api.commit([a],null,f);const b=await e.create(2,false,f),g=await e.prepare([b],f);await e.api.commit([b],f,g);check((await e.api.inspect(a,g)).raw===raw(1)&&(await e.api.inspect(b,g,bridge)).raw===raw(2));await refused(()=>e.api.openWriter(a,g),/identity-used/);},
+         async 'active-owner'(e){const w=await e.api.openWriter(key(1));try{w.write(raw(1));await refused(()=>e.api.prepare([w.key]),/busy/);w.write(raw(2));check(e.storage.getItem(w.key)===raw(2));}finally{await w.close();}},
+         async 'dirty-even-with-receipt'(e){const k=await e.create(1,true);e.storage.setItem(receiptPrefix+k,await digest(raw(1,true)));await refused(()=>e.api.prepare([k]),/not-clean/);check(e.storage.getItem(k)===raw(1,true)&&e.storage.getItem(markerKey)===null);},
+         async 'legacy-refused'(e){const k='vivo_note_tabs_v6_instance_legacy';e.storage.setItem(k,raw(1));await refused(()=>e.api.prepare([k]),/invalid-selection/);check(e.storage.getItem(k)===raw(1));},
+         async 'changed-after-export'(e){const k=await e.create(1),f=await e.prepare([k]);e.storage.setItem(k,raw(2));await refused(()=>e.api.commit([k],null,f),/exact-union/);check(e.storage.getItem(k)===raw(2)&&e.storage.getItem(markerKey)===null);},
+         async 'marker-write-failure'(e){const k=await e.create(1),f=await e.prepare([k]);e.fault((op,k)=>op==='set'&&k===markerKey);await refused(()=>e.api.commit([k],null,f),/injected-write-failure/);e.fault(null);check(e.storage.getItem(k)===raw(1)&&e.storage.getItem(markerKey)===null);},
+         async 'partial-remove-retry'(e){const a=await e.create(1),b=await e.create(2),f=await e.prepare([a,b]);e.fault((op,k)=>op==='remove'&&k===b);await refused(()=>e.api.commit([a,b],null,f),/injected-remove-failure/);e.fault(null);check(e.storage.getItem(a)===null&&e.storage.getItem(b)===raw(2));check((await e.api.inspect(a,f)).raw===raw(1)&&(await e.api.inspect(b,f)).raw===raw(2));await e.api.commit([b],f,f);check(e.storage.getItem(b)===null);},
+         async 'unavailable-catalog'(e){const k=await e.create(1),f=await e.prepare([k]);await e.api.commit([k],null,f);check((await e.api.inspect(k,null)).status==='blocked');const other=await e.file(await archive.encode([{key:key(2),raw:raw(2),receipt:null}]));check((await e.api.inspect(k,other)).status==='blocked');await refused(()=>e.api.openWriter(key(2)),/file-unavailable/);},
+         async 'bad-marker'(e){const k=await e.create(1);e.storage.setItem(markerKey,'null');check((await e.api.inspect(k,null)).status==='blocked');await refused(()=>e.api.prepare([k]),/invalid-marker/);check(e.storage.getItem(k)===raw(1));},
+         async 'prior-not-superset'(e){const a=await e.create(1),f=await e.prepare([a]);await e.api.commit([a],null,f);const b=await e.create(2,false,f),bad=await e.file(await archive.encode([{key:b,raw:raw(2),receipt:null}]));await refused(()=>e.api.commit([b],f,bad),/exact-union/);check(e.storage.getItem(b)===raw(2)&&(await e.api.inspect(a,f)).raw===raw(1));},
+         async 'strict-file-decoding'(e){const k=await e.create(1),f=await e.file(new Uint8Array([0xff,0xfe]));await refused(()=>e.api.commit([k],null,f),/encoded data|encoding|UTF-8/i);check(e.storage.getItem(k)===raw(1)&&e.storage.getItem(markerKey)===null);},
+        };
+        export {key,raw,check,refused};
+        R0085_SRC_4
+        cat > model.test.mjs <<'R0085_SRC_5'
+        import {cases,environment} from './runtime-cases.mjs';
+        const results=[];
+        for(const [id,fn] of Object.entries(cases)){
+         const m=new Map(),held=new Set();const storage={getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)};
+         const locks={async request(name,opts,cb){if(held.has(name))return cb(null);held.add(name);try{return await cb({name});}finally{held.delete(name);}}};
+         const file=async data=>new Blob([data]);
+         try{await fn(environment(storage,locks,file));results.push({id,status:'PASS'});}catch(e){results.push({id,status:'FAIL',error:String(e.stack)});}
+        }
+        const passed=results.filter(x=>x.status==='PASS').length;console.log(JSON.stringify({scope:'Node model; synthetic Blob, mocked locks/storage; real R0079 codec and R0071 reader',passed,total:results.length,results},null,2));if(passed!==results.length)process.exitCode=1;
+        R0085_SRC_5
+        cat > native.cjs <<'R0085_SRC_6'
+        'use strict';
+        const {chromium}=require('playwright'),fs=require('node:fs'),http=require('node:http'),path=require('node:path'),os=require('node:os');
+        const files=new Set(['catalog-runtime.mjs','catalog-plan.mjs','real-codec.mjs','bridge-reader.mjs','runtime-cases.mjs']);
+        const server=http.createServer((req,res)=>{const n=req.url.slice(1);if(files.has(n)){res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8'});res.end(fs.readFileSync(n));}else{res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>R0085 — QA isolado</title><body><label>Arquivo externo<input id="external" type="file"></label></body></html>');}});
+        const temp=fs.mkdtempSync(path.join(os.tmpdir(),'r0085-external-'));let serial=0,browser;const results=[];
+        const check=(v,msg)=>{if(!v)throw Error(msg||'assertion');};
+        (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const url=`http://127.0.0.1:${server.address().port}/`;browser=await chromium.launch({channel:'chrome',headless:true});
+         const setup=async(p)=>{await p.goto(url);await p.exposeFunction('persistOnRunner',async data=>{const f=path.join(temp,`catalog-${++serial}.json`);const bytes=typeof data==='string'?Buffer.from(data,'utf8'):Buffer.from(data);fs.writeFileSync(f,bytes,{flag:'wx'});check(fs.readFileSync(f).equals(bytes),'runner readback');await p.locator('#external').setInputFiles(f);return f;});await p.evaluate(async()=>{const mod=await import('/runtime-cases.mjs');window.qa=mod;window.env=mod.environment(localStorage,navigator.locks,async data=>{await window.persistOnRunner(typeof data==='string'?data:Array.from(data));return document.querySelector('#external').files[0];});});};
+         const run=async(id,fn)=>{const ctx=await browser.newContext();try{const p=await ctx.newPage();await setup(p);const detail=await fn(p,ctx);results.push({id,status:'PASS',...(detail?{detail}:{})});}catch(e){results.push({id,status:'FAIL',error:String(e.stack).slice(0,6000)});}finally{await ctx.close();}};
+         const list=await browser.newContext();let ids;try{const p=await list.newPage();await setup(p);ids=await p.evaluate(()=>Object.keys(qa.cases));}finally{await list.close();}check(ids.length===12,'unexpected shared test count');
+         for(const id of ids)await run(id,p=>p.evaluate(id=>qa.cases[id](env),id));
+         await run('two-window-owner',async(p,ctx)=>{const q=await ctx.newPage();await setup(q);const key=await p.evaluate(async()=>{window.writer=await env.api.openWriter(qa.key(1));writer.write(qa.raw(1));return writer.key;});try{await q.evaluate(async k=>{await qa.refused(()=>env.api.prepare([k]),/busy/);},key);await p.evaluate(()=>writer.write(qa.raw(2)));}finally{await p.evaluate(()=>writer.close());}await q.evaluate(async k=>{const f=await env.prepare([k]);await env.api.commit([k],null,f);qa.check((await env.api.inspect(k,f)).raw===qa.raw(2));},key);});
+         await run('actual-quota-marker',p=>p.evaluate(async()=>{const k=await env.create(1),f=await env.prepare([k]);const fill='qa-r0085:filler';let lo=0,hi=8*1024*1024;while(lo+1<hi){const mid=Math.floor((lo+hi)/2);try{localStorage.setItem(fill,'x'.repeat(mid));lo=mid;}catch(e){qa.check(e.name==='QuotaExceededError');hi=mid;}}let quota=false;try{await env.api.commit([k],null,f);}catch(e){quota=e.name==='QuotaExceededError';}qa.check(quota&&localStorage.getItem(k)===qa.raw(1)&&localStorage.getItem('qa-r0084:catalog')===null);localStorage.removeItem(fill);await env.api.commit([k],null,f);qa.check(localStorage.getItem(k)===null);return {filledUnits:lo,quota,sourcePreserved:true};}));
+         await run('reload-and-independent-file',async(p,ctx)=>{const k=await p.evaluate(async()=>{const k=await env.create(1),f=await env.prepare([k]);await env.api.commit([k],null,f);sessionStorage.setItem('qa-pointer',k);return k;});const filename=path.join(temp,`catalog-${serial}.json`);await p.close();const q=await ctx.newPage();await setup(q);await q.locator('#external').setInputFiles(filename);await q.evaluate(async k=>{const f=document.querySelector('#external').files[0];qa.check((await env.api.inspect(k,f)).raw===qa.raw(1));},k);const independent=await browser.newContext();try{const r=await independent.newPage();await setup(r);await r.locator('#external').setInputFiles(filename);await r.evaluate(async k=>{qa.check(localStorage.length===0);const {sessionArchive}=await import('/real-codec.mjs');const {captures}=await sessionArchive.decode(await document.querySelector('#external').files[0].text());qa.check(captures.length===1&&captures[0].key===k&&captures[0].raw===qa.raw(1));},k);}finally{await independent.close();}return {sourcePageClosed:true,independentContext:true};});
+         await run('bounded-local-marker',p=>p.evaluate(async()=>{const keys=[];for(let i=1;i<=100;i++)keys.push(await env.create(i));const total=()=>Array.from({length:localStorage.length},(_,i)=>localStorage.key(i)).reduce((n,k)=>n+k.length+localStorage.getItem(k).length,0);const before=total(),f=await env.prepare(keys);const r=await env.api.commit(keys,null,f);const after=total();qa.check(r.released===100&&localStorage.length===1&&after<before&&r.marker.count===100);return {beforeUnits:before,afterUnits:after,fileBytes:f.size,records:r.marker.count};}));
+        })().catch(e=>results.push({id:'harness',status:'FAIL',error:String(e.stack)})).finally(async()=>{if(browser)await browser.close();server.close();fs.rmSync(temp,{recursive:true,force:true});const passed=results.filter(x=>x.status==='PASS').length;fs.writeFileSync('native-results.json',JSON.stringify({scope:'real Chromium Web Storage/Web Locks and runner disk File inputs, isolated namespace; no native OS picker or product integration',passed,total:results.length,results},null,2));console.log(`${passed}/${results.length} PASS`);if(passed!==16||results.length!==16)process.exitCode=1;});
+        R0085_SRC_6
+        cat > SHA256SUMS <<'R0085_HASHES'
+        3c2d13f82f0552ff63ff902b013803051ab254f88731aa4d869ab7360b054ae4  real-codec.mjs
+        a5bed07d1c577048303f9a61d72a16e6f4fbca0fd9caab6bbaf42ecc333da6b5  catalog-plan.mjs
+        ea1cd233c797b397f80e79ecd0663c8dc2a83907e051a0779172205c7a3bfd8f  bridge-reader.mjs
+        ca778d343f967ec5d3450668f8c47fe585d1fa649a2f20413e01f68dfa043b25  catalog-runtime.mjs
+        029b8c6b47f29faa68471f641af9f86d9b4d58c21fbd43e390dd8f860533c4fb  runtime-cases.mjs
+        9b75bb52af2cd19c43b0db5e3276617f7caadf53918a4734838aff086e9b994f  model.test.mjs
+        6600657431154271675a6ef8e6300596e5a74e64d584c3d7c69d973c5301090d  native.cjs
+        R0085_HASHES
+        sha256sum -c SHA256SUMS
+        node --check real-codec.mjs
+        node --check catalog-plan.mjs
+        node --check bridge-reader.mjs
+        node --check catalog-runtime.mjs
+        node --check runtime-cases.mjs
+        node --check model.test.mjs
+        node --check native.cjs
+        node model.test.mjs > model-results.json
+        npm install --no-audit --no-fund --save-exact playwright@1.51.1 > npm.log 2>&1
+        google-chrome --version > browser.log
+        node native.cjs
+        sha256sum -c SHA256SUMS
+    - name: Resumo
+      if: always()
+      shell: bash
+      run: |
+        set -euo pipefail
+        cd "$RUNNER_TEMP/r0085-lab"
+        node --input-type=module <<'JS' >> "$GITHUB_STEP_SUMMARY"
+        import fs from 'node:fs';
+        console.log('## R0085 — catálogo externo e exclusividade (isolado)');
+        for(const f of ['model-results.json','native-results.json']){
+         if(!fs.existsSync(f)){console.log(`- ${f}: NOT_RUN`);continue;}
+         const r=JSON.parse(fs.readFileSync(f,'utf8'));console.log(`\n${f}: ${r.passed}/${r.total} PASS`);
+         for(const x of r.results)console.log(`- ${x.id}: ${x.status}`);
+        }
+        console.log('\nSem deploy, integração produtiva, exclusão de legado ou homologação. Preserve ZIP e execução inclusive FAIL.');
+        JS
+    - name: Preservar evidências inclusive falhas
+      id: evidence
+      if: always()
+      uses: actions/upload-artifact@v6
+      with:
+        name: R0085-evidencias-${{ github.run_id }}-${{ github.run_attempt }}
+        path: |
+          ${{ runner.temp }}/r0085-lab/*-results.json
+          ${{ runner.temp }}/r0085-lab/*.log
+          ${{ runner.temp }}/r0085-lab/SHA256SUMS
+        if-no-files-found: error
+        retention-days: 30
+    - name: Gate R0085
+      if: always()
+      env:
+        PROBE: ${{ steps.probe.outcome }}
+        EVIDENCE: ${{ steps.evidence.outcome }}
+      run: test "$PROBE" = success && test "$EVIDENCE" = success
