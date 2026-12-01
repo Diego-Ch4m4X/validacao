@@ -1,0 +1,227 @@
+name: VIVO NOTE R0081 — laboratório retenção gerenciada (sem deploy)
+'on':
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+    - name: Instrumento isolado — modelo e APIs nativas
+      id: probe
+      continue-on-error: true
+      shell: bash
+      run: |
+        set -euo pipefail
+        cd "$RUNNER_TEMP"
+        mkdir -p r0081-lab
+        cd r0081-lab
+        cat > managed.mjs <<'R0081_SRC_0'
+        // R0081 — isolated laboratory namespace. Not product code.
+        export const prefix = 'qa-r0081:live:';
+        const validKey = k => typeof k === 'string' && /^qa-r0081:live:[a-f0-9]{32}$/.test(k);
+        const requireKey = k => { if (!validKey(k)) throw Error('foreign-key'); };
+        const lockName = k => 'qa-r0081:owner:' + k;
+        const exact = (a,b) => a?.key === b?.key && a?.raw === b?.raw && a?.digest === b?.digest;
+        export function createRetention({storage,archive,locks,crypto,validate,token}) {
+          const digest = async raw => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(raw)))),v=>v.toString(16).padStart(2,'0')).join('');
+          const checked = async (key,r) => {
+            if (!r || r.key !== key || typeof r.raw !== 'string' || !validate(r.raw) || await digest(r.raw) !== r.digest) throw Error('archive-invalid');
+            return r;
+          };
+          async function openWriter() {
+            const key = prefix + token(); requireKey(key);
+            let active = false, release, resolveReady, rejectReady;
+            const ready = new Promise((res,rej)=>{resolveReady=res;rejectReady=rej;});
+            const held = new Promise(res=>{release=res;});
+            const task = locks.request(lockName(key), {mode:'exclusive',ifAvailable:true}, async lock => {
+              if (!lock) throw Error('writer-busy');
+              if (storage.getItem(key) !== null || await archive.get(key) !== undefined) throw Error('identity-used');
+              active = true;
+              resolveReady({key,write(raw){
+                if (!active) throw Error('writer-closed');
+                if (typeof raw !== 'string' || !raw) throw Error('invalid-raw');
+                // Trusted encoder input. No extra persistence or async work per edit.
+                storage.setItem(key,raw);
+                if (storage.getItem(key) !== raw) throw Error('readback-mismatch');
+                return true;
+              },async close(){active=false;release();await task;}});
+              await held;
+            });
+            task.catch(e=>{active=false;rejectReady(e);});
+            return ready;
+          }
+          async function read(key) {
+            requireKey(key);
+            const live = storage.getItem(key);
+            if (live !== null) { if (!validate(live)) throw Error('live-invalid'); return {key,raw:live,location:'live'}; }
+            const record = await archive.get(key);
+            if (record !== undefined) return {...await checked(key,record),location:'archive'};
+            const retry = storage.getItem(key);
+            if (retry !== null) { if (!validate(retry)) throw Error('live-invalid'); return {key,raw:retry,location:'live'}; }
+            return null;
+          }
+          async function retire(key,{beforeCommit=async()=>{},afterCommit=async()=>{},beforeRemove=async()=>{}}={}) {
+            requireKey(key);
+            return locks.request(lockName(key),{mode:'exclusive',ifAvailable:true},async lock=>{
+              if (!lock) return {status:'busy'};
+              const raw = storage.getItem(key);
+              if (raw === null) {const existing=await archive.get(key);return {status:existing===undefined?'missing':'already-archived',...(existing===undefined?{}:{digest:(await checked(key,existing)).digest})};}
+              if (!validate(raw)) throw Error('live-invalid');
+              const record={key,raw,digest:await digest(raw)};
+              await beforeCommit();
+              await archive.putExact(record); // atomic immutable add, resolves only on transaction completion
+              await afterCommit();
+              if (!exact(record,await checked(key,await archive.get(key)))) throw Error('archive-mismatch');
+              await beforeRemove();
+              // Only cooperative writers of this namespace are covered by the lock.
+              if (storage.getItem(key)!==raw) throw Error('source-changed');
+              storage.removeItem(key);
+              if (storage.getItem(key)!==null) throw Error('remove-unconfirmed');
+              return {status:'archived',digest:record.digest};
+            });
+          }
+          async function listKeys() {
+            const keys=new Set();
+            for(let i=0;i<storage.length;i++){const k=storage.key(i);if(validKey(k))keys.add(k);}
+            for(const k of await archive.keys()){requireKey(k);keys.add(k);}
+            return [...keys].sort();
+          }
+          return {openWriter,read,retire,listKeys};
+        }
+        export function browserArchive(indexedDB) {
+          const request=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});
+          const done=t=>new Promise((res,rej)=>{t.oncomplete=res;t.onabort=()=>rej(t.error||Error('transaction-aborted'));});
+          async function connect(){
+            return new Promise((res,rej)=>{
+              const r=indexedDB.open('qa-r0081-managed-only',1);let blocked=false;
+              r.onupgradeneeded=()=>r.result.createObjectStore('sealed');
+              r.onblocked=()=>{blocked=true;rej(Error('archive-blocked'));};r.onerror=()=>rej(r.error);
+              r.onsuccess=()=>{if(blocked)r.result.close();else{r.result.onversionchange=()=>r.result.close();res(r.result);}};
+            });
+          }
+          async function query(method,key){const db=await connect();try{const t=db.transaction('sealed','readonly'),c=done(t);try{return await request(t.objectStore('sealed')[method](key));}finally{await c;}}finally{db.close();}}
+          return {get:key=>query('get',key),keys:()=>query('getAllKeys',undefined),async putExact(record){
+            const db=await connect();try{
+              const t=db.transaction('sealed','readwrite',{durability:'strict'}),c=done(t),s=t.objectStore('sealed');
+              const r=s.get(record.key);
+              r.onsuccess=()=>{if(r.result===undefined)s.add(record,record.key);else if(!exact(record,r.result))t.abort();};
+              await c;
+            }finally{db.close();}
+          }};
+        }
+        R0081_SRC_0
+        cat > model.test.mjs <<'R0081_SRC_1'
+        import assert from 'node:assert/strict';
+        import {webcrypto} from 'node:crypto';
+        import {createRetention,prefix} from './managed.mjs';
+        const outcomes=[];
+        async function test(id,fn){try{await fn();outcomes.push({id,status:'PASS'});}catch(e){outcomes.push({id,status:'FAIL',error:String(e.stack)});}}
+        function env(){
+         const live=new Map(), sealed=new Map(), busy=new Set();let id=0;const faults={};
+         const storage={get length(){return live.size;},key:i=>[...live.keys()][i]??null,getItem:k=>live.get(k)??null,setItem(k,v){if(faults.quota)throw Error('quota');live.set(k,v);},removeItem(k){if(faults.remove)throw Error('remove');live.delete(k);}};
+         const archive={async get(k){if(faults.read)throw Error('read');return structuredClone(sealed.get(k));},async keys(){if(faults.read)throw Error('read');return [...sealed.keys()];},async putExact(r){if(faults.abort)throw Error('abort');const old=sealed.get(r.key);if(old&&JSON.stringify(old)!==JSON.stringify(r))throw Error('conflict');sealed.set(r.key,structuredClone(r));}};
+         const locks={async request(k,o,fn){if(busy.has(k))return fn(null);busy.add(k);try{return await fn({name:k});}finally{busy.delete(k);}}};
+         const api=createRetention({storage,archive,locks,crypto:webcrypto,validate:r=>{try{return typeof JSON.parse(r).draft==='string';}catch{return false;}},token:()=>String(++id).padStart(32,'0')});
+         return {api,live,sealed,faults,storage,archive,locks};
+        }
+        const raw=n=>JSON.stringify({draft:'note '+n});
+        async function create(e,n=1){const w=await e.api.openWriter();w.write(raw(n));return w;}
+        await test('active-owner-blocks-transfer',async()=>{const e=env(),w=await create(e);assert.equal((await e.api.retire(w.key)).status,'busy');w.write(raw(2));assert.equal((await e.api.read(w.key)).raw,raw(2));await w.close();});
+        await test('closed-owner-exact-transfer',async()=>{const e=env(),w=await create(e);await w.close();assert.equal((await e.api.retire(w.key)).status,'archived');assert.equal(e.live.size,0);assert.equal((await e.api.read(w.key)).raw,raw(1));});
+        await test('old-pointer-and-cloned-pointer',async()=>{const e=env(),w=await create(e);const p=w.key;await w.close();await e.api.retire(p);const next=await create(e,2);assert.equal((await e.api.read(p)).raw,raw(1));assert.equal((await e.api.read(next.key)).raw,raw(2));await next.close();});
+        await test('no-write-after-release',async()=>{const e=env(),w=await create(e);await w.close();assert.throws(()=>w.write(raw(2)),/closed/);});
+        await test('no-archive-write-per-edit',async()=>{const e=env(),w=await create(e);for(let i=0;i<100;i++)w.write(raw(i));assert.equal(e.live.size,1);assert.equal(e.sealed.size,0);await w.close();await e.api.retire(w.key);assert.equal((await e.api.read(w.key)).raw,raw(99));});
+        await test('abort-before-transaction',async()=>{const e=env(),w=await create(e);await w.close();await assert.rejects(e.api.retire(w.key,{beforeCommit:async()=>{throw Error('stop');}}));assert.equal(e.live.get(w.key),raw(1));assert.equal(e.sealed.size,0);});
+        await test('transaction-abort',async()=>{const e=env(),w=await create(e);await w.close();e.faults.abort=true;await assert.rejects(e.api.retire(w.key));assert.equal(e.live.get(w.key),raw(1));});
+        await test('commit-before-remove-interruption',async()=>{const e=env(),w=await create(e);await w.close();await assert.rejects(e.api.retire(w.key,{afterCommit:async()=>{throw Error('stop');}}));assert.equal(e.live.get(w.key),raw(1));assert.equal(e.sealed.size,1);assert.equal((await e.api.retire(w.key)).status,'archived');});
+        await test('readback-unavailable',async()=>{const e=env(),w=await create(e);await w.close();await assert.rejects(e.api.retire(w.key,{afterCommit:async()=>{e.faults.read=true;}}));assert.equal(e.live.get(w.key),raw(1));});
+        await test('corrupt-archive-preserve-live',async()=>{const e=env(),w=await create(e);await w.close();await assert.rejects(e.api.retire(w.key,{afterCommit:async()=>{e.sealed.get(w.key).raw=raw(2);}}));assert.equal(e.live.get(w.key),raw(1));});
+        await test('source-changed-detection',async()=>{const e=env(),w=await create(e);await w.close();await assert.rejects(e.api.retire(w.key,{beforeRemove:async()=>{e.live.set(w.key,raw(2));}}),/source-changed/);assert.equal((await e.api.read(w.key)).raw,raw(2));});
+        await test('remove-failure-retry',async()=>{const e=env(),w=await create(e);await w.close();e.faults.remove=true;await assert.rejects(e.api.retire(w.key));assert.equal(e.live.get(w.key),raw(1));e.faults.remove=false;assert.equal((await e.api.retire(w.key)).status,'archived');});
+        await test('already-archived-idempotent',async()=>{const e=env(),w=await create(e);await w.close();await e.api.retire(w.key);assert.equal((await e.api.retire(w.key)).status,'already-archived');assert.equal(e.sealed.size,1);});
+        await test('quota-previous-preserved',async()=>{const e=env(),w=await create(e);e.faults.quota=true;assert.throws(()=>w.write(raw(2)),/quota/);assert.equal((await e.api.read(w.key)).raw,raw(1));await w.close();});
+        await test('foreign-legacy-not-touched',async()=>{const e=env();e.live.set('vivo_note_tabs_v5','legacy');await assert.rejects(e.api.retire('vivo_note_tabs_v5'),/foreign/);assert.deepEqual(await e.api.listKeys(),[]);assert.equal(e.live.get('vivo_note_tabs_v5'),'legacy');});
+        await test('invalid-live-not-masked',async()=>{const e=env(),w=await create(e);await w.close();e.live.set(w.key,'bad');await assert.rejects(e.api.read(w.key),/live-invalid/);await assert.rejects(e.api.retire(w.key),/live-invalid/);assert.equal(e.live.get(w.key),'bad');});
+        await test('archive-unavailable-not-missing',async()=>{const e=env(),w=await create(e);await w.close();await e.api.retire(w.key);e.faults.read=true;await assert.rejects(e.api.read(w.key),/read/);await assert.rejects(e.api.listKeys(),/read/);});
+        await test('union-scan-deduplicates',async()=>{const e=env(),a=await create(e),b=await create(e,2);await a.close();await assert.rejects(e.api.retire(a.key,{afterCommit:async()=>{throw Error('stop');}}));assert.deepEqual(await e.api.listKeys(),[a.key,b.key]);await e.api.retire(a.key);assert.deepEqual(await e.api.listKeys(),[a.key,b.key]);await b.close();});
+        await test('collision-refuses-reuse',async()=>{const e=env(),w=await create(e);await w.close();await e.api.retire(w.key);const other=createRetention({storage:e.storage,archive:e.archive,locks:e.locks,crypto:webcrypto,validate:()=>true,token:()=>w.key.slice(prefix.length)});await assert.rejects(other.openWriter(),/identity-used/);});
+        await test('utf16-exact',async()=>{const e=env(),w=await e.api.openWriter(),r=JSON.stringify({draft:'\ud800\u0000\r\n😀'});w.write(r);await w.close();await e.api.retire(w.key);assert.equal((await e.api.read(w.key)).raw,r);});
+        await test('no-global-bound-claim',async()=>{const e=env();for(let i=0;i<10;i++){const w=await create(e,i);await w.close();await e.api.retire(w.key);}assert.equal(e.live.size,0);assert.equal(e.sealed.size,10);});
+        console.log(JSON.stringify({scope:'Node deterministic adapters; not native Web APIs',results:outcomes,passed:outcomes.filter(x=>x.status==='PASS').length,total:outcomes.length},null,2));if(outcomes.some(x=>x.status==='FAIL'))process.exitCode=1;
+        R0081_SRC_1
+        cat > native.cjs <<'R0081_SRC_2'
+        'use strict';
+        const { chromium } = require('playwright');
+        const assert = require('node:assert/strict');
+        const fs=require('node:fs'); const http=require('node:http');
+        const source=fs.readFileSync('managed.mjs');
+        const server=http.createServer((req,res)=>{if(req.url==='/managed.mjs'){res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8'});res.end(source);}else{res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Laboratório R0081</title><body>QA isolado</body></html>');}});
+        const results=[];let browser;
+        (async()=>{
+         await new Promise(r=>server.listen(0,'127.0.0.1',r));const url=`http://127.0.0.1:${server.address().port}/`;
+         browser=await chromium.launch({channel:'chrome',headless:true});
+         const setup=async p=>{await p.goto(url);await p.evaluate(async()=>{const m=await import('/managed.mjs');const archive=m.browserArchive(indexedDB);window.archive=archive;window.api=m.createRetention({storage:localStorage,archive,locks:navigator.locks,crypto,validate:r=>{try{return typeof JSON.parse(r).draft==='string';}catch{return false;}},token:()=>crypto.randomUUID().replaceAll('-','')});});};
+         async function test(id,fn){const ctx=await browser.newContext();try{const a=await ctx.newPage(),b=await ctx.newPage();await setup(a);await setup(b);await fn(a,b,ctx);results.push({id,status:'PASS'});}catch(e){results.push({id,status:'FAIL',error:String(e.stack).slice(0,5000)});}finally{await ctx.close();}}
+         const writer=(p,n=1)=>p.evaluate(async n=>{window.w=await api.openWriter();w.write(JSON.stringify({draft:'note '+n}));return w.key;},n);
+         const close=p=>p.evaluate(()=>w.close());const read=(p,k)=>p.evaluate(k=>api.read(k),k);const retire=(p,k)=>p.evaluate(k=>api.retire(k),k);const raw=n=>JSON.stringify({draft:'note '+n});
+         await test('N1-exclusive-owner-and-abrupt-close',async(a,b)=>{const k=await writer(a);assert.equal((await retire(b,k)).status,'busy');await a.evaluate(()=>w.write(JSON.stringify({draft:'note 2'})));await a.close();assert.equal((await retire(b,k)).status,'archived');assert.equal((await read(b,k)).raw,raw(2));});
+         await test('N2-reload-and-immutable-identity',async(a,b)=>{const k=await writer(a);await a.evaluate(k=>sessionStorage.setItem('qa-r0081:pointer',k),k);await close(a);await retire(b,k);await setup(a);assert.equal(await a.evaluate(()=>sessionStorage.getItem('qa-r0081:pointer')),k);assert.equal((await read(a,k)).raw,raw(1));const next=await writer(a,2);assert.notEqual(next,k);assert.equal((await read(b,k)).raw,raw(1));await close(a);});
+         await test('N3-cloned-session-pointer',async(a,b)=>{const k=await writer(a);await a.evaluate(k=>sessionStorage.setItem('qa-r0081:pointer',k),k);const popupPromise=a.waitForEvent('popup');await a.evaluate(()=>window.open(location.href,'_blank'));const c=await popupPromise;await c.waitForLoadState();await setup(c);assert.equal(await c.evaluate(()=>sessionStorage.getItem('qa-r0081:pointer')),k);await close(a);await retire(b,k);assert.equal((await read(c,k)).raw,raw(1));await c.close();});
+         await test('N4-interrupt-after-commit',async(a,b)=>{const k=await writer(a);await close(a);await assert.rejects(b.evaluate(k=>api.retire(k,{afterCommit:async()=>{throw Error('injected-stop');}}),k),/injected-stop/);assert.equal((await read(b,k)).location,'live');assert.equal((await retire(b,k)).status,'archived');assert.equal((await retire(b,k)).status,'already-archived');});
+         await test('N5-native-transaction-conflict-abort',async(a,b)=>{const k=await writer(a);await close(a);await b.evaluate(async k=>archive.putExact({key:k,raw:'{"draft":"different"}',digest:'invalid'}),k);await assert.rejects(retire(b,k));assert.equal((await read(b,k)).raw,raw(1));});
+         await test('N6-real-localstorage-quota',async(a,b)=>{const k=await writer(a);const q=await a.evaluate(()=>{let filler='x'.repeat(1024),i=0;try{for(;i<10000;i++)localStorage.setItem('qa-r0081:filler:'+i,filler);}catch(e){return {count:i,name:e.name};}return {count:i,name:'none'};});assert.equal(q.name,'QuotaExceededError');await assert.rejects(a.evaluate(()=>w.write(JSON.stringify({draft:'x'.repeat(200000)}))),/QuotaExceededError/);assert.equal((await read(b,k)).raw,raw(1));await close(a);assert.equal((await retire(b,k)).status,'archived');assert.equal((await read(b,k)).raw,raw(1));});
+         await test('N7-namespace-and-union',async(a,b)=>{const k=await writer(a),j=await writer(b,2);await a.evaluate(()=>localStorage.setItem('vivo_note_tabs_v5','synthetic-legacy'));await close(a);await retire(b,k);assert.deepEqual((await b.evaluate(()=>api.listKeys())).sort(),[k,j].sort());assert.equal(await b.evaluate(()=>localStorage.getItem('vivo_note_tabs_v5')),'synthetic-legacy');await close(b);});
+         await test('N8-utf16-and-native-reopen',async(a,b)=>{const k=await a.evaluate(async()=>{window.w=await api.openWriter();w.write(JSON.stringify({draft:'\ud800\u0000\r\n😀'}));return w.key;});const before=await read(a,k);await a.close();await retire(b,k);await setup(b);assert.equal((await read(b,k)).raw,before.raw);});
+         await test('N9-two-maintainers',async(a,b)=>{const k=await writer(a);await close(a);const rs=await Promise.all([retire(a,k),retire(b,k)]);assert.equal(rs.filter(r=>r.status==='archived').length,1);assert.equal((await read(b,k)).raw,raw(1));assert.equal((await retire(a,k)).status,'already-archived');});
+         await test('N10-archive-failure-not-silent',async(a,b)=>{const k=await writer(a);await close(a);await retire(b,k);await assert.rejects(b.evaluate(async k=>{const m=await import('/managed.mjs');const failing=m.createRetention({storage:localStorage,archive:{get:async()=>{throw Error('unavailable');}},locks:navigator.locks,crypto,validate:()=>true,token:()=>''});return failing.read(k);},k),/unavailable/);assert.equal((await read(a,k)).raw,raw(1));});
+        })().catch(e=>{results.push({id:'harness',status:'FAIL',error:String(e.stack)});}).finally(async()=>{if(browser)await browser.close();server.close();const passed=results.filter(r=>r.status==='PASS').length;fs.writeFileSync('native-results.json',JSON.stringify({scope:'isolated native Chromium Web Storage / Web Locks / IndexedDB; no product integration',passed,total:results.length,results},null,2));console.log(`${passed}/${results.length} PASS`);if(passed!==10||results.length!==10)process.exitCode=1;});
+        R0081_SRC_2
+        cat > SHA256SUMS <<'R0081_HASHES'
+        afc894740e3bf6415fc99446476dcfe6a942f63ec713dbecc23e3d10a0907626  managed.mjs
+        79852492ace56229bd26c586b32aedf527eedafb15179bf014750428b2bb3020  model.test.mjs
+        3e3625eceb479f1f0a3d1511fb1200b55fa16816e7113f0d6a872dc9d1e58438  native.cjs
+        R0081_HASHES
+        sha256sum -c SHA256SUMS
+        node --check managed.mjs
+        node --check native.cjs
+        node model.test.mjs > model-results.json
+        npm install --no-audit --no-fund --save-exact playwright@1.51.1 > npm.log 2>&1
+        google-chrome --version > browser.log
+        node native.cjs
+        sha256sum -c SHA256SUMS
+    - name: Resumo
+      if: always()
+      shell: bash
+      run: |
+        set -euo pipefail
+        cd "$RUNNER_TEMP/r0081-lab"
+        node --input-type=module <<'JS' >> "$GITHUB_STEP_SUMMARY"
+        import fs from 'node:fs';
+        console.log('## R0081 — laboratório de transferência gerenciada (sem produto)');
+        for(const f of ['model-results.json','native-results.json']){
+         if(!fs.existsSync(f)){console.log(`- ${f}: NOT_RUN`);continue;}
+         const r=JSON.parse(fs.readFileSync(f,'utf8'));console.log(`\n${f}: ${r.passed}/${r.total} PASS`);
+         for(const x of r.results)console.log(`- ${x.id}: ${x.status}`);
+        }
+        console.log('\nSem integração, exclusão de legado, ganho garantido ou homologação. Em FAIL, preserve a execução e envie o ZIP antes de apagar ou repetir.');
+        JS
+    - name: Preservar evidências inclusive falhas
+      id: evidence
+      if: always()
+      uses: actions/upload-artifact@v6
+      with:
+        name: R0081-evidencias-${{ github.run_id }}-${{ github.run_attempt }}
+        path: |-
+          ${{ runner.temp }}/r0081-lab/*-results.json
+          ${{ runner.temp }}/r0081-lab/*.log
+          ${{ runner.temp }}/r0081-lab/SHA256SUMS
+        if-no-files-found: error
+        retention-days: 30
+    - name: Gate R0081
+      if: always()
+      env:
+        PROBE: ${{ steps.probe.outcome }}
+        EVIDENCE: ${{ steps.evidence.outcome }}
+      run: test "$PROBE" = success && test "$EVIDENCE" = success
