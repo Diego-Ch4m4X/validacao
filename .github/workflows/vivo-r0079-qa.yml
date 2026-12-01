@@ -1,0 +1,833 @@
+name: VIVO NOTE R0079 — arquivo histórico integrado (sem deploy)
+'on':
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+    - uses: actions/checkout@v5
+      with:
+        persist-credentials: false
+    - name: 'Preflight: reconstrucao efemera e hashes 73/73'
+      shell: bash
+      run: |
+        set -euo pipefail
+        mkdir -p "$RUNNER_TEMP/r0079-evidence"
+        bash <<'PRECHECK' 2>&1 | tee "$RUNNER_TEMP/r0079-evidence/preflight.log"
+        set -euo pipefail
+        python3 - <<'PYCODE'
+        PAYLOAD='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'
+        import base64,gzip,json,hashlib,pathlib,shutil,os
+        p=pathlib.Path(os.environ['RUNNER_TEMP'])/'vivo-r0045'; p.mkdir(); site=p/'site'; site.mkdir()
+        data=json.loads(gzip.decompress(base64.b64decode(PAYLOAD)))
+        sha=lambda b:hashlib.sha256(b).hexdigest()
+        base=pathlib.Path('index.html').read_bytes()
+        assert sha(base)==data['base'], 'BLOCKED: index.html published is not R0026'
+        lines=base.splitlines(keepends=True); out=[]; pos=0
+        for op in data['ops']:
+            out.extend(lines[pos:op['start']]); out.append(base64.b64decode(op['new'])); pos=op['end']
+        out.extend(lines[pos:]); result=b''.join(out)
+        assert sha(result)==data['target'], 'FAIL: reconstruction'
+        (site/'index.html').write_bytes(result)
+        # Exact, allowlisted reconstruction of Git-normalized CRLF files, only in RUNNER_TEMP.
+        lf_sources={'libs/highlight.min.css': '04b0b52ce1ca130c379c06bbbcde0109084aa0ec5edb5e22b6255146c63e057b', 'libs/markdown-it-katex.min.js': 'b515b3ac68ccb17f6d070cae39d55223ba183134db37e4386393508807630e48'}
+        problems=[]; restored=[]
+        for item in data['manifest']:
+            name=item['path']; expected=item['sha256']
+            if name!='index.html':
+                assert name.startswith('libs/') and '..' not in pathlib.PurePosixPath(name).parts
+                src=pathlib.Path(name)
+                if not src.is_file():
+                    problems.append(f'{name}: missing'); continue
+                content=src.read_bytes(); observed=sha(content)
+                if observed!=expected and lf_sources.get(name)==observed:
+                    candidate=content.replace(b'\n',b'\r\n')
+                    if sha(candidate)==expected:
+                        content=candidate; restored.append(name)
+                        print('PASS: restored canonical CRLF in temporary site:',name)
+                if sha(content)!=expected:
+                    problems.append(f'{name}: expected {expected}, observed {observed}'); continue
+                dst=site/name; dst.parent.mkdir(parents=True,exist_ok=True); dst.write_bytes(content)
+            if sha((site/name).read_bytes())!=expected:
+                problems.append(f'{name}: temporary file hash mismatch')
+        for problem in problems: print('BLOCKED:',problem,flush=True)
+        with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf-8') as summary:
+            summary.write('## Preflight — canonical SHA-256\n')
+            summary.write(f'{73-len(problems)}/73 verified; CRLF restored: {restored}\n\n')
+            for problem in problems: summary.write(f'- BLOCKED: {problem}\n')
+        assert not problems, 'BLOCKED: canonical site mismatch; see all paths above'
+        assert len(list(x for x in site.rglob('*') if x.is_file()))==73
+        for f in data['fixtures']: assert sha(base64.b64decode(f['bytes']))==f['before']
+        (p/'fixtures.json').write_text(json.dumps({'fixtures':data['fixtures'],'preview':data['preview']}),encoding='utf8')
+        (p/'manifest.json').write_text(json.dumps(data['manifest']),encoding='utf8')
+        print('PASS: R0045 reconstructed, 73/73 verified; no repository file changed')
+        PYCODE
+
+        PRECHECK
+
+        cd "$RUNNER_TEMP/vivo-r0045"
+        cp -a site candidate-site
+        cat > codec.cjs <<'R0069_SOURCE'
+        'use strict';
+        // Experimental standalone codec. No storage, no changes to the VIVO NOTE product.
+        // Only a canonical v6 snapshot can be encoded. The baseline is inside the envelope.
+        function createCodec(parseV6) {
+          const fail = () => { throw new Error('Invalid self-contained session'); };
+          const canonical = raw => {
+            const result = parseV6(raw);
+            if (!result || JSON.stringify(result.parsed) !== raw) fail();
+            return result.parsed;
+          };
+          function baselines(p) {
+            const map = new Map();
+            if (!Array.isArray(p.draftOrigin?.baselines)) return map;
+            for (const b of p.draftOrigin.baselines) {
+              if (!b || typeof b.tabId !== 'string') continue;
+              map.set(b.tabId, map.has(b.tabId) ? null : b);
+            }
+            return map;
+          }
+          function patch(base, text) {
+            if (text.startsWith(base)) return [base.length,0,text.slice(base.length)];
+            if (base.startsWith(text)) return [text.length,base.length-text.length,''];
+            let start=0, end=0, min=Math.min(base.length,text.length);
+            while (start<min && base.charCodeAt(start)===text.charCodeAt(start)) start++;
+            while (end<min-start && base.charCodeAt(base.length-1-end)===text.charCodeAt(text.length-1-end)) end++;
+            return [start, base.length-start-end, text.slice(start,text.length-end)];
+          }
+          // Trusted application payload only; this is not a reader of untrusted persisted data.
+          // The lower bound avoids serializing the uncompressed form just to measure it.
+          function encodePayload(p) {
+            const bs=baselines(p), tabs=new Map(p.tabs.map(t=>[t.id,t.nodeId]));
+            const patches=[], replacements=new Map();let lowerBound=0;
+            for (const [id,state] of p.tabState) {
+              const b=bs.get(id);
+              if (!b || b.nodeId!==tabs.get(id) || typeof b.content!=='string' || typeof state.draft!=='string') continue;
+              if (state.draft.length<100000) continue;
+              const d=patch(b.content,state.draft);
+              if (JSON.stringify(d).length+JSON.stringify(id).length+16>=state.draft.length) continue;
+              patches.push([id,d]);replacements.set(id,{...state,draft:null});
+              lowerBound+=b.content.length+state.draft.length;
+            }
+            if (!patches.length) return JSON.stringify(p);
+            const compact={...p,tabState:p.tabState.map(entry=>replacements.has(entry[0])?[entry[0],replacements.get(entry[0])]:entry)};
+            const encoded=JSON.stringify({format:'vivo-session-self-contained-1',payload:compact,patches});
+            return encoded.length<lowerBound?encoded:JSON.stringify(p);
+          }
+          function encode(raw) {
+            const encoded=encodePayload(canonical(raw));
+            if (decode(encoded)!==raw) fail();
+            return encoded;
+          }
+          function decode(raw) {
+            if (typeof raw!=='string') fail();
+            if (parseV6(raw)) {canonical(raw);return raw;}
+            const env=JSON.parse(raw);
+            if (!env || env.format!=='vivo-session-self-contained-1' || Object.keys(env).length!==3 || !Array.isArray(env.patches) || !env.patches.length || JSON.stringify(env)!==raw) fail();
+            const p=env.payload;
+            if (!p || !Array.isArray(p.tabs) || !Array.isArray(p.tabState)) fail();
+            const bs=baselines(p), tabs=new Map(p.tabs.map(t=>[t.id,t.nodeId])), entries=new Map(p.tabState), seen=new Set();
+            for (const record of env.patches) {
+              if (!Array.isArray(record)||record.length!==2) fail();
+              const [id,d]=record, b=bs.get(id), state=entries.get(id);
+              if (typeof id!=='string'||seen.has(id)||!state||state.draft!==null||!b||b.nodeId!==tabs.get(id)||typeof b.content!=='string'||!Array.isArray(d)||d.length!==3) fail();
+              const [start,remove,insert]=d, base=b.content;
+              if (!Number.isSafeInteger(start)||!Number.isSafeInteger(remove)||start<0||remove<0||start>base.length||remove>base.length-start||typeof insert!=='string') fail();
+              const text=base.slice(0,start)+insert+base.slice(start+remove);
+              if (JSON.stringify(patch(base,text))!==JSON.stringify(d)) fail();
+              state.draft=text;seen.add(id);
+            }
+            const restored=JSON.stringify(p);canonical(restored);return restored;
+          }
+          return {encode,encodePayload,decode};
+        }
+        module.exports={createCodec};
+        R0069_SOURCE
+        printf '%s  %s\n' '33e835c78187af3c3c074aafe5fd17deb1d8008b832cdfeb859b8f3efb38f788' codec.cjs | sha256sum -c -
+        cat > gerar_candidato.py <<'R0069_SOURCE'
+        from pathlib import Path
+        import hashlib,base64,re,sys
+        D=Path(__file__).resolve().parent
+        src=Path(sys.argv[1]);dst=Path(sys.argv[2]);raw=src.read_bytes();assert hashlib.sha256(raw).hexdigest()=='d830bdce5bfa29185164e40ead9776e67f5896fbcbc59be4e1988d4ddd73cea1'
+        s=raw.decode('utf-8')
+        def replace(a,b):
+         global s
+         assert s.count(a)==1,(a,s.count(a));s=s.replace(a,b)
+        replace('const parseTabSessionSnapshot = (raw, { legacy = false } = {}) => {','const parseV6TabSessionSnapshot = (raw, { legacy = false } = {}) => {')
+        # Reuse the exact validated codec, removing the test-only encode(raw) adapter.
+        codec=(D/'codec.cjs').read_text();assert hashlib.sha256(codec.encode()).hexdigest()=='33e835c78187af3c3c074aafe5fd17deb1d8008b832cdfeb859b8f3efb38f788'
+        codec=codec[codec.index('function createCodec'):codec.index('module.exports=')];codec=codec[:codec.index('  function encode(raw)')]+codec[codec.index('  function decode(raw)'):];codec=codec.replace('return {encode,encodePayload,decode};','return {encodePayload,decode};');codec=codec.replace('function createCodec(parseV6) {','const tabSessionCodec = (() => {\n  const parseV6 = parseV6TabSessionSnapshot;');assert codec.endswith('}\n');codec=codec[:-2]+'})();\n'
+        wrapper='''           // Experimental: envelopes autocontidos, sem âncora externa; legado mantém seu leitor.
+        '''+''.join('           '+line+'\n' for line in codec.splitlines())+'''           const parseTabSessionSnapshot = (raw, options = {}) => {
+                     const full = parseV6TabSessionSnapshot(raw, options);
+                     if (full || options.legacy || typeof raw !== "string" || !raw) return full;
+                     try { return parseV6TabSessionSnapshot(tabSessionCodec.decode(raw)); }
+                     catch (_) { return null; }
+                   };
+        '''
+        replace('           const isResolvedTabSnapshot = async (key, raw) => {',wrapper+'           const isResolvedTabSnapshot = async (key, raw) => {')
+        replace('try { saved = safeSetItem(tabSessionWriteKey, JSON.stringify(payload)); } catch (_) {}','try { saved = safeSetItem(tabSessionWriteKey, tabSessionCodec.encodePayload(payload)); } catch (_) {}')
+        # Only own script and corresponding CSP digest change.
+        pattern=r'<script(?:\s[^>]*)?>(.*?)</script\s*>';old=re.findall(pattern,raw.decode(),re.S|re.I);new=re.findall(pattern,s,re.S|re.I);assert len(old)==len(new);diff=[(a,b) for a,b in zip(old,new) if a!=b];assert len(diff)==1
+        h=lambda t:'sha256-'+base64.b64encode(hashlib.sha256(t.encode()).digest()).decode();a,b=diff[0];assert s.count(h(a))>=1;s=s.replace(h(a),h(b));dst.write_bytes(s.encode());print(hashlib.sha256(dst.read_bytes()).hexdigest(),h(a),h(b))
+        R0069_SOURCE
+        printf '%s  %s\n' 'affd96055ce0de2c1956609857a3dc08c2a367c8060ead802cf7d9c6f697ed5d' gerar_candidato.py | sha256sum -c -
+        python3 gerar_candidato.py site/index.html candidate-site/index.html | tee "$RUNNER_TEMP/r0079-evidence/candidate.log"
+        printf '%s  %s\n' '15ee9165750e614b0f52ad6568cc9cc246bda7beb7a2b6e4a9324f18fb951d7b' candidate-site/index.html | sha256sum -c -
+        mv candidate-site reference-site
+        cp -a reference-site candidate-site
+        cat > integrar.py <<'R0076_SOURCE'
+        from pathlib import Path
+        import hashlib,base64,re,sys
+        root=Path(sys.argv[1]);p=root/'index.html';raw=p.read_bytes();h=lambda b:hashlib.sha256(b).hexdigest()
+        assert h(raw)=='15ee9165750e614b0f52ad6568cc9cc246bda7beb7a2b6e4a9324f18fb951d7b'
+        s=raw.decode();old='                      : "⚠️ Erro ao renderizar Mermaid. Confira a sintaxe do diagrama.";';new='                      : err?.code === "MERMAID_CSS_EXTERNAL_RESOURCE_FORBIDDEN"\n                        ? "⚠️ Referência CSS externa não permitida neste diagrama Mermaid. Código original preservado."\n                        : "⚠️ Erro ao renderizar Mermaid. Confira a sintaxe do diagrama.";'
+        assert s.count(old)==1;s=s.replace(old,new);oldtag='mermaid.min.js?v=12.4.0-vivo-note-g6-d02" data-lib-version="12.4.0" data-lib-patch="vivo-note-g6-d02"';newtag=oldtag.replace('g6-d02','g6-d02-f021');assert s.count(oldtag)==1;s=s.replace(oldtag,newtag)
+        pat=r'<script(?:\s[^>]*)?>(.*?)</script\s*>';a=re.findall(pat,raw.decode(),re.S|re.I);b=re.findall(pat,s,re.S|re.I);diff=[(x,y) for x,y in zip(a,b) if x!=y];assert len(a)==len(b) and len(diff)==1
+        hh=lambda t:'sha256-'+base64.b64encode(hashlib.sha256(t.encode()).digest()).decode();x,y=diff[0];assert s.count(hh(x))==2;s=s.replace(hh(x),hh(y));assert s.replace(hh(y),hh(x)).replace(new,old).replace(newtag,oldtag)==raw.decode()
+        p.write_bytes(s.encode());print(h(p.read_bytes()))
+        R0076_SOURCE
+        printf '%s  %s\n' '7123aabae9f5b3c7995ac88620e5efb3c184c6fafcf17862792a8d86d16b9449' integrar.py | sha256sum -c -
+        cat > css-policy.js <<'R0076_SOURCE'
+        /* F021 experimental: use the existing CSS Syntax tokenizer and escape decoders. */
+        function vivoAssertLocalCssResources(source,channel){
+          if(!source?.trim())return;
+          const tokens=[];
+          LU(source,(type,start,end)=>{if(type!==13&&type!==25)tokens.push({type,start,end,text:source.slice(start,end)});});
+          const fail=()=>{throw new Gne("MERMAID_CSS_EXTERNAL_RESOURCE_FORBIDDEN",channel);};
+          const local=value=>typeof value==="string"&&value.startsWith("#");
+          const name=t=>oM.decode(t.text.slice(0,-1)).toLowerCase();
+          const imageNames=new Set(["image-set","-webkit-image-set","image","src"]);
+          const stack=[];
+          for(let j=0;j<tokens.length;j++){
+            const t=tokens[j],parent=stack.at(-1),inImage=stack.some(n=>imageNames.has(n));
+            if(t.type===3&&oM.decode(t.text.slice(1)).toLowerCase()==="import")fail();
+            if(t.type===7&&!local(E1r(t.text)))fail();
+            if(t.type===8)fail();
+            if(t.type===2){
+              const n=name(t);
+              if(n==="url"){
+                // Escaped function names may be tokenized as generic functions by the bundled tokenizer.
+                // Re-tokenize the original argument with the canonical spelling; never attach CSS to the DOM.
+                let depth=1,k=j+1;
+                for(;k<tokens.length;k++){const v=tokens[k].type;if(v===2||v===21)depth++;else if(v===22&&!--depth)break;}
+                if(k>=tokens.length)fail();
+                const raw=source.slice(t.end,tokens[k].start),probe="url("+raw+")",parts=[];
+                LU(probe,(type,start,end)=>{if(type!==13&&type!==25)parts.push({type,text:probe.slice(start,end)});});
+                if(parts.length===1&&parts[0].type===7){if(!local(E1r(parts[0].text)))fail();}
+                else if(parts.length===3&&parts[0].type===2&&parts[1].type===5&&parts[2].type===22){if(!local(dxe(parts[1].text)))fail();}
+                else fail(); // dynamic URL and URL modifiers not proven local
+                j=k;continue;
+              }
+              if(inImage&&["var","env","attr","if","first-valid"].includes(n))fail();
+              stack.push(n);
+            }else if(t.type===21)stack.push("");
+            else if(t.type===22)stack.pop();
+            else if(t.type===5&&imageNames.has(parent)&&!local(dxe(t.text)))fail();
+            else if(t.type===6&&inImage)fail();
+          }
+        }
+        R0076_SOURCE
+        printf '%s  %s\n' '39f0875af5fd2a601f49e42c68fe21e9dc66c1dc5d842eaa87e0a97fe9d74424' css-policy.js | sha256sum -c -
+        cat > patch-mermaid.py <<'R0076_SOURCE'
+        from pathlib import Path
+        import hashlib,sys
+        src,dst=map(Path,sys.argv[1:3]);raw=src.read_bytes();h=lambda b:hashlib.sha256(b).hexdigest()
+        assert h(raw)=='50ade14baa1105c2eb704e320fa3d197b45e4cd08c18f7b86e1f0138a4968367','unexpected derivative'
+        policy=Path(__file__).with_name('css-policy.js').read_bytes()
+        ops=[(b'function xS(t,r,o="stylesheet"){',policy+b'\nfunction xS(t,r,o="stylesheet"){'),(b'if(s.fatal!==null)throw new Gne("MERMAID_CSS_PRIORITY_VALIDATION_FAILED",r)}function Z4',b'if(s.fatal!==null)throw new Gne("MERMAID_CSS_PRIORITY_VALIDATION_FAILED",r);vivoAssertLocalCssResources(t,r)}function Z4'),(b'z=NPi(f,B,F,d,O)}catch(J)',b'z=NPi(f,B,F,d,O);vivoAssertLocalCssResources(z,"generatedStyles")}catch(J)'),(b'"Author CSS priority validation could not be completed.");this.code=o;',b'o==="MERMAID_CSS_EXTERNAL_RESOURCE_FORBIDDEN"?"Author CSS external resource is not permitted.":"Author CSS priority validation could not be completed.");this.code=o;')]
+        for old,new in ops:
+         assert raw.count(old)==1,old;raw=raw.replace(old,new,1)
+        dst.write_bytes(raw);print(h(raw))
+        R0076_SOURCE
+        printf '%s  %s\n' '4fd017c3192130fdb0ba860d3ffff732b763b3f2e7b71306aa7132751e90c524' patch-mermaid.py | sha256sum -c -
+        python3 integrar.py candidate-site | tee "$RUNNER_TEMP/r0079-evidence/integrated-html.log"
+        python3 patch-mermaid.py reference-site/libs/mermaid.min.js candidate-site/libs/mermaid.min.js | tee "$RUNNER_TEMP/r0079-evidence/derived-sha256.txt"
+        printf '%s  %s\n' '5d968a8c14f29a4e1a977daf3170d47a3ed3d5949f089f50431aeaa660cf6c83' candidate-site/index.html | sha256sum -c -
+        printf '%s  %s\n' '8293eaf288a5157dd975e61f9a8ecf5d6f2b00c8957dfcd8aea6e3abd61fc732' candidate-site/libs/mermaid.min.js | sha256sum -c -
+        node --check candidate-site/libs/mermaid.min.js
+
+        cat > archive.js <<'R0079_SOURCE'
+                   // Arquivo de sessões histórico, isolado. Não altera chaves vivas, ponteiros ou recibos.
+                   const sessionArchive = (() => {
+                     const format = "vivo-note-session-archive/1";
+                     const dbName = "vivo-note-session-archives-v1";
+                     const legacy = key => key === LS.TABS || LS.TABS_LEGACY.includes(key);
+                     const allowed = key => typeof key === "string" && (legacy(key) || key.startsWith(LS.TABS_V6_PREFIX));
+                     const request = r => new Promise((resolve, reject) => { r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); });
+                     const done = t => new Promise((resolve, reject) => { t.oncomplete = resolve; t.onabort = () => reject(t.error || new Error("Transação abortada.")); });
+                     const exact = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+                     const identify = async ({key, raw, receipt}) => {
+                       if (!allowed(key) || typeof raw !== "string" || (receipt !== null && typeof receipt !== "string")) throw new Error("Registro incompatível.");
+                       const digest = await storageReplicaDigest(raw);
+                       const id = await storageReplicaDigest([key, digest, receipt]);
+                       const snapshot = parseTabSessionSnapshot(raw, {legacy: legacy(key)});
+                       return {id, key, digest, receipt, classification: !snapshot ? "invalid" : !snapshot.dirty ? "clean" : receipt === digest ? "resolved" : "recoverable", dirty: snapshot?.dirty ?? null};
+                     };
+                     const observe = () => {
+                       const keys = new Set();
+                       for (let i = 0; i < localStorage.length; i += 1) {
+                         const key = localStorage.key(i);
+                         if (allowed(key)) keys.add(key);
+                       }
+                       return [...keys].sort().map(key => {
+                         const raw = localStorage.getItem(key);
+                         if (raw === null) throw new Error("A origem mudou durante a leitura.");
+                         return {key, raw, receipt: localStorage.getItem(LS.TABS_V6_RESOLVED_PREFIX + key)};
+                       });
+                     };
+                     const capture = () => {
+                       const a = observe();
+                       if (!exact(a, observe())) throw new Error("A origem mudou durante a leitura.");
+                       return a; // Observação histórica, não inventário atômico nem prova de exclusividade.
+                     };
+                     const encode = async captures => {
+                       const raw = new Map(), records = new Map();
+                       for (const item of captures) {
+                         const r = await identify(item);
+                         if (raw.has(r.digest) && raw.get(r.digest) !== item.raw) throw new Error("Colisão de conteúdo.");
+                         raw.set(r.digest, item.raw);
+                         if (records.has(r.id) && !exact(records.get(r.id), r)) throw new Error("Colisão de registro.");
+                         records.set(r.id, r);
+                       }
+                       if (!records.size) throw new Error("Nenhuma sessão disponível.");
+                       const body = {format, raw: [...raw].sort(([a], [b]) => a.localeCompare(b)), records: [...records.values()].sort((a,b) => a.id.localeCompare(b.id))};
+                       return JSON.stringify({body, sha256: await storageReplicaDigest(body)});
+                     };
+                     const decode = async text => {
+                       const envelope = JSON.parse(text), body = envelope?.body;
+                       if (!body || body.format !== format || !Array.isArray(body.raw) || !Array.isArray(body.records) || !body.records.length || Object.keys(envelope).length !== 2 || Object.keys(body).length !== 3 || JSON.stringify(envelope) !== text || await storageReplicaDigest(body) !== envelope.sha256) throw new Error("Formato ou integridade incompatível.");
+                       const raw = new Map(), seen = new Set(), used = new Set(), captures = [];
+                       for (const pair of body.raw) {
+                         if (!Array.isArray(pair) || pair.length !== 2 || typeof pair[0] !== "string" || typeof pair[1] !== "string" || raw.has(pair[0]) || await storageReplicaDigest(pair[1]) !== pair[0]) throw new Error("Conteúdo incompatível.");
+                         raw.set(pair[0], pair[1]);
+                       }
+                       for (const r of body.records) {
+                         if (!r || seen.has(r.id) || !raw.has(r.digest)) throw new Error("Registro incompatível.");
+                         const c = {key: r.key, raw: raw.get(r.digest), receipt: r.receipt};
+                         if (!exact(await identify(c), r)) throw new Error("Registro incompatível.");
+                         seen.add(r.id); used.add(r.digest); captures.push(c);
+                       }
+                       if (used.size !== raw.size) throw new Error("Conteúdo sem vínculo.");
+                       return {body, captures};
+                     };
+                     const connect = () => new Promise((resolve, reject) => {
+                       const r = indexedDB.open(dbName, 1);
+                       let blocked = false;
+                       r.onupgradeneeded = () => { for (const n of ["raw", "archives"]) r.result.createObjectStore(n); };
+                       r.onblocked = () => { blocked = true; reject(new Error("Arquivo local indisponível.")); };
+                       r.onerror = () => reject(r.error);
+                       r.onsuccess = () => { if (blocked) r.result.close(); else { r.result.onversionchange = () => r.result.close(); resolve(r.result); } };
+                     });
+                     const read = async db => {
+                       const t = db.transaction(["raw", "archives"], "readonly"), completion = done(t);
+                       let keys, values, recordKeys, records;
+                       try { [keys, values, recordKeys, records] = await Promise.all([request(t.objectStore("raw").getAllKeys()), request(t.objectStore("raw").getAll()), request(t.objectStore("archives").getAllKeys()), request(t.objectStore("archives").getAll())]); }
+                       finally { await completion; }
+                       if (recordKeys.some((k,i) => records[i]?.id !== k)) throw new Error("Chave de arquivo incompatível.");
+                       const raw = keys.map((k,i) => [k,values[i]]);
+                       return {raw, records};
+                     };
+                     const restore = async text => {
+                       const {body} = await decode(text), db = await connect();
+                       try {
+                         const t = db.transaction(["raw", "archives"], "readwrite", {durability: "strict"}), completion = done(t);
+                         const putExact = (store, key, value) => { const r = store.get(key); r.onsuccess = () => { if (r.result === undefined) store.add(value, key); else if (!exact(r.result, value)) t.abort(); }; };
+                         try {
+                           for (const [key, value] of body.raw) putExact(t.objectStore("raw"), key, value);
+                           for (const r of body.records) putExact(t.objectStore("archives"), r.id, r);
+                         } catch (error) { t.abort(); await completion.catch(() => {}); throw error; }
+                         await completion;
+                         const actual = await read(db), raw = new Map(actual.raw), records = new Map(actual.records.map(r => [r.id,r]));
+                         if (body.raw.some(([k,v]) => raw.get(k) !== v) || body.records.some(r => !exact(records.get(r.id), r))) throw new Error("Conferência local incompleta.");
+                         return body.records.length;
+                       } finally { db.close(); }
+                     };
+                     const exportRestored = async () => {
+                       const db = await connect();
+                       try {
+                         const {raw, records} = await read(db);
+                         const body = {format, raw, records};
+                         const text = JSON.stringify({body, sha256: await storageReplicaDigest(body)});
+                         const {captures} = await decode(text);
+                         return encode(captures);
+                       } finally { db.close(); }
+                     };
+                     return {capture, encode, decode, restore, exportRestored};
+                   })();
+
+        R0079_SOURCE
+        printf '%s  %s\n' 'ac16e99f5a49f97cd90234fffd775584c40b211399263d117fcdffaa5ba73da5' archive.js | sha256sum -c -
+        cat > ui.js <<'R0079_SOURCE'
+                   const openSessionArchive = async () => {
+                     const body = createDialogGroup();
+                     body.className = "recovery-panel";
+                     const hint = document.createElement("p");
+                     hint.textContent = "Arquivo histórico de sessões desta origem. Pode conter anotações privadas em texto aberto. Guarde a cópia em local seguro. Não é backup da pasta raiz, não substitui rascunhos atuais e não libera espaço automaticamente.";
+                     const label = document.createElement("label");
+                     label.textContent = "Selecionar arquivo de sessões (.json)";
+                     const file = document.createElement("input");
+                     file.type = "file";
+                     file.accept = ".json,application/json";
+                     label.append(file);
+                     const status = document.createElement("p");
+                     status.setAttribute("role", "status");
+                     const actions = document.createElement("div");
+                     const buttons = [];
+                     let busy = false;
+                     const add = (text, action) => {
+                       const button = document.createElement("button");
+                       button.type = "button";
+                       button.className = "dialog-action-btn ghost";
+                       button.textContent = text;
+                       button.addEventListener("click", async event => {
+                         if (!event.isTrusted || busy) return;
+                         busy = true;
+                         for (const item of buttons) item.disabled = true;
+                         file.disabled = true;
+                         status.textContent = "Verificando…";
+                         try { status.textContent = await action(); }
+                         catch (_) { status.textContent = "Operação não confirmada. Preserve as cópias e os dados de origem; verifique o arquivo ou a disponibilidade do armazenamento."; }
+                         finally { busy = false; for (const item of buttons) item.disabled = false; file.disabled = false; }
+                       });
+                       buttons.push(button);
+                       actions.append(button);
+                     };
+                     const selected = async () => {
+                       const chosen = file.files?.[0];
+                       if (!chosen) throw new Error("Arquivo não selecionado.");
+                       const bytes = await chosen.arrayBuffer();
+                       // UTF-8 estrito: não aceitar substituição silenciosa de bytes inválidos.
+                       const text = new TextDecoder("utf-8", {fatal: true, ignoreBOM: true}).decode(bytes);
+                       if (file.files?.[0] !== chosen) throw new Error("Seleção alterada.");
+                       return text;
+                     };
+                     const download = async text => {
+                       const {body: record} = await sessionArchive.decode(text);
+                       if (!body.isConnected) throw new Error("Diálogo encerrado.");
+                       downloadTextFile(`vivo-note-sessoes-${crypto.randomUUID()}.json`, text);
+                       return `Download solicitado: ${record.records.length} registro(s). Selecione o arquivo salvo e use Verificar arquivo. Nenhuma sessão foi encerrada.`;
+                     };
+                     add("Baixar sessões preservadas", async () => download(await sessionArchive.encode(sessionArchive.capture())));
+                     add("Verificar arquivo", async () => { const {body: record} = await sessionArchive.decode(await selected()); return `Integridade conferida: ${record.records.length} registro(s). Nenhuma sessão foi alterada.`; });
+                     add("Restaurar no arquivo isolado", async () => { const text = await selected(); if (!body.isConnected) throw new Error("Diálogo encerrado."); const count = await sessionArchive.restore(text); return `${count} registro(s) conferido(s) no arquivo isolado. Sessões atuais intactas; não houve ativação de rascunhos.`; });
+                     add("Baixar arquivo restaurado", async () => download(await sessionArchive.exportRestored()));
+                     body.append(hint, label, actions, status);
+                     await showDialog({title: "Arquivo histórico de sessões", titleIcon: createRecoveryIcon("archive"), bodyEl: body, hideOk: true, cancelText: "Fechar"});
+                   };
+
+        R0079_SOURCE
+        printf '%s  %s\n' '699c16f0e002bfcb654b0e1618073b26eb22c675f04774cd80394528aff84beb' ui.js | sha256sum -c -
+        cat > integrar-arquivo.py <<'R0079_SOURCE'
+        from pathlib import Path
+        import hashlib,base64,re,sys
+        root=Path(sys.argv[1]);p=root/'index.html';raw=p.read_bytes();h=lambda b:hashlib.sha256(b).hexdigest()
+        assert h(raw)=='5d968a8c14f29a4e1a977daf3170d47a3ed3d5949f089f50431aeaa660cf6c83'
+        s=raw.decode();base=Path(__file__).parent; archive=(base/'archive.js').read_text();ui=(base/'ui.js').read_text()
+        a='           const isResolvedTabSnapshot = async (key, raw) => {';b='           const confirmSavedJsonCopy = async (backup) => {';c='             panel.append(intro, purpose, care, meta, backupGroup, dev);'
+        new='''             const sessionsGroup = createDialogGroup();
+                     const sessionsHeading = document.createElement("h4");
+                     sessionsHeading.textContent = "Arquivo histórico de sessões";
+                     const sessionsButton = document.createElement("button");
+                     sessionsButton.type = "button";
+                     sessionsButton.className = "dialog-action-btn ghost";
+                     sessionsButton.textContent = "Arquivar e verificar sessões";
+                     sessionsButton.addEventListener("click", event => {
+                       if (event.isTrusted && requestCloseBackdrop(ui.dialogBackdrop)) void openSessionArchive();
+                     });
+                     sessionsGroup.append(sessionsHeading, sessionsButton);
+                     panel.append(intro, purpose, care, meta, backupGroup, sessionsGroup, dev);'''
+        for old,repl in [(a,archive+a),(b,ui+b),(c,new)]:
+         assert s.count(old)==1;s=s.replace(old,repl)
+        pat=r'<script(?:\s[^>]*)?>(.*?)</script\s*>'; aa=re.findall(pat,raw.decode(),re.S|re.I);bb=re.findall(pat,s,re.S|re.I);diff=[(x,y) for x,y in zip(aa,bb) if x!=y];assert len(aa)==len(bb) and len(diff)==1
+        hh=lambda t:'sha256-'+base64.b64encode(hashlib.sha256(t.encode()).digest()).decode();x,y=diff[0];assert s.count(hh(x))==2;s=s.replace(hh(x),hh(y));assert s.replace(hh(y),hh(x)).replace(archive,'').replace(ui,'').replace(new,c)==raw.decode();p.write_bytes(s.encode());print(h(p.read_bytes()))
+        R0079_SOURCE
+        printf '%s  %s\n' '65a854475fc8ae40ea795760d00f0d70eb2308c002261cfca96bd981f654b273' integrar-arquivo.py | sha256sum -c -
+        python3 integrar-arquivo.py candidate-site | tee "$RUNNER_TEMP/r0079-evidence/archive-html.log"
+        printf '%s  %s\n' 'bc36bbe8ee0ce9b8858c999b8f83e6324e73df7710b7d08c7c9d40c19f73e3fa' candidate-site/index.html | sha256sum -c -
+        python3 - <<'PYCODE'
+        import re,pathlib
+        s=pathlib.Path('candidate-site/index.html').read_text();pathlib.Path('inline-product.js').write_text(max(re.findall(r'<script(?:\s[^>]*)?>(.*?)</script\s*>',s,re.S|re.I),key=len))
+        PYCODE
+        node --check inline-product.js
+      id: preflight
+    - name: Nu HTTP — candidato arquivo histórico
+      shell: bash
+      continue-on-error: true
+      run: |
+        set -euo pipefail
+        cd "$RUNNER_TEMP/vivo-r0045"
+        python3 -m http.server 18753 --bind 127.0.0.1 --directory candidate-site > http.log 2>&1 &
+        server_pid=$!
+        trap 'kill "$server_pid" 2>/dev/null || true; for f in nu.json nu.stderr http.log; do if [ -f "$f" ]; then cp "$f" "$RUNNER_TEMP/r0079-evidence/nu-$f"; fi; done' EXIT
+        url=http://127.0.0.1:18753/index.html
+        ready=0
+        for i in {1..30}; do
+          if curl -fsS "$url" -o served.html; then ready=1; break; fi
+          sleep 1
+        done
+        if [ "$ready" != 1 ]; then cat http.log; echo '::error::Servidor HTTP local indisponivel'; exit 1; fi
+        printf '%s  %s\n' 'bc36bbe8ee0ce9b8858c999b8f83e6324e73df7710b7d08c7c9d40c19f73e3fa' served.html | sha256sum -c -
+        curl -fsSL --proto '=https' --proto-redir '=https' --max-time 120 https://github.com/validator/validator/releases/download/latest/vnu.jar -o vnu.jar
+        printf '%s  %s\n' 'b9f00d0500e39e7550c527aa650f4486635d1e4f511b41a04c06b03b82e49dc4' vnu.jar | sha256sum -c -
+        java -jar vnu.jar --version
+        rc=0
+        # Dedicated ephemeral CLI, fixed loopback URL, no public validator service.
+        java -Dnu.validator.servlet.allow-forbidden-hosts=true -jar vnu.jar --Werror --format json --stdout "$url" > nu.json 2>nu.stderr || rc=$?
+        cat nu.json
+        cat nu.stderr
+        cat http.log
+        python3 - "$rc" <<'PYCODE'
+        import json,sys,os,html
+        rc=int(sys.argv[1]); detail=[]
+        try:
+            m=json.load(open('nu.json'))['messages']
+            assert isinstance(m,list) and all(isinstance(x,dict) for x in m)
+            errors=sum(x.get('type')=='error' for x in m)
+            warnings=sum(x.get('subType')=='warning' for x in m)
+            operational=sum(x.get('type')=='non-document-error' for x in m)
+            unknown=sum(x.get('type') not in ('error','info','non-document-error') for x in m)
+            status='BLOCKED' if operational or unknown or (rc and not(errors or warnings)) else 'FAIL' if errors or warnings else 'PASS'
+            detail=[x for x in m if x.get('type')!='info' or x.get('subType')=='warning']
+        except (ValueError,KeyError,TypeError,AssertionError) as e:
+            errors=warnings=operational=None; status='BLOCKED'; detail=[{'message':str(e)}]
+        with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+            f.write(f'## Nu HTTP: {status} — {errors} erros, {warnings} avisos, {operational} operacionais (exit {rc})\n')
+            for x in detail:
+                f.write('\n<pre>'+html.escape(json.dumps(x,ensure_ascii=False))+'</pre>\n')
+        print(json.dumps({'status':status,'errors':errors,'warnings':warnings,'operational':operational,'exit':rc,'details':detail},ensure_ascii=False))
+        sys.exit(0 if status=='PASS' and rc==0 else 1)
+        PYCODE
+      id: nu
+    - name: Chromium — arquivo histórico e regressão integrada
+      id: probe
+      shell: bash
+      continue-on-error: true
+      run: |
+        set -euo pipefail
+        cd "$RUNNER_TEMP/vivo-r0045"
+        E="$RUNNER_TEMP/r0079-evidence"
+        cat > test-local.cjs <<'R0079_SOURCE'
+        'use strict';
+        const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),{webcrypto,createHash}=require('node:crypto');
+        const html=fs.readFileSync(process.argv[2],'utf8'),take=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i);assert(i>=0&&j>i);return html.slice(i,j);};
+        const store=new Map(),localStorage={get length(){return store.size;},key:i=>[...store.keys()][i],getItem:k=>store.get(k)??null};
+        const {LS,sessionArchive,tabSessionCodec}=vm.runInNewContext(take('const LS = {','/* =========================')+'\n'+take('const parseV6TabSessionSnapshot =','const isResolvedTabSnapshot =')+'\n'+take('const storageReplicaDigest =','const parseStorageReplica =')+'\n({LS,sessionArchive,tabSessionCodec})',{crypto:webcrypto,TextEncoder,localStorage});
+        const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
+        const p={tabs:[{id:'t',nodeId:'n'}],activeTabId:'t',tabState:[['t',{draft:'A'.repeat(150000)+'Z'}]],dirtyNodeIds:['n'],draftOrigin:{version:1,scopeKey:'rootA',baselines:[{tabId:'t',nodeId:'n',content:'A'.repeat(150000)}],requiresRecovery:false},savedAt:1};
+        const compact=tabSessionCodec.encodePayload(p);assert.equal(JSON.parse(compact).format,'vivo-session-self-contained-1');
+        const v6=JSON.stringify(p),a=LS.TABS_V6_PREFIX+'compact',b=LS.TABS_V6_PREFIX+'full',c=LS.TABS_LEGACY[0];store.set(a,compact);store.set(b,v6);store.set(LS.TABS,v6);store.set(c,'{invalid\ud800');store.set(LS.TABS_V6_RESOLVED_PREFIX+b,hash(v6));store.set('private-unrelated','exclude');
+        (async()=>{let n=0;const test=async(name,fn)=>{await fn();n++;console.log('PASS '+name);};const cap=sessionArchive.capture(),text=await sessionArchive.encode(cap),parsed=JSON.parse(text),before=JSON.stringify([...store]);
+        await test('compact and full recognized, invalid preserved, exact receipts',async()=>{const d=await sessionArchive.decode(text);assert.equal(d.body.records.length,4);assert.equal(d.body.raw.length,3);assert.equal(d.body.records.find(r=>r.key===a).classification,'recoverable');assert.equal(d.body.records.find(r=>r.key===b).classification,'resolved');assert.equal(d.body.records.find(r=>r.key===c).classification,'invalid');assert.equal(d.captures.find(r=>r.key===c).raw,'{invalid\ud800');assert.equal(d.captures.find(r=>r.key===a).raw,compact);});
+        await test('deterministic, deduplicated export',async()=>{assert.equal(await sessionArchive.encode([...cap].reverse()),text);assert.equal(await sessionArchive.encode([...cap,...cap]),text);});
+        await test('source unchanged and unrelated excluded',async()=>{assert.equal(JSON.stringify([...store]),before);assert(!text.includes('private-unrelated'));});
+        await test('tamper rejected',async()=>{const x=JSON.parse(text);x.body.raw[0][1]+='X';await assert.rejects(sessionArchive.decode(JSON.stringify(x)));});
+        await test('rehashed forged classification rejected',async()=>{const x=JSON.parse(text);x.body.records[0].classification='forged';x.sha256=hash(x.body);await assert.rejects(sessionArchive.decode(JSON.stringify(x)));});
+        await test('duplicate and orphan rejected even with recomputed digest',async()=>{for(const fn of [x=>x.raw.push(x.raw[0]),x=>x.records.push(x.records[0]),x=>x.raw.push([hash('orphan'),'orphan'])]){const x=JSON.parse(text);fn(x.body);x.sha256=hash(x.body);await assert.rejects(sessionArchive.decode(JSON.stringify(x)));}});
+        await test('truncated or duplicate JSON member rejected',async()=>{await assert.rejects(sessionArchive.decode(text.slice(0,-1)));await assert.rejects(sessionArchive.decode('{"body":null,'+text.slice(1)));});
+        await test('unsupported format or empty capture rejected',async()=>{const x=JSON.parse(text);x.body.format='wrong';x.sha256=hash(x.body);await assert.rejects(sessionArchive.decode(JSON.stringify(x)));await assert.rejects(sessionArchive.encode([]));});
+        await test('foreign key rejected',async()=>assert.rejects(sessionArchive.encode([{key:'private-unrelated',raw:'x',receipt:null}])));
+        await test('historical capture unaffected by subsequent edit',async()=>{store.set(a,'new');assert.equal(await sessionArchive.encode(cap),text);assert.equal(store.get(a),'new');});
+        console.log(`${n}/10 PASS; real product parser and digest, mocked localStorage, no IndexedDB execution`);})().catch(e=>{console.error(e);process.exitCode=1;});
+        R0079_SOURCE
+        printf '%s  %s\n' 'c1b0d1e14004e08d0c53f2682212eb23a7c02543835f94cc40d16b2bb85bf4e8' test-local.cjs | sha256sum -c -
+        node --check test-local.cjs
+        cat > qa-archive.cjs <<'R0079_SOURCE'
+        'use strict';
+        const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{createHash}=require('node:crypto');
+        const origin='http://127.0.0.1:18753',rows=[],prefix='vivo_note_tabs_v6_instance_',receiptPrefix='vivo_note_tabs_v6_resolved_',dbName='vivo-note-session-archives-v1';
+        const EXPECTED_HTML="bc36bbe8ee0ce9b8858c999b8f83e6324e73df7710b7d08c7c9d40c19f73e3fa";
+        const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
+        const payload=text=>({tabs:[{id:'t',nodeId:'n'}],activeTabId:'t',tabState:[['t',{draft:text}]],dirtyNodeIds:['n'],draftOrigin:{version:1,scopeKey:'rootA',baselines:[{tabId:'t',nodeId:'n',relPath:'n.txt',content:'base',size:4,lastModifiedMs:1,conflict:false}],requiresRecovery:false},savedAt:1});
+        const base='a'.repeat(150000),p=payload(base+'Z');p.draftOrigin.baselines[0].content=base;p.tabState[0][1].draft=null;
+        const compact=JSON.stringify({format:'vivo-session-self-contained-1',payload:p,patches:[['t',[base.length,0,'Z']]]});
+        const v6=JSON.stringify(payload('α\r\n\ud800👩‍💻')),entries=[['anotacoes_tabs_v4',v6],['mempad_tabs_v4','{broken\ud800'],['vivo_note_tabs_v5',v6],[prefix+'fixture',compact],[receiptPrefix+prefix+'fixture',hash(compact)],['qa-unrelated-private','not exported']];
+        const keys=entries.map(x=>x[0]);
+        async function setup(browser){const ctx=await browser.newContext({viewport:{width:1280,height:800},acceptDownloads:true,serviceWorkers:'block'}),errors=[],requests=[];await ctx.route('**/*',r=>{if(new URL(r.request().url()).origin!==origin){requests.push(r.request().url());return r.abort();}return r.continue();});await ctx.addInitScript(()=>{window.showDirectoryPicker=async()=> (await navigator.storage.getDirectory()).getDirectoryHandle('qa',{create:true});window.qaCsp=[];document.addEventListener('securitypolicyviolation',e=>window.qaCsp.push(e.violatedDirective));});const page=await ctx.newPage();page.on('pageerror',e=>errors.push(e.message));const response=await page.goto(origin+'/index.html');assert.equal(createHash('sha256').update(await response.body()).digest('hex'),EXPECTED_HTML);await page.locator('#btnChooseRoot').waitFor();await page.evaluate(async()=>{const d=await(await navigator.storage.getDirectory()).getDirectoryHandle('qa',{create:true}),w=await(await d.getFileHandle('n.txt',{create:true})).createWritable();await w.write('base');await w.close();});await page.locator('#btnChooseRoot').click();await page.locator('#tree [role=treeitem]').filter({hasText:'n.txt'}).first().waitFor();await page.locator('#fsSyncBackdrop').waitFor({state:'hidden'});return {ctx,page,errors,requests};}
+        const box=p=>p.locator('#dialogBackdrop');const button=(p,name)=>box(p).getByRole('button',{name,exact:true});
+        async function open(p){await p.locator('#btnInfo').click();await button(p,'Arquivar e verificar sessões').click();await button(p,'Baixar sessões preservadas').waitFor();}
+        async function status(p,part){await box(p).locator('[role=status]').filter({hasText:part}).waitFor({timeout:30000});}
+        async function download(p,name,dir){const evt=p.waitForEvent('download',{timeout:30000});await button(p,name).click();const d=await evt;const f=path.join(dir,d.suggestedFilename());await d.saveAs(f);const text=fs.readFileSync(f,'utf8'),env=JSON.parse(text);assert.equal(env.sha256,hash(env.body));assert.equal(text,JSON.stringify(env));return {f,text,env};}
+        const select=(p,data)=>box(p).locator('input[type=file]').setInputFiles(data);
+        async function source(p){return p.evaluate(keys=>({values:keys.map(k=>[k,localStorage.getItem(k)]),pointer:sessionStorage.getItem('vivo_note_tabs_v6_current_instance_v1')}),keys);}
+        async function clean(s){assert.deepEqual(s.errors,[]);assert.deepEqual(s.requests,[]);assert.deepEqual(await s.page.evaluate(()=>window.qaCsp),[]);}
+        async function dbSnapshot(p){return p.evaluate(async name=>{const db=await new Promise((resolve,reject)=>{const r=indexedDB.open(name,1);r.onupgradeneeded=()=>{r.result.createObjectStore('raw');r.result.createObjectStore('archives');};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});try{return await new Promise((resolve,reject)=>{const t=db.transaction(['raw','archives'],'readonly'),a=t.objectStore('raw').getAll(),b=t.objectStore('archives').getAll();t.oncomplete=()=>resolve({raw:a.result,archives:b.result});t.onabort=()=>reject(t.error);});}finally{db.close();}},dbName);}
+        async function run(browser,id,fn){let a,b;const dir=fs.mkdtempSync(path.join(os.tmpdir(),'r79-'));try{a=await setup(browser);b=await setup(browser);await a.page.evaluate(e=>e.forEach(([k,v])=>localStorage.setItem(k,v)),entries);const old=await source(a.page);await open(a.page);const d=await download(a.page,'Baixar sessões preservadas',dir);const rec=d.env.body.records,raw=new Map(d.env.body.raw);for(const [k,v] of entries.slice(0,4)){const r=rec.find(r=>r.key===k);assert(r);assert.equal(raw.get(r.digest),v);}assert.equal(rec.find(r=>r.key===prefix+'fixture').classification,'resolved');assert.equal(rec.find(r=>r.key==='mempad_tabs_v4').classification,'invalid');assert.equal(rec.find(r=>r.key==='anotacoes_tabs_v4').digest,rec.find(r=>r.key==='vivo_note_tabs_v5').digest);assert(!rec.some(r=>r.key==='qa-unrelated-private'));assert.deepEqual(await source(a.page),old);await clean(a);await a.ctx.close();a=null;await open(b.page);const detail=await fn(b.page,d,dir);await clean(b);rows.push({id,status:'PASS',detail});}catch(e){rows.push({id,status:'FAIL',detail:{error:String(e.message).split('\n').slice(0,8).join('\n')}});}finally{if(a)await a.ctx.close();if(b)await b.ctx.close();fs.rmSync(dir,{recursive:true,force:true});}console.log(JSON.stringify(rows.at(-1)));}
+        (async()=>{const browser=await chromium.launch({channel:'chrome'});try{
+        await run(browser,'AR1-file-verify-restore-reexport',async(p,d,dir)=>{const old=await source(p);await select(p,d.f);await button(p,'Verificar arquivo').click();await status(p,'Integridade conferida');assert.deepEqual(await source(p),old);await button(p,'Restaurar no arquivo isolado').click();await status(p,'registro(s) conferido(s)');const again=await download(p,'Baixar arquivo restaurado',dir);assert.equal(again.text,d.text);assert.deepEqual(await source(p),old);const actual=await dbSnapshot(p);assert.equal(actual.raw.length,d.env.body.raw.length);assert.equal(actual.archives.length,d.env.body.records.length);return {records:actual.archives.length,raw:actual.raw.length,sourceContextClosed:true,exactReexport:true};});
+        await run(browser,'AR2-invalid-files-no-write',async(p,d)=>{const old=await source(p),before=await dbSnapshot(p);const damaged=JSON.parse(d.text);damaged.body.raw[0][1]+='X';for(const buf of [Buffer.from(JSON.stringify(damaged)),Buffer.from(d.text.slice(0,-1)),Buffer.from([0xff,0xfe,0x7b])]){await select(p,{name:'invalid.json',mimeType:'application/json',buffer:buf});await button(p,'Restaurar no arquivo isolado').click();await status(p,'Operação não confirmada');assert.deepEqual(await dbSnapshot(p),before);}assert.deepEqual(await source(p),old);return {rejected:3,sourceUnchanged:true};});
+        await run(browser,'AR3-idempotence-reload',async(p,d,dir)=>{await select(p,d.f);await button(p,'Restaurar no arquivo isolado').click();await status(p,'registro(s) conferido(s)');const before=await dbSnapshot(p);await button(p,'Restaurar no arquivo isolado').click();await status(p,'registro(s) conferido(s)');assert.deepEqual(await dbSnapshot(p),before);await p.locator('#btnDialogCancel').click();await p.reload();await p.locator('#btnInfo').waitFor();await p.locator('#fsSyncBackdrop').waitFor({state:'hidden'});await open(p);assert.equal((await download(p,'Baixar arquivo restaurado',dir)).text,d.text);return {idempotent:true,reopened:true};});
+        await run(browser,'AR4-atomic-collision',async(p,d)=>{await dbSnapshot(p);await p.evaluate(async({name,digest})=>{const db=await new Promise((resolve,reject)=>{const r=indexedDB.open(name);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});try{await new Promise((resolve,reject)=>{const t=db.transaction('raw','readwrite');t.oncomplete=resolve;t.onabort=()=>reject(t.error);t.objectStore('raw').add('corrupt',digest);});}finally{db.close();}},{name:dbName,digest:d.env.body.raw.at(-1)[0]});const before=await dbSnapshot(p),old=await source(p);await select(p,d.f);await button(p,'Restaurar no arquivo isolado').click();await status(p,'Operação não confirmada');assert.deepEqual(await dbSnapshot(p),before);assert.deepEqual(await source(p),old);return {atomicAbort:true,sourceUnchanged:true};});
+        }finally{await browser.close();}const expected=['AR1-file-verify-restore-reexport','AR2-invalid-files-no-write','AR3-idempotence-reload','AR4-atomic-collision'],pass=rows.filter(r=>r.status==='PASS').length;fs.writeFileSync('archive-results.json',JSON.stringify({expected,pass,rows},null,2));fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,`\n## R0079 — arquivo histórico integrado\n\n${pass}/4 PASS\n\n| Caso | Estado |\n|---|---|\n${rows.map(r=>`| ${r.id} | ${r.status} |`).join('\n')}\n\nSem ativação de rascunhos, exclusão ou homologação.\n`);if(pass!==4||rows.length!==4||expected.some(id=>rows.filter(r=>r.id===id).length!==1))process.exitCode=1;})().catch(e=>{console.error(e);process.exitCode=1;});
+        R0079_SOURCE
+        printf '%s  %s\n' '2f436a902891542fcdea5330a2039dacb63cdc2df52e50b64f3b482d269a8081' qa-archive.cjs | sha256sum -c -
+        node --check qa-archive.cjs
+        cat > snapshot-reader.cjs <<'R0079_SOURCE'
+        'use strict';
+        const fs=require('node:fs');
+        const html=fs.readFileSync('site/index.html','utf8');
+        const a=html.indexOf('const parseTabSessionSnapshot ='), b=html.indexOf('const isResolvedTabSnapshot =',a);
+        if(a<0||b<a)throw Error('canonical reader not found');
+        const parseV6=new Function(html.slice(a,b)+'\nreturn parseTabSessionSnapshot;')();
+        const codec=require('./codec.cjs').createCodec(parseV6);
+        module.exports={parseV6,codec,decodeSnapshot(raw){if(raw===null)return null;return parseV6(raw)?.parsed??JSON.parse(codec.decode(raw));}};
+        R0079_SOURCE
+        printf '%s  %s\n' '44d1e44bfd3608ea71aaee8501bc7c66f8f300544aa55b69cd2416638071af1d' snapshot-reader.cjs | sha256sum -c -
+        node --check snapshot-reader.cjs
+        cat > qa.cjs <<'R0079_SOURCE'
+        const {chromium}=require('playwright');
+        const assert=require('node:assert/strict');
+        const fs=require('node:fs');
+        const {codec,decodeSnapshot}=require('./snapshot-reader.cjs');
+        const crypto=require('node:crypto');
+        const URL='http://127.0.0.1:18753/index.html';
+        const results=[];
+        const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
+        const bytes=x=>Buffer.isBuffer(x)?x:Buffer.from(x);
+        const bom=x=>Buffer.concat([Buffer.from([239,187,191]),bytes(x)]);
+        const editor=p=>p.locator('#editor');
+        const dialog=p=>p.locator('#dialogBackdrop');
+        const badge=p=>p.locator('#saveBadge');
+        const tree=p=>p.locator('#tree [role=treeitem]');
+        async function poll(fn,description,timeout=12000){const end=Date.now()+timeout;let last;do{try{last=await fn();if(last)return;}catch(e){last=e.message;}await new Promise(r=>setTimeout(r,100));}while(Date.now()<end);throw Error('Timeout: '+description+'; last='+JSON.stringify(last));}
+        async function write(p,name,content,root='qa'){await p.evaluate(async({root,name,data})=>{const d=await(await navigator.storage.getDirectory()).getDirectoryHandle(root,{create:true});const w=await(await d.getFileHandle(name,{create:true})).createWritable();await w.write(Uint8Array.from(data));await w.close();},{root,name,data:[...bytes(content)]});}
+        async function read(p,name,root='qa'){return Buffer.from(await p.evaluate(async({root,name})=>{const d=await(await navigator.storage.getDirectory()).getDirectoryHandle(root);return [...new Uint8Array(await(await(await d.getFileHandle(name)).getFile()).arrayBuffer())];},{root,name}));}
+        async function names(p,root='qa'){return p.evaluate(async root=>{const d=await(await navigator.storage.getDirectory()).getDirectoryHandle(root);const a=[];for await(const k of d.keys())a.push(k);return a.sort();},root);}
+        async function verify(p,name,wanted,root='qa'){const actual=await read(p,name,root);assert.equal(hash(actual),hash(bytes(wanted)),name+' physical SHA-256');return hash(actual);}
+        async function awaitBytes(p,name,wanted,root='qa'){await poll(async()=>hash(await read(p,name,root))===hash(bytes(wanted)),name+' expected bytes');return verify(p,name,wanted,root);}
+        async function ready(p){await p.locator('#btnChooseRoot').waitFor();await poll(async()=>await tree(p).count()>0 && !(await p.locator('#fsSyncBackdrop').isVisible()),'tree loaded');}
+        async function auto(p,on){const b=p.locator('#btnAutosave');const match=()=>b.getAttribute('aria-label').then(v=>v.startsWith(on?'Autosave ligado ':'Autosave desligado '));if(!await match())await b.click();await poll(match,'autosave mode');}
+        async function open(p,name,expected){await tree(p).filter({hasText:name}).first().click();await editor(p).waitFor({state:'visible'});await poll(async()=>await editor(p).inputValue()===expected && (await badge(p).innerText()).trim()==='SALVO','editor '+name);}
+        async function editorState(p){return p.evaluate(()=>{const e=document.getElementById('editor');return {length:e.value.length,disabled:e.disabled,readOnly:e.readOnly,display:getComputedStyle(e).display,visible:e.getClientRects().length>0,focused:document.activeElement===e,start:e.selectionStart,end:e.selectionEnd,badge:document.getElementById('saveBadge').textContent,status:document.getElementById('statusText').textContent,csp:window.qaCsp};});}
+        async function edit(p,text){
+         const e=editor(p), current=await e.inputValue();
+         if(Math.max(current.length,text.length)>=100000){
+          let prefix=0;while(prefix<Math.min(current.length,text.length)&&current.charCodeAt(prefix)===text.charCodeAt(prefix))prefix++;
+          const remove=current.length-prefix,insert=text.slice(prefix);
+          assert(remove<=8&&insert.length<=8,'large fixture must use a bounded suffix edit');
+          const before=await editorState(p);console.log(JSON.stringify({stage:'large-edit-before',before,remove,insertUnits:insert.length}));
+          await poll(async()=>await e.isVisible()&&await e.isEditable(),'large editor visible/editable');
+          await e.press('Control+End');
+          let state=await editorState(p);assert(state.focused&&state.start===current.length&&state.end===current.length,'caret must be at end of real textarea');
+          for(let i=0;i<remove;i++)await p.keyboard.press('Shift+ArrowLeft');
+          state=await editorState(p);assert(state.start===prefix&&state.end===current.length,'selection must match exact suffix');
+          if(insert.length)await p.keyboard.insertText(insert);else if(remove)await p.keyboard.press('Backspace');
+          console.log(JSON.stringify({stage:'large-edit-after',state:await editorState(p)}));
+         }else await e.fill(text);
+         await poll(async()=>await e.inputValue()===text && (await badge(p).innerText()).trim()!=='SALVO','dirty edit');
+        }
+        async function save(p,name,expected){await p.locator('#btnSave').click();const h=await awaitBytes(p,name,expected);await poll(async()=>(await badge(p).innerText()).trim()==='SALVO','verified save badge');return h;}
+        async function title(p,expected){await dialog(p).waitFor({state:'visible'});await poll(async()=>(await p.locator('#dialogTitle').innerText()).includes(expected),'dialog '+expected);}
+        async function cancel(p){await p.locator('#btnDialogCancel').click();await dialog(p).waitFor({state:'hidden'});}
+        async function snapshot(p){const s=await p.evaluate(()=>{const key=sessionStorage.getItem('vivo_note_tabs_v6_current_instance_v1');return {key,raw:key&&localStorage.getItem(key)};});return {...s,data:decodeSnapshot(s.raw),kind:s.raw&&JSON.parse(s.raw).format==='vivo-session-self-contained-1'?'compact':'v6'};}
+        function hasDraft(s,t){return !!s.data?.dirtyNodeIds?.length&&s.data.tabState.some(([id,v])=>v.draft===t&&s.data.tabs.some(tab=>tab.id===id&&s.data.dirtyNodeIds.includes(tab.nodeId)));}
+        function attach(p,events){p.on('pageerror',e=>events.push({kind:'pageerror',message:e.message}));}
+        async function run(browser,id,files,fn){let ctx,p;const events=[];let status='FAIL',detail;let phase='setup';try{
+         ctx=await browser.newContext({viewport:{width:1280,height:800},acceptDownloads:true});ctx.setDefaultTimeout(12000);
+         await ctx.addInitScript(()=>{window.qaRoot='qa';window.qaPickerCalls=0;window.showDirectoryPicker=async()=>{window.qaPickerCalls++;return (await navigator.storage.getDirectory()).getDirectoryHandle(window.qaRoot,{create:true});};window.qaCsp=[];document.addEventListener('securitypolicyviolation',e=>window.qaCsp.push({directive:e.violatedDirective,blocked:e.blockedURI}));});
+         p=await ctx.newPage();attach(p,events);await p.goto(URL);await p.locator('#btnChooseRoot').waitFor();for(const [n,b] of Object.entries(files))await write(p,n,b);
+         await p.locator('#btnChooseRoot').click();await ready(p);phase='test';detail=await fn(p,ctx,events);for(const pg of ctx.pages())if(!pg.isClosed()){const violations=await pg.evaluate(()=>window.qaCsp);if(violations?.length)events.push({kind:'csp',violations});}
+         assert.deepEqual(events,[],'page errors or CSP violations during scenario');status='PASS';
+         }catch(e){status=phase==='setup'?'BLOCKED':'FAIL';detail={error:String(e.message),phase,events};if(p&&!p.isClosed()){try{detail.editor=await editorState(p);}catch(err){detail.diagnosticError=String(err.message);}}}finally{if(ctx)await ctx.close();}
+         results.push({id,status,detail});console.log(JSON.stringify({id,status,detail}));}
+        (async()=>{let browser;try{browser=await chromium.launch({channel:'chrome'});console.log('Chrome',browser.version());
+         await run(browser,'Q5-01-sequential-BOM-CRLF',{'a.txt':bom('a\r\nb')},async p=>{await auto(p,false);await open(p,'a.txt','a\nb');await edit(p,'a\nb\nX');await save(p,'a.txt',bom('a\r\nb\r\nX'));await edit(p,'a\nb\nXY');return {sha256:await save(p,'a.txt',bom('a\r\nb\r\nXY'))};});
+         await run(browser,'Q5-02-autosave-tab-switch',{'a.txt':bom('a\r\nb'),'b.txt':'other\nline'},async p=>{await auto(p,true);await open(p,'a.txt','a\nb');await edit(p,'a\nb\nA');await tree(p).filter({hasText:'b.txt'}).first().click();await poll(async()=>await editor(p).inputValue()==='other\nline','second tab');await edit(p,'other\nline\nB');const a=await awaitBytes(p,'a.txt',bom('a\r\nb\r\nA'));const b=await awaitBytes(p,'b.txt','other\nline\nB');await poll(async()=>(await badge(p).innerText()).trim()==='SALVO','active tab saved');await open(p,'a.txt','a\nb\nA');return {a,b};});
+         await run(browser,'Q5-03-conflict-cancel-overwrite',{'a.txt':bom('abc\r\ndef')},async p=>{await auto(p,false);await open(p,'a.txt','abc\ndef');await edit(p,'draft\nline');await write(p,'a.txt',bom('XYZ\r\nDEF'));await p.locator('#btnSave').click();await title(p,'Conflito de alteração externa');await cancel(p);await verify(p,'a.txt',bom('XYZ\r\nDEF'));assert.equal(await editor(p).inputValue(),'draft\nline');assert(hasDraft(await snapshot(p),'draft\nline'));await p.locator('#btnSave').click();await title(p,'Conflito de alteração externa');await p.getByRole('button',{name:'Sobrescrever mesmo assim',exact:true}).click();const sha256=await awaitBytes(p,'a.txt',bom('draft\r\nline'));await poll(async()=>(await badge(p).innerText()).trim()==='SALVO','overwrite saved');return {sha256};});
+         await run(browser,'Q5-04-conflict-autosave',{'a.txt':'abc\r\ndef'},async p=>{await auto(p,true);await open(p,'a.txt','abc\ndef');await write(p,'a.txt','XYZ\r\nDEF');await edit(p,'local\nedit');await poll(async()=>(await p.locator('#statusText').textContent()).includes('Conflito externo'),'autosave conflict reported',6000);const sha256=await verify(p,'a.txt','XYZ\r\nDEF');assert.equal(await editor(p).inputValue(),'local\nedit');assert(hasDraft(await snapshot(p),'local\nedit'));return {sha256};});
+         await run(browser,'Q5-05-close-incompatible-save',{'a.txt':Buffer.from([79,108,225])},async p=>{await auto(p,false);await open(p,'a.txt','Ol�');await edit(p,'local draft');await p.locator('#tabs [role=tab][aria-selected=true] .tclose').click();await title(p,'Alterações não salvas');await p.locator('#btnDialogOk').click();await dialog(p).waitFor({state:'hidden'});await poll(async()=>(await p.locator('#statusText').textContent()).includes('Fechamento cancelado'),'blocked save on close',6000);assert.equal(await editor(p).inputValue(),'local draft');assert(hasDraft(await snapshot(p),'local draft'));assert.equal(await p.locator('#tabs [role=tab]').count(),1);return {sha256:await verify(p,'a.txt',Buffer.from([79,108,225]))};});
+         await run(browser,'Q5-06-draft-reload',{'a.txt':bom('a\r\nb')},async p=>{await auto(p,false);await open(p,'a.txt','a\nb');await edit(p,'a\nb\nRECOVER');const old=await snapshot(p);assert(hasDraft(old,'a\nb\nRECOVER'));await p.reload();await ready(p);await poll(async()=>await editor(p).inputValue()==='a\nb\nRECOVER','restored draft');await verify(p,'a.txt',bom('a\r\nb'));assert(hasDraft(await snapshot(p),'a\nb\nRECOVER'));assert.notEqual((await badge(p).innerText()).trim(),'SALVO');await p.locator('#btnSave').click();const h=await awaitBytes(p,'a.txt',bom('a\r\nb\r\nRECOVER'));await poll(async()=>(await badge(p).innerText()).trim()==='SALVO','restored draft saved');return {sha256:h};});
+         await run(browser,'Q5-07-root-change-cancel',{'a.txt':'original\r\nline'},async p=>{await auto(p,false);await open(p,'a.txt','original\nline');await edit(p,'draft\nline');await write(p,'b.txt','other root','qaB');const calls=await p.evaluate(()=>{window.qaRoot='qaB';return window.qaPickerCalls;});await p.locator('#btnChooseRoot').click();await title(p,'Alterações não salvas');await cancel(p);assert.equal(await p.evaluate(()=>window.qaPickerCalls),calls);assert.equal(await editor(p).inputValue(),'draft\nline');assert(hasDraft(await snapshot(p),'draft\nline'));return {a:await verify(p,'a.txt','original\r\nline'),b:await verify(p,'b.txt','other root','qaB')};});
+         await run(browser,'Q5-08-rename-after-save',{'a.txt':bom('a\r\nb')},async p=>{await auto(p,false);await open(p,'a.txt','a\nb');await edit(p,'a\nb\nX');await save(p,'a.txt',bom('a\r\nb\r\nX'));await p.locator('#btnRename').click();await dialog(p).waitFor({state:'visible'});await p.locator('#dialogBody input[type=text]').fill('renamed');await p.locator('#btnDialogOk').click();await poll(async()=>JSON.stringify(await names(p))===JSON.stringify(['renamed.txt']),'renamed only');await tree(p).filter({hasText:'renamed.txt'}).first().waitFor();const before=await verify(p,'renamed.txt',bom('a\r\nb\r\nX'));await open(p,'renamed.txt','a\nb\nX');await edit(p,'a\nb\nXY');const after=await save(p,'renamed.txt',bom('a\r\nb\r\nXY'));return {before,after};});
+         await run(browser,'Q5-09-json-export-import',{'a.txt':'a\r\nb'},async p=>{await auto(p,false);await open(p,'a.txt','a\nb');await edit(p,'a\nb\nX');await save(p,'a.txt','a\r\nb\r\nX');const dlPromise=p.waitForEvent('download',{timeout:12000});await p.locator('#btnExport').click();const dl=await dlPromise;const file=await dl.path();const raw=fs.readFileSync(file);const payload=JSON.parse(raw);assert.equal(payload.format,'vivo-note-fs-tree');assert.equal(payload.version,1);assert.equal(payload.root.children.find(x=>x.name==='a').content,'a\r\nb\r\nX');await write(p,'sentinel.txt','keep','qaB');await p.evaluate(()=>window.qaRoot='qaB');await p.locator('#btnChooseRoot').click();await tree(p).filter({hasText:'sentinel.txt'}).first().waitFor();await ready(p);await p.locator('#importFile').setInputFiles({name:'qa.json',mimeType:'application/json',buffer:raw});await title(p,'Importar JSON');await p.locator('#btnDialogOk').click();const restored=await awaitBytes(p,'a.txt','a\r\nb\r\nX','qaB');await tree(p).filter({hasText:'a.txt'}).first().waitFor();return {restored,sentinel:await verify(p,'sentinel.txt','keep','qaB'),origin:await verify(p,'a.txt','a\r\nb\r\nX')};});
+         await run(browser,'Q5-10-json-export-block-BOM',{'a.txt':bom('a\r\nb')},async p=>{let downloads=0;p.on('download',()=>downloads++);await p.locator('#btnExport').click();await title(p,'Exportação bloqueada');assert((await p.locator('#dialogBody').innerText()).includes('a.txt'));await cancel(p);assert.equal(downloads,0);return {sha256:await verify(p,'a.txt',bom('a\r\nb'))};});
+         await run(browser,'Q5-11-multiwindow-drafts',{'a.txt':'a\r\nb','b.txt':'other'},async(p,ctx,events)=>{await auto(p,false);await open(p,'a.txt','a\nb');const p2=await ctx.newPage();attach(p2,events);await p2.goto(URL);await ready(p2);await auto(p2,false);await open(p2,'b.txt','other'); // Both instances start before any unsaved draft exists.
+         await edit(p,'draft A');const first=await snapshot(p);assert(hasDraft(first,'draft A'));await edit(p2,'draft B');const second=await snapshot(p2);assert(hasDraft(second,'draft B'));assert.notEqual(second.key,first.key);const persisted=await p.evaluate(k=>JSON.parse(localStorage.getItem(k)),first.key);assert(hasDraft({data:persisted},'draft A'));assert.equal(await editor(p).inputValue(),'draft A');return {a:await verify(p,'a.txt','a\r\nb'),b:await verify(p,'b.txt','other'),independentKeys:true};});
+         await run(browser,'Q5-12-md-mode-autosave',{'a.md':bom('# Heading\r\n\r\nOriginal'),'b.txt':'other'},async p=>{await auto(p,true);await tree(p).filter({hasText:'a.md'}).first().click();await p.locator('#btnMdEdit').click();await poll(async()=>await editor(p).inputValue()==='# Heading\n\nOriginal'&&(await badge(p).innerText()).trim()==='SALVO','MD loaded');await p.locator('#btnMdLivePreview').click();await edit(p,'# Heading\n\nUpdated marker');await p.locator('#btnMdPreview').click();await poll(async()=>(await p.locator('#mdPreview').innerText()).includes('Updated marker'),'view updated');const md=await awaitBytes(p,'a.md',bom('# Heading\r\n\r\nUpdated marker'));await poll(async()=>(await badge(p).innerText()).trim()==='SALVO','MD autosave');await open(p,'b.txt','other');return {md,txt:await verify(p,'b.txt','other')};});
+         await run(browser,'Q5-13-root-save-before-switch',{'a.txt':bom('a\r\nb')},async p=>{await auto(p,false);await open(p,'a.txt','a\nb');await edit(p,'a\nb\nROOT');await write(p,'b.txt','other root','qaB');await p.evaluate(()=>window.qaRoot='qaB');await p.locator('#btnChooseRoot').click();await title(p,'Alterações não salvas');await p.getByRole('button',{name:/Salvar e continuar/}).click();await poll(async()=>await tree(p).filter({hasText:'b.txt'}).count()>0||((await dialog(p).isVisible())&&(await p.locator('#dialogTitle').innerText()).includes('Alterações salvas')),'root switch or renewed gesture');if(await dialog(p).isVisible()&&(await p.locator('#dialogTitle').innerText()).includes('Alterações salvas'))await p.locator('#btnDialogOk').click();await tree(p).filter({hasText:'b.txt'}).first().waitFor();await ready(p);return {a:await verify(p,'a.txt',bom('a\r\nb\r\nROOT')),b:await verify(p,'b.txt','other root','qaB')};});
+         const big='abcde12345\n'.repeat(11000);
+         await run(browser,'SC1-compact-reload-save',{'a.txt':big},async p=>{await auto(p,false);await open(p,'a.txt',big);await edit(p,big+'A');await edit(p,big+'B');const old=await snapshot(p);assert.equal(old.kind,'compact');assert(hasDraft(old,big+'B'));assert(old.raw.length<JSON.stringify(old.data).length*.6);await p.reload();await ready(p);await poll(async()=>await editor(p).inputValue()===big+'B','compact recovery',20000);await verify(p,'a.txt',big);const sha256=await save(p,'a.txt',big+'B');const clean=await snapshot(p);assert.equal(clean.kind,'v6');assert.equal(clean.data.dirtyNodeIds.length,0);return {compactUnits:old.raw.length,v6Units:JSON.stringify(old.data).length,sha256};});
+         await run(browser,'SC2-compact-external-conflict',{'a.txt':big},async p=>{await auto(p,false);await open(p,'a.txt',big);await edit(p,big+'A');assert.equal((await snapshot(p)).kind,'compact');const changed=big.replace('a','Z');await write(p,'a.txt',changed);await p.locator('#btnSave').click();await title(p,'Conflito de alteração externa');await cancel(p);assert.equal(await editor(p).inputValue(),big+'A');const s=await snapshot(p);assert(hasDraft(s,big+'A'));return {sha256:await verify(p,'a.txt',changed),kind:s.kind};});
+         await run(browser,'SC3-two-notes',{'a.txt':big,'b.txt':'other'},async p=>{await auto(p,false);await open(p,'a.txt',big);await edit(p,big+'A');await open(p,'b.txt','other');await edit(p,'independent draft');const s=await snapshot(p);assert.equal(s.kind,'compact');assert(hasDraft(s,big+'A')&&hasDraft(s,'independent draft'));await p.reload();await ready(p);await poll(async()=>await editor(p).inputValue()==='independent draft','second recovered note',20000);await tree(p).filter({hasText:'a.txt'}).first().click();await poll(async()=>await editor(p).inputValue()===big+'A','first recovered note',20000);return {a:await verify(p,'a.txt',big),b:await verify(p,'b.txt','other'),compactUnits:s.raw.length};});
+         await run(browser,'SC4-v6-fallback-roundtrip',{'a.txt':'small'},async p=>{await auto(p,false);await open(p,'a.txt','small');await edit(p,'smallA');const s=await snapshot(p);assert.equal(s.kind,'v6');assert(hasDraft(s,'smallA'));await p.route(URL,r=>r.fulfill({path:require('node:path').resolve('site/index.html'),contentType:'text/html; charset=utf-8'}));await p.reload();await ready(p);await poll(async()=>await editor(p).inputValue()==='smallA','baseline recovers v6',20000);await edit(p,'smallB');await p.unroute(URL);await p.reload();await ready(p);await poll(async()=>await editor(p).inputValue()==='smallB','candidate recovers baseline v6',20000);return {sha256:await save(p,'a.txt','smallB')};});
+         await run(browser,'SC5-explicit-materialization',{'a.txt':big},async p=>{await auto(p,false);await open(p,'a.txt',big);await edit(p,big+'A');const before=await snapshot(p);assert.equal(before.kind,'compact');await p.route(URL,r=>r.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="en"><title>Disposable conversion fixture</title><p>QA only</p></html>'}));await p.reload();assert.equal(await p.title(),'Disposable conversion fixture');const old=await snapshot(p);assert.equal(old.kind,'compact');assert(hasDraft(old,big+'A'));const full=codec.decode(old.raw);const key=await p.evaluate(({old,full})=>{if(localStorage.getItem(old.key)!==old.raw)throw Error('source changed');const k='vivo_note_tabs_v6_instance_'+Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('');if(localStorage.getItem(k)!==null)throw Error('collision');localStorage.setItem(k,full);if(localStorage.getItem(k)!==full||localStorage.getItem(old.key)!==old.raw)throw Error('materialization readback');sessionStorage.setItem('vivo_note_tabs_v6_current_instance_v1',k);return k;},{old,full});await p.unroute(URL);await p.route(URL,r=>r.fulfill({path:require('node:path').resolve('site/index.html'),contentType:'text/html; charset=utf-8'}));await p.reload();await ready(p);await poll(async()=>await editor(p).inputValue()===big+'A','baseline recovery after explicit conversion',20000);assert.equal(await p.evaluate(k=>localStorage.getItem(k),old.key),old.raw);return {materialized:true,sourcePreserved:true,sha256:await save(p,'a.txt',big+'A')};});
+         await run(browser,'SC6-quota-preserves-confirmed',{'a.txt':big},async p=>{await auto(p,false);await open(p,'a.txt',big);await edit(p,big+'A');assert.equal((await snapshot(p)).kind,'compact');await editor(p).focus();await p.evaluate(()=>{const e=document.getElementById('editor');e.setSelectionRange(e.value.length,e.value.length);});const quota=await p.evaluate(()=>{const key='qa-quota-filler';let lo=0,hi=8*1024*1024;while(lo<hi){const mid=Math.ceil((lo+hi)/2);try{localStorage.setItem(key,'x'.repeat(mid));lo=mid;}catch(e){if(e.name!=='QuotaExceededError')throw e;hi=mid-1;}}if(lo<1)throw Error('filler not established');return lo;});const old=await snapshot(p);await p.keyboard.insertText('12345678');assert.equal(await editor(p).inputValue(),big+'A12345678');await poll(async()=>((await badge(p).getAttribute('title'))||'').includes('apenas em memória'),'quota warning');assert.equal(await p.evaluate(k=>localStorage.getItem(k),old.key),old.raw);await verify(p,'a.txt',big);await p.evaluate(()=>localStorage.removeItem('qa-quota-filler'));await p.keyboard.insertText('X');assert(hasDraft(await snapshot(p),big+'A12345678X'));return {fillerUnits:quota,previousPreserved:true,sha256:await save(p,'a.txt',big+'A12345678X')};});
+         }catch(e){results.push({id:'Q5-infrastructure',status:'BLOCKED',detail:{error:String(e.message)}});}finally{if(browser)await browser.close();}
+         const expected=19;const expectedIds=['Q5-01-sequential-BOM-CRLF', 'Q5-02-autosave-tab-switch', 'Q5-03-conflict-cancel-overwrite', 'Q5-04-conflict-autosave', 'Q5-05-close-incompatible-save', 'Q5-06-draft-reload', 'Q5-07-root-change-cancel', 'Q5-08-rename-after-save', 'Q5-09-json-export-import', 'Q5-10-json-export-block-BOM', 'Q5-11-multiwindow-drafts', 'Q5-12-md-mode-autosave', 'Q5-13-root-save-before-switch', 'SC1-compact-reload-save', 'SC2-compact-external-conflict', 'SC3-two-notes', 'SC4-v6-fallback-roundtrip', 'SC5-explicit-materialization', 'SC6-quota-preserves-confirmed'];const pass=results.filter(x=>x.status==='PASS').length;
+         const esc=x=>String(x).replace(/\|/g,'\\|').replace(/[\r\n]+/g,' ');
+         const summary=['## R0079 — Q5 e integração autocontida','',`Resultados: ${pass}/${expected} PASS; ${results.filter(x=>x.status==='FAIL').length} FAIL; ${results.filter(x=>x.status==='BLOCKED').length} BLOCKED`,'','| Caso | Estado | Evidência |','|---|---|---|',...results.map(r=>`| ${r.id} | ${r.status} | ${esc(JSON.stringify(r.detail??{}).slice(0,1600))} |`),'','Candidato com arquivo histórico; Q5 reexecutada por mudança de código. Windows/NTFS, SMB, seletor nativo, corrida física com processo externo, D01/D02/B01 integral e homologação: NOT_RUN.',''];
+         fs.writeFileSync('r0079-results.json',JSON.stringify({expected,results},null,2));fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,summary.join('\n'));if(pass!==expected||results.length!==expected||expectedIds.some(id=>results.filter(r=>r.id===id).length!==1))process.exitCode=1;
+        })().catch(e=>{console.error(e);process.exitCode=1;});
+        R0079_SOURCE
+        printf '%s  %s\n' '316be5748b75f9421086a32cc454e5442a41dfde0f875cf7b9c148684e3f1101' qa.cjs | sha256sum -c -
+        node --check qa.cjs
+        cat > directed.cjs <<'R0079_SOURCE'
+        const { chromium } = require('playwright');
+        const fs = require('node:fs'); const path=require('node:path'); const crypto=require('node:crypto');
+        const {fixtures,preview}=JSON.parse(fs.readFileSync('fixtures.json','utf8'));
+        const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
+        const results=[]; const logs=[];
+        function record(id,ok,detail){results.push({id,status:ok?'PASS':'FAIL',detail});console.log(id,ok?'PASS':'FAIL',JSON.stringify(detail));}
+        async function scenario(browser,files,fn){const ctx=await browser.newContext({viewport:{width:1280,height:800}});try{
+         await ctx.addInitScript(()=>{window.showDirectoryPicker=async()=> (await navigator.storage.getDirectory()).getDirectoryHandle('qa',{create:true});window.qaCsp=[];document.addEventListener('securitypolicyviolation',e=>window.qaCsp.push({directive:e.violatedDirective,blocked:e.blockedURI}));});
+         const page=await ctx.newPage();page.on('pageerror',e=>logs.push({type:'pageerror',message:e.message}));
+         await page.goto('http://127.0.0.1:18753/index.html');await page.locator('#btnChooseRoot').waitFor();
+         await page.evaluate(async files=>{const d=await(await navigator.storage.getDirectory()).getDirectoryHandle('qa',{create:true});for(const [name,bytes] of Object.entries(files)){const w=await(await d.getFileHandle(name,{create:true})).createWritable();await w.write(Uint8Array.from(bytes));await w.close();}},files);
+         await page.locator('#btnChooseRoot').click();await page.locator('#tree [role=treeitem]').first().waitFor({timeout:15000});await fn(page);
+         }finally{await ctx.close();}}
+        const open=async(p,name)=>{await p.locator('#tree [role=treeitem]',{hasText:name}).first().click();await p.waitForTimeout(350);};
+        const read=async(p,name)=>Buffer.from(await p.evaluate(async n=>{const d=await(await navigator.storage.getDirectory()).getDirectoryHandle('qa');return [...new Uint8Array(await(await(await d.getFileHandle(n)).getFile()).arrayBuffer())];},name));
+        (async()=>{const browser=await chromium.launch({channel:'chrome'});console.log('Chromium',browser.version());try{
+         for(const f of fixtures){const name=path.basename(f.path), auto=f.path.startsWith('notas_autosave/');try{await scenario(browser,{[name]:[...Buffer.from(f.bytes,'base64')]},async p=>{
+          const autoBtn=p.locator('#btnAutosave');if((await autoBtn.getAttribute('aria-label')).startsWith('Autosave ligado ')!==auto)await autoBtn.click();
+          const label=await autoBtn.getAttribute('aria-label');if(!label.startsWith(auto?'Autosave ligado ':'Autosave desligado '))throw Error('Autosave mode mismatch');
+          await open(p,name);if(name.endsWith('.md'))await p.locator('#btnMdEdit').click();
+          const editor=p.locator('#editor');await editor.click();await p.keyboard.press('Control+End');await p.keyboard.type('X');
+          if(!auto)await p.locator('#btnSave').click();await p.waitForTimeout(1800);
+          const actual=hash(await read(p,name));const badge=await p.locator('#saveBadge').innerText();
+          const afterText=await editor.inputValue();const csp=await p.evaluate(()=>window.qaCsp);
+          record(f.path,actual===f.after && afterText.endsWith('X') && (f.write_expected?badge.trim()==='SALVO':badge.trim()!=='SALVO'),{actual,expected:f.after,badge,draftPresent:afterText.endsWith('X'),csp});
+         });}catch(e){record(f.path,false,{error:e.message.split('\n')[0]});}}
+         try{await scenario(browser,{'preview.md':[...Buffer.from(preview)]},async p=>{await open(p,'preview.md');await p.locator('#btnMdPreview').click();await p.locator('#mdPreview .hljs-keyword').first().waitFor({timeout:15000});await p.waitForTimeout(1500);
+         const q=await p.evaluate(()=>{const prev=document.querySelector('#mdPreview');const hit=(x,y)=>!!document.elementFromPoint(x,y)?.closest('#mdPreview');return {text:prev.innerText,overlay:!![...prev.querySelectorAll('div')].find(e=>e.textContent==='PREVIEW-CONTENT'&&getComputedStyle(e).position==='fixed'),headerCovered:hit(600,25),treeCovered:hit(100,120),mermaid:!!prev.querySelector('.mermaid svg,svg[id^="md-mermaid"]'),katex:!!prev.querySelector('.katex'),table:!!prev.querySelector('table'),csp:window.qaCsp,keyword:getComputedStyle(prev.querySelector('.hljs-keyword')).color};});
+         record('F003',q.overlay&&!q.headerCovered&&!q.treeCovered,{overlay:q.overlay,headerCovered:q.headerCovered,treeCovered:q.treeCovered});record('F004',q.text.includes(':constructor:')&&q.text.includes(':toString:')&&q.text.includes(':smile:')&&!q.text.includes('function Object()'),{unknownShortcodesPreserved:q.text.includes(':constructor:')&&q.text.includes(':toString:')});record('Q3-CSP',q.csp.length===0,{violations:q.csp});record('Q3-render',q.mermaid&&q.katex&&q.table,{mermaid:q.mermaid,katex:q.katex,table:q.table,csp:q.csp});
+         await p.locator('#btnMdLivePreview').click();record('Q3-split',await p.locator('#editor').isVisible()&&await p.locator('#mdPreview').isVisible(),{});
+         const names=[];for(let i=0;i<2;i++){const s=p.locator('#searchMode');const t=(await s.innerText()).trim();const n=await s.getAttribute('aria-label');names.push({text:t,name:n});await s.click();}record('F010-search',names.every(x=>x.name&&x.name.includes(x.text)),names);
+         await p.locator('#btnCustomize').click();const settings=[];for(const id of ['cfgEditorWrapBtn','cfgTabsWrapBtn']){const el=p.locator('#'+id);for(let i=0;i<2;i++){settings.push({text:(await el.innerText()).trim(),name:await el.getAttribute('aria-label')});await el.click();}}record('F010-personalizacao',settings.every(x=>x.name&&x.name.includes(x.text)),settings);await p.keyboard.press('Escape');await p.emulateMedia({forcedColors:'active'});await p.locator('#search').click();await p.keyboard.press('Tab');const focus=await p.evaluate(()=>{const e=document.activeElement;const c=getComputedStyle(e);return {id:e.id,visible:c.outlineStyle!=='none'&&parseFloat(c.outlineWidth)>0};});record('F009-directed',focus.visible,focus);await p.emulateMedia({forcedColors:'none'});
+         await p.locator('#btnMdPreview').click();await p.waitForTimeout(300);const ratio=await p.evaluate(()=>{const el=document.querySelector('#mdPreview .hljs-keyword');if(!el)return null;const canvas=document.createElement('canvas');canvas.width=canvas.height=1;const ctx=canvas.getContext('2d');function pixel(v){ctx.clearRect(0,0,1,1);ctx.fillStyle=v;ctx.fillRect(0,0,1,1);return [...ctx.getImageData(0,0,1,1).data].map(x=>x/255);}let bg=[0,0,0,0];const chain=[];for(let e=el;e;e=e.parentElement)chain.unshift(e);for(const e of chain){const c=pixel(getComputedStyle(e).backgroundColor);let a=c[3]+bg[3]*(1-c[3]);if(a>0)bg=[0,1,2].map(i=>(c[i]*c[3]+bg[i]*bg[3]*(1-c[3]))/a).concat(a);}const fg=pixel(getComputedStyle(el).color);if(bg[3]<0.99||fg[3]<0.99)return null;const lum=c=>c.slice(0,3).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0);return (Math.max(lum(bg),lum(fg))+.05)/(Math.min(lum(bg),lum(fg))+.05);});record('F011-directed',ratio!==null&&ratio>=4.5,{ratio,scope:'default keyword; solid computed backgrounds'});
+         });}catch(e){record('Q3-Q4-infrastructure',false,{error:e.message.split('\n')[0]});}
+         }finally{await browser.close();}
+         if(logs.length)record('pageerror',false,logs);const fails=results.filter(x=>x.status!=='PASS');const summary=['## QA R0079 — regressão dirigida / Chromium OPFS','',`Resultados: ${results.length-fails.length}/${results.length} PASS`,'','| Caso | Estado |','|---|---|',...results.map(r=>`| ${r.id} | ${r.status} |`),'','Windows/NTFS, seletor nativo, Q5 integral e homologação: NOT_RUN.',''];
+         fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,summary.join('\n'));console.log(JSON.stringify({results,logs},null,2));fs.writeFileSync('directed-results.json',JSON.stringify({results,logs},null,2));if(fails.length||logs.length||results.length!==33||new Set(results.map(r=>r.id)).size!==33)process.exitCode=1;
+        })().catch(e=>{console.error(e);process.exitCode=1});
+        R0079_SOURCE
+        printf '%s  %s\n' '93f4be96818a92ec22529906c91d953867c8725c9d1eb590af40743c310a65ea' directed.cjs | sha256sum -c -
+        node --check directed.cjs
+        cat > mermaid-qa.cjs <<'R0079_SOURCE'
+        'use strict';
+        const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+        const origin='http://127.0.0.1:18753',rows=[],manifest=JSON.parse(fs.readFileSync('manifest.json')),allowed=new Set(manifest.map(x=>'/'+x.path));
+        const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
+        const expectedHtml={reference:'15ee9165750e614b0f52ad6568cc9cc246bda7beb7a2b6e4a9324f18fb951d7b',candidate:'bc36bbe8ee0ce9b8858c999b8f83e6324e73df7710b7d08c7c9d40c19f73e3fa'};
+        const expectedLib={reference:'50ade14baa1105c2eb704e320fa3d197b45e4cd08c18f7b86e1f0138a4968367',candidate:'8293eaf288a5157dd975e61f9a8ecf5d6f2b00c8957dfcd8aea6e3abd61fc732'};
+        const md=s=>'```mermaid\n'+s+'\n```';
+        const theme=(css,diagram='flowchart TD\nA-->B')=>'%%{init: '+JSON.stringify({themeCSS:css})+'}%%\n'+diagram;
+        async function waitForTerminalBlocks(page,count,timeout=30000){
+         const all=page.locator('#mdPreview .mermaid');
+         const terminal=page.locator('#mdPreview .mermaid:is([data-mermaid-rendered="ok"],[data-mermaid-rendered="error"],[data-mermaid-rendered="unavailable"])');
+         const deadline=performance.now()+timeout;
+         let observed;
+         do {
+          observed={total:await all.count(),terminal:await terminal.count()};
+          if(observed.total===count&&observed.terminal===count)return;
+          if(performance.now()>=deadline)break;
+          await new Promise(resolve=>setTimeout(resolve,50));
+         }while(true);
+         throw new Error('Mermaid terminal-state timeout: '+JSON.stringify({expected:count,...observed}));
+        }
+        async function probe(browser,kind,source,count){
+         const ctx=await browser.newContext({viewport:{width:1280,height:800},serviceWorkers:'block'}),requests=[],errors=[];
+         let p;
+         try{
+         await ctx.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin!==origin||!allowed.has(u.pathname)){requests.push(r.request().url());return r.abort('blockedbyclient');}if(kind==='reference'&&['/index.html','/libs/mermaid.min.js'].includes(u.pathname))return r.fulfill({path:path.resolve('reference-site'+u.pathname),contentType:u.pathname.endsWith('.js')?'application/javascript':'text/html; charset=utf-8'});return r.continue();});
+         await ctx.addInitScript(()=>{window.showDirectoryPicker=async()=> (await navigator.storage.getDirectory()).getDirectoryHandle('qa',{create:true});window.qaCsp=[];document.addEventListener('securitypolicyviolation',e=>window.qaCsp.push({directive:e.violatedDirective,blocked:e.blockedURI}));});
+         p=await ctx.newPage();p.on('pageerror',e=>errors.push(e.message));const loaded=p.waitForResponse(r=>new URL(r.url()).pathname==='/libs/mermaid.min.js');const response=await p.goto(origin+'/index.html');assert.equal(sha(await response.body()),expectedHtml[kind]);assert.equal(sha(await(await loaded).body()),expectedLib[kind]);
+         await p.locator('#btnChooseRoot').waitFor();await p.evaluate(async source=>{const d=await(await navigator.storage.getDirectory()).getDirectoryHandle('qa',{create:true});const w=await(await d.getFileHandle('probe.md',{create:true})).createWritable();await w.write(source);await w.close();},source);
+         await p.locator('#btnChooseRoot').click();await p.locator('#tree [role=treeitem]').filter({hasText:'probe.md'}).first().click();await p.locator('#btnMdPreview').click();
+         await waitForTerminalBlocks(p,count);await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(700);
+         const detail=await p.evaluate(async()=>{const norm=s=>s.replace(/url\(["']?#[^)]*\)/g,'url(#local)');const out=[...document.querySelectorAll('#mdPreview .mermaid')].map(b=>{const svg=b.querySelector('svg'),priority=[];function walk(rules){for(const r of rules){if(r.style)for(const k of Array.from(r.style))if(r.style.getPropertyPriority(k))priority.push([r.selectorText??r.cssText,k]);if(r.cssRules)walk(r.cssRules);}}if(svg){for(const e of svg.querySelectorAll('[style]'))for(const k of Array.from(e.style))if(e.style.getPropertyPriority(k))priority.push([e.localName,k]);for(const s of svg.querySelectorAll('style'))if(s.sheet)walk(s.sheet.cssRules);}
+         const shapes=svg?[...svg.querySelectorAll('rect,circle,ellipse,polygon,path,line,polyline,text,foreignObject')].map(e=>{const c=getComputedStyle(e),r=e.getBoundingClientRect(),root=svg.getBoundingClientRect();return {tag:e.localName,text:e.localName==='text'||e.localName==='foreignObject'?e.textContent:'',fill:norm(c.fill),stroke:norm(c.stroke),font:c.fontSize,weight:c.fontWeight,opacity:c.opacity,animation:c.animationName==='none'?'none':'active',duration:c.animationDuration,iteration:c.animationIterationCount,geometry:[r.x-root.x,r.y-root.y,r.width,r.height].map(x=>Math.round(x*10)/10)};}):[];
+         return {rendered:b.dataset.mermaidRendered,svg:!!svg,status:b.querySelector('.mermaid-status')?.textContent??null,code:b.querySelector('pre code')?.textContent??null,priority,shapes,viewBox:svg?.getAttribute('viewBox')??null};});const d=await(await navigator.storage.getDirectory()).getDirectoryHandle('qa'),f=await(await d.getFileHandle('probe.md')).getFile();return {blocks:out,csp:window.qaCsp,raw:await f.text()};});
+         assert.equal(detail.raw,source,'original Markdown altered');assert.deepEqual(detail.csp,[]);assert.deepEqual(errors,[]);assert.deepEqual(requests,[]);delete detail.raw;return detail.blocks;
+         }catch(e){
+          let observed=null;
+          if(p)try{observed=await p.evaluate(()=>({blocks:[...document.querySelectorAll('#mdPreview .mermaid')].map(b=>({rendered:b.dataset.mermaidRendered??null,svg:!!b.querySelector('svg'),status:b.querySelector('.mermaid-status')?.textContent??null})),csp:window.qaCsp??[]}));}catch(observationError){observed={error:String(observationError)};}
+          console.error(JSON.stringify({kind,observed,requests,pageErrors:errors,error:String(e)}));throw e;
+         }finally{await ctx.close();}
+        }
+
+        const positives=[
+         ['flow-classDef','flowchart TD\nA-->B\nclassDef special fill:#c00,stroke:#333,stroke-width:2px\nclass A special'],
+         ['flow-themeCSS',theme('.node rect{fill:#bada55;stroke:#123456}.nodeLabel{font-weight:700}')],
+         ['flow-linkStyle','flowchart LR\nA-->B\nlinkStyle 0 stroke:#c00,stroke-width:3px'],
+         ['flow-animation','flowchart LR\nA e1@--> B\nclassDef animate stroke-dasharray:9\\,5,stroke-dashoffset:900,animation:dash 25s linear infinite\nclass e1 animate'],
+         ['sequence-note','sequenceDiagram\nparticipant A\nparticipant B\nA->>B: Hello\nNote over A,B: Note\nB-->>A: OK'],
+         ['class','classDiagram\nAnimal <|-- Duck\nAnimal : +int age\nDuck : +swim()'],
+         ['er','erDiagram\nCUSTOMER ||--o{ ORDER : places\nCUSTOMER {\n string name\n}'],
+         ['state','stateDiagram-v2\n[*] --> Idle\nIdle --> Running\nRunning --> [*]'],
+         ['pie','pie title Example\n"A" : 30\n"B" : 70'],
+         ['gantt','gantt\n title Example\n dateFormat YYYY-MM-DD\n section A\n Task :a1, 2026-01-01, 2d'],
+         ['journey','journey\n title Example\n section A\n Work: 5: Me\n Rest: 3: Me'],
+         ['literal-css',theme('.node rect{stroke:#333} /* url(https://example.invalid/comment) */ .nodeLabel::after{content:"!important url(test)"}')]
+        ];
+        const negatives=[
+         ['external-C9',theme('.node rect{fill:url(https://example.invalid/p.svg#a)} .node{background-image:url(https://example.invalid/bg.png)}'),'Referência CSS externa'],
+         ['external-frontmatter','---\nconfig:\n  themeCSS: |\n    .node rect { fill: url(https://example.invalid/f.svg#a) }\n---\nflowchart TD\nA-->B','Referência CSS externa'],
+         ['external-escaped',theme(String.raw`.node rect{fill:u\72l("https://example.invalid/f.svg#a")}`),'Referência CSS externa'],
+         ['external-import',theme('@import "https://example.invalid/a.css"; .node rect{fill:red}'),'Referência CSS externa'],
+         ['D01-escaped',theme(String.raw`.node rect{fill:red!\69mportant}`),'Prioridade CSS autoral']
+        ];
+        const retestIds=new Set([...positives,...negatives].map(([id])=>id));
+        async function run(id,fn){try{rows.push({id,status:'PASS',detail:await fn()});}catch(e){rows.push({id,status:'FAIL',detail:{error:String(e.stack||e)}});}console.log(JSON.stringify(rows.at(-1)));}
+        (async()=>{const browser=await chromium.launch({channel:'chrome'});try{
+         for(const [id,s] of positives.filter(([id])=>retestIds.has(id)))await run(id,async()=>{const a=(await probe(browser,'reference',md(s),1))[0],b=(await probe(browser,'candidate',md(s),1))[0];assert.equal(a.rendered,'ok','reference did not render');assert.equal(b.rendered,'ok','candidate did not render');assert(a.shapes.length>0&&b.shapes.length>0);assert.deepEqual(a.priority,[],'reference B01 priority');assert.deepEqual(b.priority,[],'candidate B01 priority');assert.equal(a.shapes.length,b.shapes.length);for(let i=0;i<a.shapes.length;i++){const {geometry:ag,...ast}=a.shapes[i],{geometry:bg,...bst}=b.shapes[i];assert.deepEqual(ast,bst,'style or text mismatch at shape '+i);for(let j=0;j<4;j++)assert(Math.abs(ag[j]-bg[j])<=1,'geometry mismatch at '+i+': '+ag+' vs '+bg);}return {shapes:a.shapes.length,priority:0,geometryTolerancePx:1};});
+         for(const [id,s,message] of negatives.filter(([id])=>retestIds.has(id)))await run(id,async()=>{const b=await probe(browser,'candidate',md(s)+'\n\n'+md('flowchart TD\nX-->Y'),2);assert.equal(b[0].rendered,'error');assert(!b[0].svg);assert(b[0].status?.includes(message),'wrong policy diagnostic: '+b[0].status);assert.equal(b[0].code,s+'\n');assert.equal(b[1].rendered,'ok');assert(b[1].svg);return {diagnostic:b[0].status,originalPreserved:true,isolated:true};});
+         }finally{await browser.close();}const expected=retestIds.size,pass=rows.filter(r=>r.status==='PASS').length;fs.writeFileSync('mermaid-results.json',JSON.stringify({expected,pass,rows},null,2));fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,`\n## R0079 — regressão diferencial Mermaid / F021\n\n${pass}/${expected} PASS\n\n| Caso | Estado |\n|---|---|\n${rows.map(r=>`| ${r.id} | ${r.status} |`).join('\n')}\n\nReexecução dos 17 casos dirigidos por mudança de HTML; derivado inalterado; sem homologação integral.\n`);if(pass!==expected||rows.length!==expected||new Set(rows.map(r=>r.id)).size!==expected||rows.some(r=>!retestIds.has(r.id)))process.exitCode=1;})().catch(e=>{console.error(e);process.exitCode=1;});
+        R0079_SOURCE
+        printf '%s  %s\n' '532654117ff7d432370e31566645f4729155dabe23dfef36ba4e2e5104082899' mermaid-qa.cjs | sha256sum -c -
+        node --check mermaid-qa.cjs
+        node test-local.cjs candidate-site/index.html | tee "$E/local-tests.log"
+        npm install --no-audit --no-fund --save-exact playwright@1.51.1 2>&1 | tee "$E/npm.log"
+        google-chrome --version | tee "$E/chrome-version.txt"
+        python3 -m http.server 18753 --bind 127.0.0.1 --directory candidate-site > http.log 2>&1 &
+        server_pid=$!
+        trap 'kill "$server_pid" 2>/dev/null || true; for f in archive-results.json r0079-results.json directed-results.json mermaid-results.json http.log; do if [ -f "$f" ]; then cp "$f" "$E/"; fi; done' EXIT
+        for i in {1..30}; do if curl -fsS http://127.0.0.1:18753/index.html -o /dev/null; then break; fi; sleep 1; done
+        curl -fsS http://127.0.0.1:18753/index.html -o /dev/null
+        rc1=0; rc2=0; rc3=0; rc4=0
+        node qa-archive.cjs 2>&1 | tee "$E/archive.log" || rc1=$?
+        node qa.cjs 2>&1 | tee "$E/qa.log" || rc2=$?
+        node directed.cjs 2>&1 | tee "$E/directed.log" || rc3=$?
+        node mermaid-qa.cjs 2>&1 | tee "$E/mermaid.log" || rc4=$?
+        test "$rc1" = 0 && test "$rc2" = 0 && test "$rc3" = 0 && test "$rc4" = 0
+    - name: Integridade pós-QA — três instalações
+      id: post
+      if: ${{ always() && steps.preflight.outcome == 'success' }}
+      shell: bash
+      continue-on-error: true
+      run: |
+        set -euo pipefail
+        cd "$RUNNER_TEMP/vivo-r0045"
+        python3 - <<'PYCODE' 2>&1 | tee "$RUNNER_TEMP/r0079-evidence/post.log"
+        import hashlib,json,pathlib,os
+        m=json.loads(pathlib.Path('manifest.json').read_text()); expected={x['path']:x['sha256'] for x in m}
+        for name, digest in [('site','d830bdce5bfa29185164e40ead9776e67f5896fbcbc59be4e1988d4ddd73cea1'),('reference-site','15ee9165750e614b0f52ad6568cc9cc246bda7beb7a2b6e4a9324f18fb951d7b'),('candidate-site','bc36bbe8ee0ce9b8858c999b8f83e6324e73df7710b7d08c7c9d40c19f73e3fa')]:
+         site=pathlib.Path(name);actual={p.relative_to(site).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in site.rglob('*') if p.is_file()}
+         assert len(expected)==73 and actual=={**expected,'index.html':digest,**({'libs/mermaid.min.js':'8293eaf288a5157dd975e61f9a8ecf5d6f2b00c8957dfcd8aea6e3abd61fc732'} if name=='candidate-site' else {})}, 'FAIL: '+name+' modified or incomplete'
+        with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:f.write('\n## Integridade pós-R0079: baseline, referência e candidato 73/73 cada PASS\n')
+        PYCODE
+    - name: Preservar evidencias (inclusive falhas)
+      id: evidence
+      if: always()
+      uses: actions/upload-artifact@v6
+      with:
+        name: R0079-evidencias-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/r0079-evidence/
+        if-no-files-found: error
+        retention-days: 30
+    - name: Gate candidato R0079
+      if: always()
+      shell: bash
+      env:
+        PREFLIGHT_RESULT: ${{ steps.preflight.outcome }}
+        PROBE_RESULT: ${{ steps.probe.outcome }}
+        POST_RESULT: ${{ steps.post.outcome }}
+        EVIDENCE_RESULT: ${{ steps.evidence.outcome }}
+        NU_RESULT: ${{ steps.nu.outcome }}
+      run: |
+        set -euo pipefail
+        printf '\n## Gate candidato R0079\nCommit: `%s`\n\nPreflight: %s; Nu: %s; Chromium: %s; integridade: %s; evidencias: %s\n\nCandidato experimental arquivo histórico; retenção automática não integrada; restauração isolada, sem ativação de rascunhos. sem deploy, sem homologacao, sem exclusao de legado. Preserve a execucao em FAIL e envie o link.\n' "$GITHUB_SHA" "$PREFLIGHT_RESULT" "$NU_RESULT" "$PROBE_RESULT" "$POST_RESULT" "$EVIDENCE_RESULT" >> "$GITHUB_STEP_SUMMARY"
+        test "$PREFLIGHT_RESULT" = success && test "$NU_RESULT" = success && test "$PROBE_RESULT" = success && test "$POST_RESULT" = success && test "$EVIDENCE_RESULT" = success
