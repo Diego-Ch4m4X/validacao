@@ -1,0 +1,69 @@
+name: VIVO NOTE R0106 — cobertura documental M05 emojis
+'on':
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+    - uses: actions/checkout@v5
+      with:
+        persist-credentials: false
+    - name: Auditoria de cobertura exata — quatro fontes versionadas
+      id: audit
+      shell: bash
+      continue-on-error: true
+      run: "set -euo pipefail\nE=\"$RUNNER_TEMP/r0106-evidence\"\nmkdir -p \"$E\"\ncat > \"$RUNNER_TEMP/auditar-emojis.py\" <<'R0106_PY'\n#!/usr/bin/env python3\n\"\"\"QA documental somente leitura: cobertura combinada de fontes, não derivação/licença do ativo.\"\"\"\nimport argparse, collections, hashlib, json, pathlib, re, urllib.request\nSHA='f7404193aae4ddeab3f099e0b72edf21a51a5e3996ca10cda5a3debad37fe00b'\nSOURCES=[\n ('node-emoji','omnidan/node-emoji','cde03badc2ea514688dee03024a81a2febebae61','lib/emoji.json','81dbc14d8502a037875f33b23651de843183f629','138d13573beac67dd06e87b0408f01078de0f6c3'),\n ('emoji-data','iamcal/emoji-data','e77759c296ed37beb0dbd63908b43d8619509c6d','emoji.json','6e516059682eea9ea57f462d70ba37466d62fcbe','85ddb3c0f42e0f90e84af6e2517545bb37f3e55b'),\n ('gemoji','github/gemoji','fadaeaf1f1a9be82b321316a6c5502e43138b2f6','db/emoji.json','65d4c8db9b110c241c7238ac0b0bbae6f8e6d0d7','bfc6c46ef7aa8890f4f49babf70260f27724f61c'),\n ('emojilib','muan/emojilib','b4da69426d5dc6e8c8c02c09b163ff3e7160b316','dist/emoji-en-US.json','2546b93bf520e814d546140ac6b575429b8faf03','6368e2686a7c0e7e85a25ce9dd888d2971478b81')]\n\
+        # Regra de extração restrita ao formato do ativo autenticado; não é parser do produto.\nLINE=re.compile(r'\\s*(?:\"([^\"\\\\]+)\"|([A-Za-z_$][\\w$]*|[0-9]+))\\s*:\\s*(\"(?:[^\"\\\\]|\\\\.)*\")\\s*,?\\s*')\ndef sha(b): return hashlib.sha256(b).hexdigest()\ndef blob(b): return hashlib.sha1(f'blob {len(b)}\\0'.encode()+b).hexdigest()\ndef unique(pairs):\n d={}\n for k,v in pairs:\n  if k in d: raise ValueError('duplicate JSON key: '+k)\n  d[k]=v\n return d\ndef parse_local(raw):\n out={}; start=end=0\n for line in raw.decode('utf-8').splitlines():\n  t=line.strip()\n  if not t or t.startswith('//'): continue\n  if t=='window.dicionarioEmojis = window.dicionarioEmojis || {':\n   if start or end: raise ValueError('unexpected opening')\n   start=1; continue\n  if t=='};':\n   if not start or end: raise ValueError('unexpected closing')\n   end=1; continue\n  m=LINE.fullmatch(line)\n  if not m or not start or end: raise ValueError('unexpected local syntax')\n  k=m[1] or m[2];v=json.loads(m[3]);\n\
+        \  if k in out or not isinstance(v,str) or not v: raise ValueError('duplicate/empty local entry '+k)\n  out[k]=v\n if not (start and end): raise ValueError('incomplete local map')\n return out\ndef source_map(name,raw):\n d=json.loads(raw,object_pairs_hook=unique); out=collections.defaultdict(set)\n def add(k,v):\n  if not isinstance(k,str) or not k or not isinstance(v,str) or not v: raise ValueError('invalid data')\n  out[k].add(v)\n if name=='node-emoji':\n  for k,v in d.items(): add(k,v)\n elif name=='emoji-data':\n  for r in d:\n   v=''.join(chr(int(c,16)) for c in r['unified'].split('-'))\n   for k in r['short_names']: add(k,v)\n elif name=='gemoji':\n  for r in d:\n   for k in r['aliases']: add(k,r['emoji'])\n elif name=='emojilib':\n  for v, names in d.items():\n   if not isinstance(names,list) or not names: raise ValueError('unexpected emojilib shape')\n   add(names[0],v) # somente nome primário, não transformar palavras-chave em aliases\n else: raise ValueError(name)\n return\
+        \ out\ndef compare(local,sources):\n rows=[]; counts={n:collections.Counter() for n in sources}; totals=collections.Counter()\n for k,v in sorted(local.items()):\n  exact=[]; conflict=[]; missing=[]\n  for n,m in sources.items():\n   vals=m.get(k,set())\n   status='exact' if v in vals else 'different' if vals else 'absent'\n   counts[n][status]+=1\n   if status=='exact': exact.append(n)\n   elif status=='different': conflict.append(n)\n   else: missing.append(n)\n  totals['covered' if exact else 'uncovered']+=1\n  if len(exact)>1: totals['multiple_exact']+=1\n  rows.append({'shortcode':k,'exact_sources':exact,'different_sources':conflict,'absent_sources':missing})\n assert totals['covered']+totals['uncovered']==len(local)\n assert all(sum(c.values())==len(local) for c in counts.values())\n return {'local_entries':len(local),'union':dict(totals),'individual':{n:dict(c) for n,c in counts.items()},'rows':rows,'uncovered':[{**r,'codepoints':[f'U+{ord(c):04X}' for c in local[r['shortcode']]]}\
+        \ for r in rows if not r['exact_sources']]}\ndef get(url,expected,path):\n with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'VIVO-NOTE-M05-audit'}),timeout=45) as r:\n  b=r.read(8_000_001)\n if len(b)>8_000_000 or blob(b)!=expected: raise ValueError('source identity mismatch '+url)\n path.write_bytes(b); return b\ndef main():\n p=argparse.ArgumentParser();p.add_argument('local',type=pathlib.Path);p.add_argument('out',type=pathlib.Path);a=p.parse_args();a.out.mkdir(parents=True,exist_ok=True)\n raw=a.local.read_bytes();assert sha(raw)==SHA,'BLOCKED: canonical emoji hash mismatch';local=parse_local(raw);assert len(local)==1922\n maps={}; records=[]\n for name,repo,commit,path,expected,license_blob in SOURCES:\n  base=f'https://raw.githubusercontent.com/{repo}/{commit}/'; data=get(base+path,expected,a.out/(name+'.json')); lic=get(base+'LICENSE',license_blob,a.out/(name+'-LICENSE.txt')); maps[name]=source_map(name,data)\n  records.append({'source':name,'commit':commit,'data_url':base+path,'data_blob':expected,'data_sha256':sha(data),'license_url':base+'LICENSE','license_blob':license_blob,'license_sha256':sha(lic),'keys':len(maps[name]),'ambiguous_keys':sum(len(v)>1\
+        \ for v in maps[name].values())})\n result=compare(local,maps); assert result['individual']['node-emoji']=={'exact':1875,'different':3,'absent':44},'historical control mismatch'\n result.update({'scope':'exact Unicode codepoints, case-sensitive names; no normalization; not provenance or license clearance','local_sha256':sha(raw),'sources':records,'M05':'BLOCKED','decision':'NO_PRODUCT_CHANGE; coverage only; no candidate generation'})\n assert sha(a.local.read_bytes())==SHA\n (a.out/'RESULTADO_COBERTURA.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\\n',encoding='utf-8')\n print(json.dumps({k:v for k,v in result.items() if k not in ('rows','uncovered')},ensure_ascii=False,indent=2))\n print('PASS: complete comparison; uncovered is a finding, not an infrastructure failure or M05 clearance')\nif __name__=='__main__': main()\nR0106_PY\nprintf '%s  %s\\n' '7f96d2b14711cd8dcbf8a97bc0822ab718397938ed9fa3dc03388746962d72ff' \"$RUNNER_TEMP/auditar-emojis.py\" | sha256sum\
+        \ -c -\npython3 \"$RUNNER_TEMP/auditar-emojis.py\" libs/emojis.js \"$E\" 2>&1 | tee \"$E/audit.log\"\n"
+    - name: Integridade pós-auditoria — árvore Git e ativo original
+      id: post
+      if: ${{ always() }}
+      shell: bash
+      continue-on-error: true
+      run: 'set -euo pipefail
+
+        mkdir -p "$RUNNER_TEMP/r0106-evidence"
+
+        {
+
+        printf ''%s  %s\n'' ''f7404193aae4ddeab3f099e0b72edf21a51a5e3996ca10cda5a3debad37fe00b'' libs/emojis.js | sha256sum -c -
+
+        git diff --exit-code HEAD --
+
+        test -z "$(git status --porcelain --untracked-files=all)"
+
+        echo ''PASS: worktree unchanged''
+
+        } 2>&1 | tee "$RUNNER_TEMP/r0106-evidence/post.log"
+
+        '
+    - name: Preservar evidências (inclusive falhas)
+      id: evidence
+      if: always()
+      uses: actions/upload-artifact@v6
+      with:
+        name: R0106-evidencias-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/r0106-evidence/
+        if-no-files-found: error
+        retention-days: 30
+    - name: Gate R0106 — coleta documental, NÃO aprovação M05
+      if: always()
+      shell: bash
+      env:
+        AUDIT_RESULT: ${{ steps.audit.outcome }}
+        POST_RESULT: ${{ steps.post.outcome }}
+        EVIDENCE_RESULT: ${{ steps.evidence.outcome }}
+      run: 'set -euo pipefail
+
+        printf ''\n## R0106 — coleta documental (M05 permanece BLOCKED)\nCommit: `%s`\n\nColeta: %s; integridade: %s; evidências: %s\n'' "$GITHUB_SHA" "$AUDIT_RESULT" "$POST_RESULT" "$EVIDENCE_RESULT" >> "$GITHUB_STEP_SUMMARY"
+
+        test "$AUDIT_RESULT" = success && test "$POST_RESULT" = success && test "$EVIDENCE_RESULT" = success
+
+        '
