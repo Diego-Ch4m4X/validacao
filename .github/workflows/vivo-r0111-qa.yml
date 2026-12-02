@@ -1,0 +1,700 @@
+name: VIVO NOTE R0111 — P00 Pages somente leitura
+'on':
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+    - name: Auditar bytes HTTPS publicados (somente GET)
+      id: audit
+      shell: bash
+      continue-on-error: true
+      run: |
+        set -euo pipefail
+        mkdir -p "$RUNNER_TEMP/r0111-evidence"
+        export R0111_OUT="$RUNNER_TEMP/r0111-evidence"
+        cat > "$R0111_OUT/manifest.json" <<'R0111_MANIFEST'
+        {
+          "origin": "https://diego-ch4m4x.github.io/validacao/",
+          "repo_snapshot": {
+            "tree": "7da341af3773fff3b56a05d7d6cd1b94d988a8a0",
+            "libs_tree": "cbad91e75fb1b481f657e682f81ffde1b6c47c5f",
+            "font_tree": "cc39092b341e0e21f067e15e9b2b68716b5e595f",
+            "index.html": "efd22edd0a38b2f2307bb4bcac418251738a4354",
+            "libs/highlight.min.css": "d8090ac18fc7cdd5c72e9256b3c05ee5c5e8bd23",
+            "libs/markdown-it-katex.min.js": "80ab4aaca27e8148b70c5827ae899f7b7251c849",
+            "libs/mermaid.min.js": "3fbcc9cd4d08add58a9b7dd6c99538dafe83d799"
+          },
+          "canonical_files": 73,
+          "git_matching": 69,
+          "git_differences": [
+            "index.html",
+            "libs/highlight.min.css",
+            "libs/markdown-it-katex.min.js",
+            "libs/mermaid.min.js"
+          ],
+          "historical_html_sha256": "71bc99370cf85080f37dd55c02aa244d5dad348c9fa1e3c53d8ebc4222a57b95",
+          "requests": [
+            {
+              "url_path": "index.html",
+              "path": "index.html",
+              "sha256": "af4ce95a721f13d99ae0a9b00e4b8c01123236bccdeec330da692845ea3025e4",
+              "expected_remote_blob": "efd22edd0a38b2f2307bb4bcac418251738a4354",
+              "overlay": true
+            },
+            {
+              "url_path": "libs/dompurify.min.js",
+              "path": "libs/dompurify.min.js",
+              "sha256": "1bb69dcd35ac61a515cd876d9f9024b3117c8b7a1725f9b3097782d8d822e8d3",
+              "expected_remote_blob": "f76f5d8b3a806f3b7024629da470f678d77fcc34",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/emojis.js",
+              "path": "libs/emojis.js",
+              "sha256": "f7404193aae4ddeab3f099e0b72edf21a51a5e3996ca10cda5a3debad37fe00b",
+              "expected_remote_blob": "10281dec098b78ce4c7f0a46b816c5589163e0f1",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_AMS-Regular.ttf",
+              "path": "libs/fonts/KaTeX_AMS-Regular.ttf",
+              "sha256": "68534840bcfdd2bffb6f0e8deb48684dd01e7f04ea2813267577afb906de1d13",
+              "expected_remote_blob": "c6f9a5e7c03f9e64e9c7b4773a8e37ade8eaf406",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_AMS-Regular.woff",
+              "path": "libs/fonts/KaTeX_AMS-Regular.woff",
+              "sha256": "30da91e84c893f875e252689faebdc590b2871145e8adc7f9a9d4dbd8ce0b251",
+              "expected_remote_blob": "b804d7b33a3fa5b2587d2d1d55006aed678e3eb2",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_AMS-Regular.woff2",
+              "path": "libs/fonts/KaTeX_AMS-Regular.woff2",
+              "sha256": "0cdd387c9590a1a9f9794560022dbb59654a7d86f187aa0c81495ad42d3a7308",
+              "expected_remote_blob": "0acaaff03d4bb7606de02a827aeee338e5a86910",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_Caligraphic-Bold.ttf",
+              "path": "libs/fonts/KaTeX_Caligraphic-Bold.ttf",
+              "sha256": "07d8e303ce4fc12b4bb54f1004170dd190a1f3db45d400fe68060df3e0897268",
+              "expected_remote_blob": "9ff4a5e04421e5107f74c28e27354e0b2a4e7ef8",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_Caligraphic-Bold.woff",
+              "path": "libs/fonts/KaTeX_Caligraphic-Bold.woff",
+              "sha256": "1ae6bd7475590e97e7f145a89e09ccde322f7a6bc0b91607b1c8b8ee28290fed",
+              "expected_remote_blob": "9759710d1d3e16eb10012d56babb73f2479ba9f0",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_Caligraphic-Bold.woff2",
+              "path": "libs/fonts/KaTeX_Caligraphic-Bold.woff2",
+              "sha256": "de7701e42cf1f4cf0b766c03fb27977207eee2f4fd5d76fa82188406da43ea4c",
+              "expected_remote_blob": "f390922eceffe1f6dfb81a3dc086a92d98171b02",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_Caligraphic-Regular.ttf",
+              "path": "libs/fonts/KaTeX_Caligraphic-Regular.ttf",
+              "sha256": "ed0b74372feefcbb9c0666b2e210da37b7e49fa7fbbf3eeb11db5f693dacfbb7",
+              "expected_remote_blob": "f522294ff0f3f8c52dfdaef7ebfaa06ebfcfaabf",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_Caligraphic-Regular.woff",
+              "path": "libs/fonts/KaTeX_Caligraphic-Regular.woff",
+              "sha256": "3398dd02302557a793f2863f88e02d96ce10df2abffa07c8e9fa90775116e65c",
+              "expected_remote_blob": "9bdd534fd2beb9b878f0219da9d63ffba56677e2",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_Caligraphic-Regular.woff2",
+              "path": "libs/fonts/KaTeX_Caligraphic-Regular.woff2",
+              "sha256": "5d53e70ad607c2352162dec9e0923fb54ecdafaccbf604cd8dcf7d00facb989b",
+              "expected_remote_blob": "75344a1f98e37e2c631e178065854c3a81fb842f",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_Fraktur-Bold.ttf",
+              "path": "libs/fonts/KaTeX_Fraktur-Bold.ttf",
+              "sha256": "9163df9c7122432e6495b4229fa9071cf9ae86a758ae5efc4924ec2e1a6dbce1",
+              "expected_remote_blob": "4e98259c3b54076d684bf3459baeaeae8dbce97a",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_Fraktur-Bold.woff",
+              "path": "libs/fonts/KaTeX_Fraktur-Bold.woff",
+              "sha256": "9be7ceb88004ab8ad124082246fbfcca4091e36385d4ec6ed1df67375dad50fb",
+              "expected_remote_blob": "e7730f66275c87c28f26530d89264cffecf90be0",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_Fraktur-Bold.woff2",
+              "path": "libs/fonts/KaTeX_Fraktur-Bold.woff2",
+              "sha256": "74444efd593c005e3f4573b44524704c0af0a937fe911cca9e94068d0d140d3f",
+              "expected_remote_blob": "395f28beac23c7b0f7f3a1e714bd8dac253dd3bc",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_Fraktur-Regular.ttf",
+              "path": "libs/fonts/KaTeX_Fraktur-Regular.ttf",
+              "sha256": "1e6f9579e90e2cac37f8f60a597c436e075c114385652b7cbeb0dec0421291b3",
+              "expected_remote_blob": "b8461b275fae76efd0d21fd0f1aaa696a5b10f9a",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_Fraktur-Regular.woff",
+              "path": "libs/fonts/KaTeX_Fraktur-Regular.woff",
+              "sha256": "5e28753be717dac97f559f49bc10be9cf3c124ddcabda6659d11cb68febc6463",
+              "expected_remote_blob": "acab069f90b6fe6301a004e6f8beaf6a0db48bce",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_Fraktur-Regular.woff2",
+              "path": "libs/fonts/KaTeX_Fraktur-Regular.woff2",
+              "sha256": "51814d270d06ff0255dba0799994fa4d8c84d11f09951d47595f4abb1f3602dc",
+              "expected_remote_blob": "735f6948d63c8cc7f8233735bb9c8d843c83d804",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_Main-Bold.ttf",
+              "path": "libs/fonts/KaTeX_Main-Bold.ttf",
+              "sha256": "138ac28d1663b3037e9c5f52371fa5c63d8324f4a38d22cd573e6ea3a3fd0cf8",
+              "expected_remote_blob": "4060e627dc341c1854260cbc3f7386e222a4d297",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_Main-Bold.woff",
+              "path": "libs/fonts/KaTeX_Main-Bold.woff",
+              "sha256": "c76c5d696297d51b9cb1639c7da4334f0e7dec81b42b11213b5e25ef671bb822",
+              "expected_remote_blob": "f38136ac1cc2dcdc9d9b10b8521487468b1f768c",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_Main-Bold.woff2",
+              "path": "libs/fonts/KaTeX_Main-Bold.woff2",
+              "sha256": "0f60d1b897938ec918c8ce073092411baf9438f6739465693ff18b0f9d20b021",
+              "expected_remote_blob": "ab2ad21da6fbe6c171bb869240954d0ead8f68fd",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_Main-BoldItalic.ttf",
+              "path": "libs/fonts/KaTeX_Main-BoldItalic.ttf",
+              "sha256": "70ee1f64a20f2048c21940ef46d0144fd215baa953ca69afd1e31e98544f708f",
+              "expected_remote_blob": "dc007977ee709a236d9e82719cf7d4e5577a81b9",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_Main-BoldItalic.woff",
+              "path": "libs/fonts/KaTeX_Main-BoldItalic.woff",
+              "sha256": "a6f7ec0d846ac7ad975adb8959c37ed49b94acbc4ae436db9ce9e20287e4a64c",
+              "expected_remote_blob": "67807b0bd4f867853271f5917fb3adf377f93f53",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_Main-BoldItalic.woff2",
+              "path": "libs/fonts/KaTeX_Main-BoldItalic.woff2",
+              "sha256": "99cd42a3c072d918f2f44984a807cf7aa16e13545fd0875fc07c6c65f99e715b",
+              "expected_remote_blob": "5931794de4a2a485fa70099bf2659b145976d043",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_Main-Italic.ttf",
+              "path": "libs/fonts/KaTeX_Main-Italic.ttf",
+              "sha256": "0d85ae7cc30f23790a7f1a58c4a112fdca8aae769b6ba11429af1d98b1b6cb3a",
+              "expected_remote_blob": "0e9b0f354ad460202bba554359f5adcc8da666b7",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_Main-Italic.woff",
+              "path": "libs/fonts/KaTeX_Main-Italic.woff",
+              "sha256": "f1d6ef86f3b11a528bd5185199bd2443ecb2b0dead96d88674b5a2c12be24bdf",
+              "expected_remote_blob": "6f43b594b6c1d863a0e3f93b001f8dd503316464",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_Main-Italic.woff2",
+              "path": "libs/fonts/KaTeX_Main-Italic.woff2",
+              "sha256": "97479ca6cce906abc961ecac96faa5f9ca2e61b8e7670d475826bcdee9a7c267",
+              "expected_remote_blob": "b50920e138807f385d0b0359f4f0f09891f18406",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_Main-Regular.ttf",
+              "path": "libs/fonts/KaTeX_Main-Regular.ttf",
+              "sha256": "d0332f52868370fd83ae7fa46470f90c8f2eab2fcf12bc4f88080b340c95a830",
+              "expected_remote_blob": "dd45e1ed2e18b32c516d9b481ebed3cb8bffa711",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_Main-Regular.woff",
+              "path": "libs/fonts/KaTeX_Main-Regular.woff",
+              "sha256": "c6368d87e8a1a3a5d337623d83d8dc4b868f242a9ad476237d6f8d1e0f168cdc",
+              "expected_remote_blob": "21f5812968c42392a3eaea9b0c6320870b6b8b38",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_Main-Regular.woff2",
+              "path": "libs/fonts/KaTeX_Main-Regular.woff2",
+              "sha256": "c2342cd8b869e01752a9321dc17213fc40d4d04c79688c1d43f2cf316abd7866",
+              "expected_remote_blob": "eb24a7ba282b03d830fa6c63ee897d92a5188736",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_Math-BoldItalic.ttf",
+              "path": "libs/fonts/KaTeX_Math-BoldItalic.ttf",
+              "sha256": "f9377ab0271cda59af24bcffbd46a4d0c8a3572ffafdbb38de2ad5ea7b0d5ee5",
+              "expected_remote_blob": "728ce7a1e2cb689df32c3a6c26e1bd072dcf2acb",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_Math-BoldItalic.woff",
+              "path": "libs/fonts/KaTeX_Math-BoldItalic.woff",
+              "sha256": "850c0af5c2238497febaf5e461d880bf458c341f42f4f330f1b1ab5698b1998e",
+              "expected_remote_blob": "0ae390d74c9f665cf8b1e5ea5483395da7513444",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_Math-BoldItalic.woff2",
+              "path": "libs/fonts/KaTeX_Math-BoldItalic.woff2",
+              "sha256": "dc47344dbb6cb5b655c8460d561f4df5f501b90c804ad3c6cec65fe322351ab1",
+              "expected_remote_blob": "29657023adc09956249f6295746c8ce4469b50d3",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_Math-Italic.ttf",
+              "path": "libs/fonts/KaTeX_Math-Italic.ttf",
+              "sha256": "08ce98e51b04d58945a301e639e02b6998af29fdfd61a7b8afdd07bbfc479d4a",
+              "expected_remote_blob": "70d559b4e937ca1b805eb39f544cbebe3c58ca6f",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_Math-Italic.woff",
+              "path": "libs/fonts/KaTeX_Math-Italic.woff",
+              "sha256": "8a8d244581371912b8f3f5a23e2437cb2a59cd9bcaebb0346e722c05737a2571",
+              "expected_remote_blob": "eb5159d4c1ca83fb92b3190223698427df0e010c",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_Math-Italic.woff2",
+              "path": "libs/fonts/KaTeX_Math-Italic.woff2",
+              "sha256": "7af58c5ec8f132a2ddde9027c6d7814decce4d3b822a11192a42a20e2e973264",
+              "expected_remote_blob": "215c143fd7805a5c2b222bd7892a1a2b09610020",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_SansSerif-Bold.ttf",
+              "path": "libs/fonts/KaTeX_SansSerif-Bold.ttf",
+              "sha256": "1ece03f79f95277d57dc7f6b435a74e1379b0d46104a8530286b60ff49369ea0",
+              "expected_remote_blob": "2f65a8a3a6d3628d11ea9c26c9077cef672fe427",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_SansSerif-Bold.woff",
+              "path": "libs/fonts/KaTeX_SansSerif-Bold.woff",
+              "sha256": "ece03cfd83e22c212cdef66feb8442d25a083beb988db3f1883f3f9738d750ba",
+              "expected_remote_blob": "8d47c02d9408d34b2a9d566c0fe0d42bf82fb735",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_SansSerif-Bold.woff2",
+              "path": "libs/fonts/KaTeX_SansSerif-Bold.woff2",
+              "sha256": "e99ae51144bf1232efcc1bfe5add36262c6866b0faab24fa75740e1b98577a62",
+              "expected_remote_blob": "cfaa3bda59246b49e94298478d6de3b3208066c8",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_SansSerif-Italic.ttf",
+              "path": "libs/fonts/KaTeX_SansSerif-Italic.ttf",
+              "sha256": "3931dd81faed86ba021bb2bbdc36f5bed9a38d6b4f4077aca59b265aa1b02083",
+              "expected_remote_blob": "d5850df98ec19de2eee9ff922ef59586efe471d0",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_SansSerif-Italic.woff",
+              "path": "libs/fonts/KaTeX_SansSerif-Italic.woff",
+              "sha256": "91ee67500cc0129aa0ace3ac5c61ff1692102f0f31d02b69347fba35dcb75bf2",
+              "expected_remote_blob": "7e02df963621a5e26d53d510f0b4992eebde1c60",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_SansSerif-Italic.woff2",
+              "path": "libs/fonts/KaTeX_SansSerif-Italic.woff2",
+              "sha256": "00b26ac825e2095056396e0553b8ac26d3f8ad158c3826e28b4c45b385c4714a",
+              "expected_remote_blob": "349c06dc609f896392fd5bc8b364d3bc3efc9330",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_SansSerif-Regular.ttf",
+              "path": "libs/fonts/KaTeX_SansSerif-Regular.ttf",
+              "sha256": "f36ea897e19f4a2e571d1e900e4e3710e438deb05a842486045ba0a3e616a4ad",
+              "expected_remote_blob": "537279f6bd2184ed32f1a5168850609147d58ee6",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_SansSerif-Regular.woff",
+              "path": "libs/fonts/KaTeX_SansSerif-Regular.woff",
+              "sha256": "11e4dc8a6471ff6d6ee561d53d10fde8f7489e798257ff449c5d37c197435605",
+              "expected_remote_blob": "31b84829b42edae20d0148eeec0d922dad2108c4",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_SansSerif-Regular.woff2",
+              "path": "libs/fonts/KaTeX_SansSerif-Regular.woff2",
+              "sha256": "68e8c73ef42afd3ccec58bf0fba302cce448938e7fc020a5e31f8a952eee1342",
+              "expected_remote_blob": "a90eea85f6f7bded69ff5d40114447a6d8b48cfe",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_Script-Regular.ttf",
+              "path": "libs/fonts/KaTeX_Script-Regular.ttf",
+              "sha256": "1c67f068fea8bb09bf099c088b1cf64bd27516a6e07f4684344873564bb66a67",
+              "expected_remote_blob": "fd679bf374af72f2a183b97b40c9c7e9e51fbe5e",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_Script-Regular.woff",
+              "path": "libs/fonts/KaTeX_Script-Regular.woff",
+              "sha256": "d96cdf2b3bdd4d64a8fd5f74a4c467f123a8a73931cd435889f08ffaf9bf947a",
+              "expected_remote_blob": "0e7da821eee0dd05a0a6f0b16c2c1345dc573a84",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_Script-Regular.woff2",
+              "path": "libs/fonts/KaTeX_Script-Regular.woff2",
+              "sha256": "036d4e95149b69ff9bcc0cd55771efeb25ffa3947293e69acd78d5ac328c684b",
+              "expected_remote_blob": "b3048fc115681ee6c1bc86b0aa158cfbbf59daa3",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_Size1-Regular.ttf",
+              "path": "libs/fonts/KaTeX_Size1-Regular.ttf",
+              "sha256": "95b6d2f1a50173bfedb8c63e1d1c99b10427d0a4df4201cb44513b226951a22b",
+              "expected_remote_blob": "871fd7d19d8658f64d8696ed9cdfc82c821ed76d",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_Size1-Regular.woff",
+              "path": "libs/fonts/KaTeX_Size1-Regular.woff",
+              "sha256": "c943cc986384f59e86bea5fd7dc50a9c4dfe567a7c05eb40d6790720dead97c9",
+              "expected_remote_blob": "7f292d91184f257054ef77cc1cd3443db757c9cc",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_Size1-Regular.woff2",
+              "path": "libs/fonts/KaTeX_Size1-Regular.woff2",
+              "sha256": "6b47c40166b6dbe21a5dfca7718413f2147fd2399be1ba605d8ad39cedf25dfe",
+              "expected_remote_blob": "c5a8462fbfe2c39a7c1857b9e296e62500a8a8a5",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_Size2-Regular.ttf",
+              "path": "libs/fonts/KaTeX_Size2-Regular.ttf",
+              "sha256": "a6b2099fb555c60e3a0db3a08842ebf1d732c6eb4e4bf44913613bed4fc4e39b",
+              "expected_remote_blob": "7a212caf91c0007e826fee2d622bf48acbd30dde",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_Size2-Regular.woff",
+              "path": "libs/fonts/KaTeX_Size2-Regular.woff",
+              "sha256": "2014c523c3210bcc166648c4d4cc57f05b747df07a24277bf71c51e67dc79e3d",
+              "expected_remote_blob": "d241d9be2d317f7b39b401d96c8b18836acea0fa",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_Size2-Regular.woff2",
+              "path": "libs/fonts/KaTeX_Size2-Regular.woff2",
+              "sha256": "d04c54219f9eaec6d4d4fd42dfb28785975a4794d6b2fc71e566b9cd6db842dd",
+              "expected_remote_blob": "e1bccfe2403a4ed770c1697ae7c15b9e1cd9bc4e",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_Size3-Regular.ttf",
+              "path": "libs/fonts/KaTeX_Size3-Regular.ttf",
+              "sha256": "500e04d54f0d51666332c9d2089aa803be22aa878eca539e59fa53c6e522b082",
+              "expected_remote_blob": "00bff3495fa9d2f98c1c9ce436add6a1bcfe87fb",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_Size3-Regular.woff",
+              "path": "libs/fonts/KaTeX_Size3-Regular.woff",
+              "sha256": "6ab6b62e9b62dae2c00dd90f791bd10950be0ecc3490d7d6045f51c2e8fe0949",
+              "expected_remote_blob": "e6e9b658dcf1cd031ac82b6b8f312444c55d4fc0",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_Size3-Regular.woff2",
+              "path": "libs/fonts/KaTeX_Size3-Regular.woff2",
+              "sha256": "73d591271b1604960cb10bb90fee021670af7297017e0e98480b332d11f51995",
+              "expected_remote_blob": "249a28662218a7a17ad8bd1fe072169ecb666a49",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_Size4-Regular.ttf",
+              "path": "libs/fonts/KaTeX_Size4-Regular.ttf",
+              "sha256": "c647367d1dd4e162468717d020e1fc0f1dc5c26ebfdffbe55261713bf88c5877",
+              "expected_remote_blob": "74f08921f00f71f413ca42c9d1c90202e672ef38",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_Size4-Regular.woff",
+              "path": "libs/fonts/KaTeX_Size4-Regular.woff",
+              "sha256": "99f9c6750b489c9462bf04900bd3f939df9b829339daaaaa99ef5495cdddea58",
+              "expected_remote_blob": "e1ec5457664f438ce5a1cc6dd8409bf60ca7804b",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_Size4-Regular.woff2",
+              "path": "libs/fonts/KaTeX_Size4-Regular.woff2",
+              "sha256": "a4af7d414440a1c1790825cfb700cf9cf43b0f2c4b04f0ebc523011ad9853ec0",
+              "expected_remote_blob": "680c13085076a2f6c5a7e695935ec3f21cddb65f",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_Typewriter-Regular.ttf",
+              "path": "libs/fonts/KaTeX_Typewriter-Regular.ttf",
+              "sha256": "f01f3e87d9c6a61c0c081ceb577abd864eb00a612f7ac1620dd6915fad2ef5aa",
+              "expected_remote_blob": "c83252c5714c71a3e0ec62195884167339a0129b",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_Typewriter-Regular.woff",
+              "path": "libs/fonts/KaTeX_Typewriter-Regular.woff",
+              "sha256": "e14fed02b1aba7ce9f5afd5844b5d0321b22351febc720e0de8b8723527609f7",
+              "expected_remote_blob": "2432419f28936aff53ddfa2a732d027e6a6648fd",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/fonts/KaTeX_Typewriter-Regular.woff2",
+              "path": "libs/fonts/KaTeX_Typewriter-Regular.woff2",
+              "sha256": "71d517d67827787cfabdf186914cc3358eda539e37931941f2b2fd4a21f68c0b",
+              "expected_remote_blob": "771f1af705f5cef5f578b3a1e7d8eff66f9b76b0",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/github-markdown.css",
+              "path": "libs/github-markdown.css",
+              "sha256": "6112686f954db5d3806fb96116d2ab20ad3018469ab1015c587fd8efe7d25cf4",
+              "expected_remote_blob": "2d308c762a8bca86ab43275f959575e68779b6ad",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/highlight.min.css",
+              "path": "libs/highlight.min.css",
+              "sha256": "9251612cf19ad882c3786afafccd0f96e069320cfd0ad2c97fda40c6523e7873",
+              "expected_remote_blob": "d8090ac18fc7cdd5c72e9256b3c05ee5c5e8bd23",
+              "overlay": true
+            },
+            {
+              "url_path": "libs/highlight.min.js",
+              "path": "libs/highlight.min.js",
+              "sha256": "8ab71eb09c51f501e5e25157d9cff100e46cc29bcbfc744d0b746d451fca7f53",
+              "expected_remote_blob": "70a7ef60e03ee059bfdcd8080a3cf2ff98b7bb4a",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/katex.min.css",
+              "path": "libs/katex.min.css",
+              "sha256": "180c2d77d434d7da51d6625c50a964d4fd6fdbdb9bc8796a0a016c30c49931fb",
+              "expected_remote_blob": "ccf00cb67c27b7d2f38006c156eab6dbd5387b80",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/katex.min.js",
+              "path": "libs/katex.min.js",
+              "sha256": "2ec5916941ef4383e0314eaabcc712301b06001d9fb68e08d751d2bae5a27a1a",
+              "expected_remote_blob": "21712ace4b93c0472431e771367e7cc89df2601a",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/markdown-it-footnote.min.js",
+              "path": "libs/markdown-it-footnote.min.js",
+              "sha256": "d6fee58a3b56c5742fa18f3e01f1d317cc99975683ebd39c9195cb2aff0c2e42",
+              "expected_remote_blob": "23349fa30dd2d70b7b1cc8027228b5b575376b8d",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/markdown-it-katex.min.js",
+              "path": "libs/markdown-it-katex.min.js",
+              "sha256": "6b96c77981d2f3947fc881ccf5f6d0333d3e5bdd275737745bb562caac8c769f",
+              "expected_remote_blob": "80ab4aaca27e8148b70c5827ae899f7b7251c849",
+              "overlay": true
+            },
+            {
+              "url_path": "libs/markdown-it-task-lists.min.js",
+              "path": "libs/markdown-it-task-lists.min.js",
+              "sha256": "4f3b23f41bb3787957da2602fbccc4df0d017928c1fce62583159e096b832a81",
+              "expected_remote_blob": "c237afb5326ecc435073b2474c0482c146398563",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/markdown-it.min.js",
+              "path": "libs/markdown-it.min.js",
+              "sha256": "b06c85174d2b1bb6339dfa1f0bc938cea57f62663f132a77abbf651562542443",
+              "expected_remote_blob": "c819bdd5917447994a1003f03d26fd96cd3fef0a",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/mermaid.min.js",
+              "path": "libs/mermaid.min.js",
+              "sha256": "8293eaf288a5157dd975e61f9a8ecf5d6f2b00c8957dfcd8aea6e3abd61fc732",
+              "expected_remote_blob": "3fbcc9cd4d08add58a9b7dd6c99538dafe83d799",
+              "overlay": true
+            },
+            {
+              "url_path": "libs/github-markdown.css?v=5.9.0",
+              "path": "libs/github-markdown.css",
+              "sha256": "6112686f954db5d3806fb96116d2ab20ad3018469ab1015c587fd8efe7d25cf4",
+              "expected_remote_blob": "2d308c762a8bca86ab43275f959575e68779b6ad",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/katex.min.css?v=0.18.4",
+              "path": "libs/katex.min.css",
+              "sha256": "180c2d77d434d7da51d6625c50a964d4fd6fdbdb9bc8796a0a016c30c49931fb",
+              "expected_remote_blob": "ccf00cb67c27b7d2f38006c156eab6dbd5387b80",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/highlight.min.css?v=11.12.0",
+              "path": "libs/highlight.min.css",
+              "sha256": "9251612cf19ad882c3786afafccd0f96e069320cfd0ad2c97fda40c6523e7873",
+              "expected_remote_blob": "d8090ac18fc7cdd5c72e9256b3c05ee5c5e8bd23",
+              "overlay": true
+            },
+            {
+              "url_path": "libs/emojis.js?v=vivo-note-1.0.37",
+              "path": "libs/emojis.js",
+              "sha256": "f7404193aae4ddeab3f099e0b72edf21a51a5e3996ca10cda5a3debad37fe00b",
+              "expected_remote_blob": "10281dec098b78ce4c7f0a46b816c5589163e0f1",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/katex.min.js?v=0.18.4",
+              "path": "libs/katex.min.js",
+              "sha256": "2ec5916941ef4383e0314eaabcc712301b06001d9fb68e08d751d2bae5a27a1a",
+              "expected_remote_blob": "21712ace4b93c0472431e771367e7cc89df2601a",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/highlight.min.js?v=11.12.0",
+              "path": "libs/highlight.min.js",
+              "sha256": "8ab71eb09c51f501e5e25157d9cff100e46cc29bcbfc744d0b746d451fca7f53",
+              "expected_remote_blob": "70a7ef60e03ee059bfdcd8080a3cf2ff98b7bb4a",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/dompurify.min.js?v=3.5.0-r0015",
+              "path": "libs/dompurify.min.js",
+              "sha256": "1bb69dcd35ac61a515cd876d9f9024b3117c8b7a1725f9b3097782d8d822e8d3",
+              "expected_remote_blob": "f76f5d8b3a806f3b7024629da470f678d77fcc34",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/markdown-it.min.js?v=15.0.3-r0015",
+              "path": "libs/markdown-it.min.js",
+              "sha256": "b06c85174d2b1bb6339dfa1f0bc938cea57f62663f132a77abbf651562542443",
+              "expected_remote_blob": "c819bdd5917447994a1003f03d26fd96cd3fef0a",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/markdown-it-footnote.min.js?v=4.0.0",
+              "path": "libs/markdown-it-footnote.min.js",
+              "sha256": "d6fee58a3b56c5742fa18f3e01f1d317cc99975683ebd39c9195cb2aff0c2e42",
+              "expected_remote_blob": "23349fa30dd2d70b7b1cc8027228b5b575376b8d",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/markdown-it-task-lists.min.js?v=2.1.1",
+              "path": "libs/markdown-it-task-lists.min.js",
+              "sha256": "4f3b23f41bb3787957da2602fbccc4df0d017928c1fce62583159e096b832a81",
+              "expected_remote_blob": "c237afb5326ecc435073b2474c0482c146398563",
+              "overlay": false
+            },
+            {
+              "url_path": "libs/mermaid.min.js?v=12.4.0-vivo-note-g6-d02-f021",
+              "path": "libs/mermaid.min.js",
+              "sha256": "8293eaf288a5157dd975e61f9a8ecf5d6f2b00c8957dfcd8aea6e3abd61fc732",
+              "expected_remote_blob": "3fbcc9cd4d08add58a9b7dd6c99538dafe83d799",
+              "overlay": true
+            }
+          ],
+          "status": "REMOTE_HTTP_NOT_RUN; LOCAL_OVERRIDES_NOT_RUN"
+        }
+        R0111_MANIFEST
+        python3 - <<'R0111_PY'
+        """P00 remote transport audit; no application execution, no uploads of response bodies."""
+        import hashlib,json,os,sys,urllib.request,urllib.error,concurrent.futures
+        from pathlib import Path
+        from urllib.parse import urljoin
+
+        class NoRedirect(urllib.request.HTTPRedirectHandler):
+            def redirect_request(self,*args,**kwargs):
+                return None
+
+        def read(url):
+            req=urllib.request.Request(url,headers={'Accept-Encoding':'identity','Cache-Control':'no-cache','User-Agent':'VIVO-NOTE-R0111-QA'})
+            with urllib.request.build_opener(NoRedirect()).open(req,timeout=25) as response:
+                if response.status!=200 or response.geturl()!=url or response.headers.get('Content-Encoding','identity').lower()!='identity':
+                    raise ValueError('unexpected HTTP status, URL or content encoding')
+                b=response.read(16*1024*1024+1)
+                if len(b)>16*1024*1024: raise ValueError('body too large')
+                return b
+
+        def classify(row,b):
+            h=hashlib.sha256(b).hexdigest();g=hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()
+            if h==row['sha256']:
+                status='CANONICAL'
+            elif row['overlay'] and g==row['expected_remote_blob']:
+                status='KNOWN_OVERRIDE_REQUIRED'
+            else: status='UNEXPECTED_BYTES'
+            return {**row,'actual_sha256':h,'actual_git_blob':g,'length':len(b),'status':status}
+
+        def audit(meta,reader=read):
+            def check(row):
+                try:return classify(row,reader(urljoin(meta['origin'],row['url_path'])))
+                except Exception as e:return {**row,'status':'HTTP_BLOCKED','error':str(e)[:500]}
+            with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool: rows=list(pool.map(check,meta['requests']))
+            good={'CANONICAL','KNOWN_OVERRIDE_REQUIRED'}
+            bad=[r for r in rows if r['status'] not in good]
+            # Every query variant must match the corresponding bare path exactly.
+            base={r['path']:r for r in rows if r['url_path']==r['path']}
+            inconsistent=[r['url_path'] for r in rows if r['url_path']!=r['path'] and (r['status'] not in good or base[r['path']]['status'] not in good or r.get('actual_sha256')!=base[r['path']].get('actual_sha256'))]
+            return {'status':'PASS_HTTP_AUDIT_ONLY' if not bad and not inconsistent else 'FAIL_OR_BLOCKED_HTTP_AUDIT','canonical':sum(r['status']=='CANONICAL' for r in rows),'known_override_required':sum(r['status']=='KNOWN_OVERRIDE_REQUIRED' for r in rows),'unexpected_or_blocked':len(bad),'query_inconsistency':inconsistent,'requests':len(rows),'P00_browser':'NOT_RUN','physical':'NOT_RUN','rows':rows}
+
+        if __name__=='__main__':
+            out=Path(os.environ['R0111_OUT']);meta=json.loads((out/'manifest.json').read_text())
+            assert meta['origin']=='https://diego-ch4m4x.github.io/validacao/' and len(meta['requests'])==84
+            assert len({r['url_path'] for r in meta['requests']})==84
+            result=audit(meta);(out/'pages-audit.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
+            summary={k:v for k,v in result.items() if k!='rows'};print(json.dumps(summary,ensure_ascii=False,indent=2))
+            with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:f.write('## R0111 — auditoria HTTP somente leitura\n\n'+json.dumps(summary,ensure_ascii=False,indent=2)+'\n\nNão aprova P00 no navegador nem testes físicos.\n')
+            sys.exit(0 if result['status']=='PASS_HTTP_AUDIT_ONLY' else 1)
+
+        R0111_PY
+    - name: Preservar evidências
+      id: evidence
+      if: always()
+      uses: actions/upload-artifact@v6
+      with:
+        name: R0111-evidencias-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/r0111-evidence/
+        if-no-files-found: error
+        retention-days: 30
+    - name: Gate de auditoria HTTP — NÃO aprovação P00 físico
+      if: always()
+      shell: bash
+      env:
+        AUDIT: ${{ steps.audit.outcome }}
+        EVIDENCE: ${{ steps.evidence.outcome }}
+      run: |
+        set -euo pipefail
+        test "$AUDIT" = success && test "$EVIDENCE" = success
