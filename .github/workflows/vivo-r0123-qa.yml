@@ -1,0 +1,438 @@
+name: VIVO NOTE R0123 — seletor nativo, título Chromium e descoberta Win32
+'on':
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+    - uses: actions/checkout@v5
+      with:
+        persist-credentials: false
+    - name: Staging canônico, descoberta Win32 e seletor real
+      id: probe
+      shell: pwsh
+      continue-on-error: true
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $qa = Join-Path $env:RUNNER_TEMP 'vivo-r0123-qa'
+        $e = Join-Path $env:RUNNER_TEMP 'r0123-evidence'
+        New-Item -ItemType Directory -Force -Path $qa,$e | Out-Null
+        $env:QA_EVIDENCE = $e
+        Set-Location -LiteralPath $qa
+        $utf8 = [Text.UTF8Encoding]::new($false)
+        $source = @'
+        'use strict';
+        // QA only. Never add this script to the product or deploy its fixture directories.
+        const fs=require('node:fs'), path=require('node:path'), os=require('node:os');
+        const crypto=require('node:crypto'), http=require('node:http');
+        const {spawnSync,spawn}=require('node:child_process');
+        const assert=require('node:assert/strict');
+        const {chromium}=require('playwright');
+        assert(process.env.QA_SITE,'canonical staging required');
+        const SITE=path.resolve(process.env.QA_SITE);
+        const E=path.resolve(process.env.QA_EVIDENCE||'evidence');
+        const manifest=JSON.parse(fs.readFileSync(path.join(__dirname,'manifest.json'),'utf8'));
+        const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
+        const read=p=>fs.readFileSync(p);
+        const results=[];
+        const report=(id,status,detail={})=>{results.push({id,status,detail});console.log(JSON.stringify(results.at(-1)));};
+        const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+        async function poll(f,label,ms=12000){const end=Date.now()+ms;while(Date.now()<end){if(await f())return;await sleep(100);}throw Error('Timeout: '+label);}
+        function inventory(){const out={};function walk(dir){for(const e of fs.readdirSync(dir,{withFileTypes:true})){const p=path.join(dir,e.name);assert(!e.isSymbolicLink(),'link in canonical installation');if(e.isDirectory())walk(p);else{assert(e.isFile());out[path.relative(SITE,p).split(path.sep).join('/')]=sha(read(p));}}}walk(path.join(SITE,'libs'));out['index.html']=sha(read(path.join(SITE,'index.html')));assert.equal(Object.keys(out).length,73);assert.deepEqual(out,manifest);return out;}
+        async function startServer(){const types={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.woff':'font/woff','.woff2':'font/woff2','.ttf':'font/ttf'};const server=http.createServer((req,res)=>{try{const key=new URL(req.url,'http://127.0.0.1').pathname.slice(1);if(req.method!=='GET'||!Object.hasOwn(manifest,key)){res.writeHead(404).end();return;}const b=read(path.join(SITE,key));if(sha(b)!==manifest[key]){res.writeHead(409).end();return;}res.writeHead(200,{'Content-Type':types[path.extname(key)]||'application/octet-stream','Cache-Control':'no-store','Content-Length':b.length});res.end(b);}catch(e){res.writeHead(500).end();}});await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});return {server,url:`http://127.0.0.1:${server.address().port}/index.html`};}
+        const ed=p=>p.locator('#editor'), badge=p=>p.locator('#saveBadge'), tree=p=>p.locator('#tree [role=treeitem]');
+        async function openNote(p,name,text){await tree(p).filter({hasText:name}).first().click();await poll(async()=>await ed(p).inputValue()===text&&(await badge(p).innerText()).trim()==='SALVO','open '+name);}
+        const FIX=JSON.parse(read(path.join(__dirname,'fixtures.json')));
+        const ROOT_LABEL='Pasta raiz conectada: QA_RAIZ';
+        const expectedA='RAIZ-A\nInicial\nEDIT-P01\n';
+        const expectedBytes=Buffer.from(expectedA.replace(/\n/g,'\r\n'));
+        const snapshots={};
+        function setup(lab){for(const [rel,b64] of Object.entries(FIX)){const p=path.join(lab,...rel.split('/'));fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,Buffer.from(b64,'base64'),{flag:'wx'});}}
+        function physical(lab,after){let actual={};for(const [rel,b64] of Object.entries(FIX)){const b=read(path.join(lab,...rel.split('/'))), expected=after&&rel==='A/QA_RAIZ/a.txt'?expectedBytes:Buffer.from(b64,'base64');assert.deepEqual(b,expected,rel);actual[rel]={sha256:sha(b),size:b.length};}for(const side of ['A','B'])assert.deepEqual(fs.readdirSync(path.join(lab,side,'QA_RAIZ')).sort(),Object.keys(FIX).filter(k=>k.startsWith(side+'/')).map(k=>path.basename(k)).sort());return actual;}
+        function writeJson(name,obj){fs.writeFileSync(path.join(E,name+'.json'),JSON.stringify(obj,null,2));}
+        function helper(script,args,name){return new Promise((resolve,reject)=>{const child=spawn('powershell.exe',['-NoProfile','-NonInteractive','-Mta','-File',path.join(__dirname,script),...args,'-Evidence',path.join(E,name+'.json')],{windowsHide:true});let output='';let timed=false;const timer=setTimeout(()=>{timed=true;child.kill();},25000);child.stdout.on('data',x=>output+=x);child.stderr.on('data',x=>output+=x);child.on('error',e=>{clearTimeout(timer);reject(e);});child.on('close',code=>{clearTimeout(timer);writeJson(name+'-process',{code,timed,output});resolve({code,timed});});});}
+        async function remembered(p){return p.evaluate(async()=>{const dbs=await indexedDB.databases();if(!dbs.some(d=>d.name==='vivo-note-fs-handles'&&d.version===2))return null;return new Promise((resolve,reject)=>{const req=indexedDB.open('vivo-note-fs-handles',2);req.onupgradeneeded=()=>req.transaction.abort();req.onerror=()=>reject(req.error);req.onsuccess=()=>{const db=req.result;const q=db.transaction('handles','readonly').objectStore('handles').get('root-directory');q.onerror=()=>{db.close();reject(q.error);};q.onsuccess=async()=>{db.close();try{const h=q.result;if(!h){resolve(null);return;}const perm=await h.queryPermission({mode:'readwrite'});const v={kind:h.kind,name:h.name,native:h instanceof FileSystemDirectoryHandle,permission:perm};if(perm==='granted'){v.a=await (await (await h.getFileHandle('a.txt')).getFile()).text();}resolve(v);}catch(e){reject(e);}};};});});}
+        async function connected(p){return (await p.locator('#btnChooseRoot').getAttribute('aria-label')||'').startsWith(ROOT_LABEL)&&!(await p.locator('#fsSyncBackdrop').isVisible());}
+        async function assertRoot(p,expected){await poll(()=>connected(p),'root connected');const h=await remembered(p);assert(h&&h.native&&h.kind==='directory'&&h.name==='QA_RAIZ'&&h.permission==='granted');assert.equal(h.a.replace(/\r\n/g,'\n'),expected);return h;}
+        let active='P01-infrastructure';let uiBlocked=false;
+        async function pick(p,lab,action,name,expected){const token='VIVO-R0123-'+crypto.randomBytes(16).toString('hex');const title=await p.title();await p.evaluate(t=>{document.title=t;},token);await p.bringToFront();try{const selection=helper('select-folder.ps1',['-WindowToken',token,'-Lab',lab,'-Action',action],name+'-picker');await p.locator('#btnChooseRoot').click({timeout:8000});const r=await selection;uiBlocked=true;const ev=JSON.parse(read(path.join(E,name+'-picker.json')));if(r.code!==0||r.timed||ev.status!=='INVOKED'||ev.invokes!==1){uiBlocked=true;throw Error('Native picker UI not qualified: '+ev.reason);}uiBlocked=false;assert.equal(ev.action,action);if(action==='Cancel'){await sleep(600);assert.equal(await remembered(p),null);assert.equal(await connected(p),false);assert.equal(await p.locator('#tree [role=treeitem]:not([data-id=fs_root])').count(),0);return;}
+         assert.equal(ev.pathReadback,path.join(lab,action,'QA_RAIZ'));await sleep(600);
+         // Use only the already observed, strictly scoped normal permission UI if needed.
+         if(!(await connected(p))){const r=await helper('confirm-native-prompt.ps1',['-WindowToken',token,'-Origin',new URL(p.url()).host,'-Folder','QA_RAIZ'],name+'-permission');if((r.code!==0||r.timed)&&!(await connected(p))){uiBlocked=true;throw Error('Native permission UI not qualified');}}
+         snapshots[name]=await assertRoot(p,expected);await p.screenshot({path:path.join(E,name+'.png')});
+         }finally{await p.evaluate(t=>{document.title=t;},title).catch(()=>{});}}
+        async function reconnect(p,expected){await poll(async()=>await connected(p)||(await p.locator('#btnChooseRoot').getAttribute('aria-label')||'')==='Reativar acesso à pasta raiz','remembered root status');if(!(await connected(p))){const before=await remembered(p);assert(before&&before.native&&before.name==='QA_RAIZ');const token='VIVO-R0123-'+crypto.randomBytes(16).toString('hex');const title=await p.title();await p.evaluate(t=>{document.title=t;},token);await p.bringToFront();try{await p.locator('#btnChooseRoot').click({timeout:8000});await sleep(500);if(!(await connected(p))){const r=await helper('confirm-native-prompt.ps1',['-WindowToken',token,'-Origin',new URL(p.url()).host,'-Folder','QA_RAIZ'],'reconnect-permission');if((r.code!==0||r.timed)&&!(await connected(p))){uiBlocked=true;throw Error('Reconnect native permission not qualified');}}}finally{await p.evaluate(t=>{document.title=t;},title).catch(()=>{});}}snapshots.reconnected=await assertRoot(p,expected);await p.screenshot({path:path.join(E,'reconnected.png')});}
+        async function launch(profile,url,events){const ctx=await chromium.launchPersistentContext(profile,{channel:'chrome',headless:false,args:['--lang=en-US'],viewport:{width:1280,height:800}});ctx.setDefaultTimeout(12000);await ctx.addInitScript(()=>{window.__qaCsp=[];document.addEventListener('securitypolicyviolation',e=>window.__qaCsp.push({directive:e.violatedDirective,blocked:e.blockedURI}));});const p=ctx.pages()[0]||await ctx.newPage();assert.equal(ctx.pages().length,1);p.on('pageerror',e=>events.push({type:'pageerror',message:e.message}));p.on('console',m=>{if(m.type()==='error')events.push({type:'console',message:m.text()});});await p.goto(url);await p.locator('#btnChooseRoot').waitFor();await p.locator('#tree [data-id=fs_root]').waitFor();return {ctx,p};}
+        async function quiet(p,events){assert.deepEqual(events,[]);assert.deepEqual(await p.evaluate(()=>window.__qaCsp),[]);}
+        (async()=>{let ctx,p,server,lab,pre=false,post=false;const events=[];fs.mkdirSync(E,{recursive:true});try{
+         assert.equal(process.platform,'win32');inventory();pre=true;report('identity-pre','PASS',{files:73});lab=fs.mkdtempSync(path.join(process.env.RUNNER_TEMP,'vivo-picker-'));const drive=path.parse(lab).root[0];assert(/^[A-Za-z]$/.test(drive));const vol=spawnSync('powershell.exe',['-NoProfile','-NonInteractive','-Command',`(Get-Volume -DriveLetter '${drive}').FileSystem`],{encoding:'utf8',timeout:15000,windowsHide:true});assert.ifError(vol.error);assert.equal(vol.status,0);assert.equal(vol.stdout.trim(),'NTFS');setup(lab);writeJson('physical-before',physical(lab,false));report('NTFS-fixtures','PASS',{files:10,filesystem:'NTFS',os:os.release()});const s=await startServer();server=s.server;const profile=path.join(lab,'profile');assert(!fs.existsSync(profile));({ctx,p}=await launch(profile,s.url,events));assert.equal(await remembered(p),null);assert.equal(await connected(p),false);assert.equal(await p.locator('#tree [role=treeitem]:not([data-id=fs_root])').count(),0);const cdp=await ctx.newCDPSession(p);writeJson('environment',{browser:await cdp.send('Browser.getVersion'),origin:s.url,profile:'fresh persistent profile'});await cdp.detach();
+         active='P01-cancel';await pick(p,lab,'Cancel','cancel');await quiet(p,events);report(active,'PASS',{noRememberedRoot:true});
+         active='P01-select-A';await pick(p,lab,'A','root-A','RAIZ-A\nInicial\n');await openNote(p,'a.txt','RAIZ-A\nInicial\n');await openNote(p,'qa.md','# QA\n\nTexto original\n');await quiet(p,events);report(active,'PASS',{nativeRoot:true,mdOpened:true});
+         active='P01-save';await openNote(p,'a.txt','RAIZ-A\nInicial\n');const auto=p.locator('#btnAutosave');if(!(await auto.getAttribute('aria-label')).startsWith('Autosave desligado '))await auto.click();await poll(async()=>(await auto.getAttribute('aria-label')).startsWith('Autosave desligado '),'autosave off');await ed(p).fill(expectedA);await poll(async()=>(await badge(p).innerText()).trim()!=='SALVO','dirty');await ed(p).press('Control+s');await poll(async()=>read(path.join(lab,'A','QA_RAIZ','a.txt')).equals(expectedBytes)&&(await badge(p).innerText()).trim()==='SALVO','native Ctrl+S save');writeJson('physical-after-save',physical(lab,true));await quiet(p,events);report(active,'PASS',{sha256:sha(expectedBytes),otherNinePreserved:true});
+         active='P01-reconnect';await ctx.close();ctx=null;p=null;({ctx,p}=await launch(profile,s.url,events));await reconnect(p,expectedA);await openNote(p,'a.txt',expectedA);await quiet(p,events);report(active,'PASS',{sameProfile:true,normalClose:true,rememberedNativeRoot:true});
+         active='P01-homonyms';await pick(p,lab,'B','root-B','RAIZ-B\nInicial\n');await openNote(p,'a.txt','RAIZ-B\nInicial\n');await pick(p,lab,'A','root-A-return',expectedA);await openNote(p,'a.txt',expectedA);await quiet(p,events);writeJson('physical-final',physical(lab,true));report(active,'PASS',{AandBdistinct:true,allTenVerified:true});
+         }catch(e){report(active,uiBlocked||active==='P01-infrastructure'?'BLOCKED':'FAIL',{error:String(e.stack||e),events});if(p)await p.screenshot({path:path.join(E,'failure.png'),timeout:3000}).catch(()=>{});}finally{if(ctx)await ctx.close().catch(()=>{});if(server)await new Promise(r=>server.close(r));try{inventory();post=true;report('identity-post','PASS',{files:73});}catch(e){report('identity-post','FAIL',{error:String(e)});}writeJson('remembered-observations',snapshots);if(lab){const raw={};for(const rel of Object.keys(FIX)){const file=path.join(lab,...rel.split('/'));if(fs.existsSync(file)){const bytes=read(file);raw[rel]={size:bytes.length,sha256:sha(bytes),base64:bytes.toString('base64')};}}writeJson('physical-observed',raw);}for(const id of ['P01-cancel','P01-select-A','P01-save','P01-reconnect','P01-homonyms'])if(!results.some(r=>r.id===id))report(id,'NOT_RUN',{reason:'earlier prerequisite'});for(const id of ['P04-catalog-durability','P05-profile-migration','P06-SMB'])report(id,'NOT_RUN',{reason:'outside this dependent stage'});const ok=pre&&post&&['NTFS-fixtures','P01-cancel','P01-select-A','P01-save','P01-reconnect','P01-homonyms'].every(id=>results.some(r=>r.id===id&&r.status==='PASS'));writeJson('results',{status:ok?'PASS_P01_DIRECTED_ONLY':'FAIL_OR_BLOCKED',scope:'real Windows folder picker, normal native UI, persistent profile same origin; not full F002/M06',results});process.exitCode=ok?0:1;}
+        })().catch(e=>{console.error(e);process.exitCode=1;});
+        '@
+        $source = $source.Replace("`r`n","`n") + "`n"
+        [IO.File]::WriteAllText((Join-Path $qa 'picker.cjs'),$source,$utf8)
+        if ((Get-FileHash -LiteralPath (Join-Path $qa 'picker.cjs') -Algorithm SHA256).Hash.ToLowerInvariant() -ne '602808d176055301f2a9fd358d48cc8bdd6db39aa90fbcdc4999889631b7c39e') { throw 'Hash do instrumento picker divergente' }
+        $source = @'
+        {
+          "index.html": "af4ce95a721f13d99ae0a9b00e4b8c01123236bccdeec330da692845ea3025e4",
+          "libs/dompurify.min.js": "1bb69dcd35ac61a515cd876d9f9024b3117c8b7a1725f9b3097782d8d822e8d3",
+          "libs/emojis.js": "f7404193aae4ddeab3f099e0b72edf21a51a5e3996ca10cda5a3debad37fe00b",
+          "libs/fonts/KaTeX_AMS-Regular.ttf": "68534840bcfdd2bffb6f0e8deb48684dd01e7f04ea2813267577afb906de1d13",
+          "libs/fonts/KaTeX_AMS-Regular.woff": "30da91e84c893f875e252689faebdc590b2871145e8adc7f9a9d4dbd8ce0b251",
+          "libs/fonts/KaTeX_AMS-Regular.woff2": "0cdd387c9590a1a9f9794560022dbb59654a7d86f187aa0c81495ad42d3a7308",
+          "libs/fonts/KaTeX_Caligraphic-Bold.ttf": "07d8e303ce4fc12b4bb54f1004170dd190a1f3db45d400fe68060df3e0897268",
+          "libs/fonts/KaTeX_Caligraphic-Bold.woff": "1ae6bd7475590e97e7f145a89e09ccde322f7a6bc0b91607b1c8b8ee28290fed",
+          "libs/fonts/KaTeX_Caligraphic-Bold.woff2": "de7701e42cf1f4cf0b766c03fb27977207eee2f4fd5d76fa82188406da43ea4c",
+          "libs/fonts/KaTeX_Caligraphic-Regular.ttf": "ed0b74372feefcbb9c0666b2e210da37b7e49fa7fbbf3eeb11db5f693dacfbb7",
+          "libs/fonts/KaTeX_Caligraphic-Regular.woff": "3398dd02302557a793f2863f88e02d96ce10df2abffa07c8e9fa90775116e65c",
+          "libs/fonts/KaTeX_Caligraphic-Regular.woff2": "5d53e70ad607c2352162dec9e0923fb54ecdafaccbf604cd8dcf7d00facb989b",
+          "libs/fonts/KaTeX_Fraktur-Bold.ttf": "9163df9c7122432e6495b4229fa9071cf9ae86a758ae5efc4924ec2e1a6dbce1",
+          "libs/fonts/KaTeX_Fraktur-Bold.woff": "9be7ceb88004ab8ad124082246fbfcca4091e36385d4ec6ed1df67375dad50fb",
+          "libs/fonts/KaTeX_Fraktur-Bold.woff2": "74444efd593c005e3f4573b44524704c0af0a937fe911cca9e94068d0d140d3f",
+          "libs/fonts/KaTeX_Fraktur-Regular.ttf": "1e6f9579e90e2cac37f8f60a597c436e075c114385652b7cbeb0dec0421291b3",
+          "libs/fonts/KaTeX_Fraktur-Regular.woff": "5e28753be717dac97f559f49bc10be9cf3c124ddcabda6659d11cb68febc6463",
+          "libs/fonts/KaTeX_Fraktur-Regular.woff2": "51814d270d06ff0255dba0799994fa4d8c84d11f09951d47595f4abb1f3602dc",
+          "libs/fonts/KaTeX_Main-Bold.ttf": "138ac28d1663b3037e9c5f52371fa5c63d8324f4a38d22cd573e6ea3a3fd0cf8",
+          "libs/fonts/KaTeX_Main-Bold.woff": "c76c5d696297d51b9cb1639c7da4334f0e7dec81b42b11213b5e25ef671bb822",
+          "libs/fonts/KaTeX_Main-Bold.woff2": "0f60d1b897938ec918c8ce073092411baf9438f6739465693ff18b0f9d20b021",
+          "libs/fonts/KaTeX_Main-BoldItalic.ttf": "70ee1f64a20f2048c21940ef46d0144fd215baa953ca69afd1e31e98544f708f",
+          "libs/fonts/KaTeX_Main-BoldItalic.woff": "a6f7ec0d846ac7ad975adb8959c37ed49b94acbc4ae436db9ce9e20287e4a64c",
+          "libs/fonts/KaTeX_Main-BoldItalic.woff2": "99cd42a3c072d918f2f44984a807cf7aa16e13545fd0875fc07c6c65f99e715b",
+          "libs/fonts/KaTeX_Main-Italic.ttf": "0d85ae7cc30f23790a7f1a58c4a112fdca8aae769b6ba11429af1d98b1b6cb3a",
+          "libs/fonts/KaTeX_Main-Italic.woff": "f1d6ef86f3b11a528bd5185199bd2443ecb2b0dead96d88674b5a2c12be24bdf",
+          "libs/fonts/KaTeX_Main-Italic.woff2": "97479ca6cce906abc961ecac96faa5f9ca2e61b8e7670d475826bcdee9a7c267",
+          "libs/fonts/KaTeX_Main-Regular.ttf": "d0332f52868370fd83ae7fa46470f90c8f2eab2fcf12bc4f88080b340c95a830",
+          "libs/fonts/KaTeX_Main-Regular.woff": "c6368d87e8a1a3a5d337623d83d8dc4b868f242a9ad476237d6f8d1e0f168cdc",
+          "libs/fonts/KaTeX_Main-Regular.woff2": "c2342cd8b869e01752a9321dc17213fc40d4d04c79688c1d43f2cf316abd7866",
+          "libs/fonts/KaTeX_Math-BoldItalic.ttf": "f9377ab0271cda59af24bcffbd46a4d0c8a3572ffafdbb38de2ad5ea7b0d5ee5",
+          "libs/fonts/KaTeX_Math-BoldItalic.woff": "850c0af5c2238497febaf5e461d880bf458c341f42f4f330f1b1ab5698b1998e",
+          "libs/fonts/KaTeX_Math-BoldItalic.woff2": "dc47344dbb6cb5b655c8460d561f4df5f501b90c804ad3c6cec65fe322351ab1",
+          "libs/fonts/KaTeX_Math-Italic.ttf": "08ce98e51b04d58945a301e639e02b6998af29fdfd61a7b8afdd07bbfc479d4a",
+          "libs/fonts/KaTeX_Math-Italic.woff": "8a8d244581371912b8f3f5a23e2437cb2a59cd9bcaebb0346e722c05737a2571",
+          "libs/fonts/KaTeX_Math-Italic.woff2": "7af58c5ec8f132a2ddde9027c6d7814decce4d3b822a11192a42a20e2e973264",
+          "libs/fonts/KaTeX_SansSerif-Bold.ttf": "1ece03f79f95277d57dc7f6b435a74e1379b0d46104a8530286b60ff49369ea0",
+          "libs/fonts/KaTeX_SansSerif-Bold.woff": "ece03cfd83e22c212cdef66feb8442d25a083beb988db3f1883f3f9738d750ba",
+          "libs/fonts/KaTeX_SansSerif-Bold.woff2": "e99ae51144bf1232efcc1bfe5add36262c6866b0faab24fa75740e1b98577a62",
+          "libs/fonts/KaTeX_SansSerif-Italic.ttf": "3931dd81faed86ba021bb2bbdc36f5bed9a38d6b4f4077aca59b265aa1b02083",
+          "libs/fonts/KaTeX_SansSerif-Italic.woff": "91ee67500cc0129aa0ace3ac5c61ff1692102f0f31d02b69347fba35dcb75bf2",
+          "libs/fonts/KaTeX_SansSerif-Italic.woff2": "00b26ac825e2095056396e0553b8ac26d3f8ad158c3826e28b4c45b385c4714a",
+          "libs/fonts/KaTeX_SansSerif-Regular.ttf": "f36ea897e19f4a2e571d1e900e4e3710e438deb05a842486045ba0a3e616a4ad",
+          "libs/fonts/KaTeX_SansSerif-Regular.woff": "11e4dc8a6471ff6d6ee561d53d10fde8f7489e798257ff449c5d37c197435605",
+          "libs/fonts/KaTeX_SansSerif-Regular.woff2": "68e8c73ef42afd3ccec58bf0fba302cce448938e7fc020a5e31f8a952eee1342",
+          "libs/fonts/KaTeX_Script-Regular.ttf": "1c67f068fea8bb09bf099c088b1cf64bd27516a6e07f4684344873564bb66a67",
+          "libs/fonts/KaTeX_Script-Regular.woff": "d96cdf2b3bdd4d64a8fd5f74a4c467f123a8a73931cd435889f08ffaf9bf947a",
+          "libs/fonts/KaTeX_Script-Regular.woff2": "036d4e95149b69ff9bcc0cd55771efeb25ffa3947293e69acd78d5ac328c684b",
+          "libs/fonts/KaTeX_Size1-Regular.ttf": "95b6d2f1a50173bfedb8c63e1d1c99b10427d0a4df4201cb44513b226951a22b",
+          "libs/fonts/KaTeX_Size1-Regular.woff": "c943cc986384f59e86bea5fd7dc50a9c4dfe567a7c05eb40d6790720dead97c9",
+          "libs/fonts/KaTeX_Size1-Regular.woff2": "6b47c40166b6dbe21a5dfca7718413f2147fd2399be1ba605d8ad39cedf25dfe",
+          "libs/fonts/KaTeX_Size2-Regular.ttf": "a6b2099fb555c60e3a0db3a08842ebf1d732c6eb4e4bf44913613bed4fc4e39b",
+          "libs/fonts/KaTeX_Size2-Regular.woff": "2014c523c3210bcc166648c4d4cc57f05b747df07a24277bf71c51e67dc79e3d",
+          "libs/fonts/KaTeX_Size2-Regular.woff2": "d04c54219f9eaec6d4d4fd42dfb28785975a4794d6b2fc71e566b9cd6db842dd",
+          "libs/fonts/KaTeX_Size3-Regular.ttf": "500e04d54f0d51666332c9d2089aa803be22aa878eca539e59fa53c6e522b082",
+          "libs/fonts/KaTeX_Size3-Regular.woff": "6ab6b62e9b62dae2c00dd90f791bd10950be0ecc3490d7d6045f51c2e8fe0949",
+          "libs/fonts/KaTeX_Size3-Regular.woff2": "73d591271b1604960cb10bb90fee021670af7297017e0e98480b332d11f51995",
+          "libs/fonts/KaTeX_Size4-Regular.ttf": "c647367d1dd4e162468717d020e1fc0f1dc5c26ebfdffbe55261713bf88c5877",
+          "libs/fonts/KaTeX_Size4-Regular.woff": "99f9c6750b489c9462bf04900bd3f939df9b829339daaaaa99ef5495cdddea58",
+          "libs/fonts/KaTeX_Size4-Regular.woff2": "a4af7d414440a1c1790825cfb700cf9cf43b0f2c4b04f0ebc523011ad9853ec0",
+          "libs/fonts/KaTeX_Typewriter-Regular.ttf": "f01f3e87d9c6a61c0c081ceb577abd864eb00a612f7ac1620dd6915fad2ef5aa",
+          "libs/fonts/KaTeX_Typewriter-Regular.woff": "e14fed02b1aba7ce9f5afd5844b5d0321b22351febc720e0de8b8723527609f7",
+          "libs/fonts/KaTeX_Typewriter-Regular.woff2": "71d517d67827787cfabdf186914cc3358eda539e37931941f2b2fd4a21f68c0b",
+          "libs/github-markdown.css": "6112686f954db5d3806fb96116d2ab20ad3018469ab1015c587fd8efe7d25cf4",
+          "libs/highlight.min.css": "9251612cf19ad882c3786afafccd0f96e069320cfd0ad2c97fda40c6523e7873",
+          "libs/highlight.min.js": "8ab71eb09c51f501e5e25157d9cff100e46cc29bcbfc744d0b746d451fca7f53",
+          "libs/katex.min.css": "180c2d77d434d7da51d6625c50a964d4fd6fdbdb9bc8796a0a016c30c49931fb",
+          "libs/katex.min.js": "2ec5916941ef4383e0314eaabcc712301b06001d9fb68e08d751d2bae5a27a1a",
+          "libs/markdown-it-footnote.min.js": "d6fee58a3b56c5742fa18f3e01f1d317cc99975683ebd39c9195cb2aff0c2e42",
+          "libs/markdown-it-katex.min.js": "6b96c77981d2f3947fc881ccf5f6d0333d3e5bdd275737745bb562caac8c769f",
+          "libs/markdown-it-task-lists.min.js": "4f3b23f41bb3787957da2602fbccc4df0d017928c1fce62583159e096b832a81",
+          "libs/markdown-it.min.js": "b06c85174d2b1bb6339dfa1f0bc938cea57f62663f132a77abbf651562542443",
+          "libs/mermaid.min.js": "8293eaf288a5157dd975e61f9a8ecf5d6f2b00c8957dfcd8aea6e3abd61fc732"
+        }
+        '@
+        $source = $source.Replace("`r`n","`n") + "`n"
+        [IO.File]::WriteAllText((Join-Path $qa 'manifest.json'),$source,$utf8)
+        if ((Get-FileHash -LiteralPath (Join-Path $qa 'manifest.json') -Algorithm SHA256).Hash.ToLowerInvariant() -ne '93c5f3c6c7919fbb49a5162fd3650d5cc264c87f2e40f3c2c5db5fe756d9d696') { throw 'Hash do instrumento divergente: manifest.json' }
+        $source = @'
+        'use strict';
+        // QA staging only: raw committed blobs, no checkout filters or text conversions.
+        const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+        const {spawnSync}=require('node:child_process');const assert=require('node:assert/strict');
+        const manifest=JSON.parse(fs.readFileSync(path.join(__dirname,'manifest.json'),'utf8'));
+        const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
+        const repo=path.resolve(process.env.GITHUB_WORKSPACE),site=path.resolve(process.env.QA_SITE),e=path.resolve(process.env.QA_EVIDENCE);
+        const rows=[];let head;
+        function git(args){const r=spawnSync('git',['-C',repo,...args],{env:{...process.env,GIT_NO_REPLACE_OBJECTS:'1'},maxBuffer:32*1024*1024,timeout:30000,windowsHide:true});assert.ifError(r.error);assert.equal(r.status,0,String(r.stderr));return r.stdout;}
+        try{
+         assert(!fs.existsSync(site),'staging must be new');assert(!site.startsWith(repo+path.sep)&&site!==repo,'staging outside checkout');
+         head=git(['rev-parse','HEAD']).toString().trim();assert.match(head,/^[0-9a-f]{40}$/);assert.equal(head,process.env.GITHUB_SHA,'checkout commit mismatch');
+         const tree=git(['ls-tree','-r','-z',head,'--','index.html','libs']).toString('utf8').split('\0').filter(Boolean);
+         const paths=new Map();for(const row of tree){const m=/^(100644|100755) blob ([0-9a-f]{40})\t(.+)$/.exec(row);assert(m,'nonregular Git entry');assert(!paths.has(m[3]),'duplicate path');paths.set(m[3],m[2]);}
+         assert.equal(Object.keys(manifest).length,73);assert.deepEqual([...paths.keys()].sort(),Object.keys(manifest).sort(),'tree inventory differs');
+         const buffers=new Map();for(const [name,expected] of Object.entries(manifest)){assert(/^(index\.html|libs\/[A-Za-z0-9_.\/-]+)$/.test(name)&&!name.split('/').includes('..'),'unsafe path');const oid=paths.get(name),b=git(['cat-file','blob',oid]);const actual=sha(b);const checkout=sha(fs.readFileSync(path.join(repo,name)));rows.push({path:name,blob:oid,expected,actual,checkout,match:actual===expected});assert.equal(actual,expected,'raw blob hash mismatch: '+name);buffers.set(name,b);}
+         fs.mkdirSync(site);for(const [name,b] of buffers){const dst=path.join(site,name);fs.mkdirSync(path.dirname(dst),{recursive:true});fs.writeFileSync(dst,b,{flag:'wx'});assert.equal(sha(fs.readFileSync(dst)),manifest[name]);}
+         fs.writeFileSync(path.join(e,'staging.json'),JSON.stringify({status:'PASS',head,rows,checkoutDivergences:rows.filter(r=>r.checkout!==r.expected).length},null,2));console.log('PASS: 73 raw Git blobs and staged files match SHA-256');
+        }catch(error){fs.writeFileSync(path.join(e,'staging.json'),JSON.stringify({status:'BLOCKED',head,rows,error:String(error.stack||error)},null,2));console.error(error);process.exitCode=1;}
+        '@
+        $source = $source.Replace("`r`n","`n") + "`n"
+        [IO.File]::WriteAllText((Join-Path $qa 'stage-git.cjs'),$source,$utf8)
+        if ((Get-FileHash -LiteralPath (Join-Path $qa 'stage-git.cjs') -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'e83c163c8c2fcd625491b55c6ee3954ebb249c9a149540de54669d7c830773cd') { throw 'Hash do staging divergente' }
+        $env:QA_SITE = Join-Path $qa 'canonical-site'
+        node --check stage-git.cjs
+        if ($LASTEXITCODE -ne 0) { throw 'Sintaxe staging inválida' }
+        node stage-git.cjs 2>&1 | Tee-Object -FilePath (Join-Path $e 'staging.log')
+        if ($LASTEXITCODE -ne 0) { exit 1 }
+        $source = @'
+        # QA only: invoke the normal browser UI permission control for a synthetic fixture.
+        param(
+            [Parameter(Mandatory=$true)][string]$WindowToken,
+            [Parameter(Mandatory=$true)][string]$Origin,
+            [Parameter(Mandatory=$true)][string]$Folder,
+            [Parameter(Mandatory=$true)][string]$Evidence
+        )
+        $ErrorActionPreference = 'Stop'
+        $result = [ordered]@{status='BLOCKED'; reason='not evaluated'; window=$null; snapshots=@(); selected=$null; invokes=0; session=[Diagnostics.Process]::GetCurrentProcess().SessionId}
+        function Save-Evidence {
+            [IO.File]::WriteAllText($Evidence, ($result | ConvertTo-Json -Depth 12), [Text.UTF8Encoding]::new($false))
+        }
+        # This guard is independent of UIA and is tested on the runner before UIA inspection.
+        function Test-DialogScope([string[]]$Names, [string]$ExpectedOrigin, [string]$ExpectedFolder) {
+            $title = "Save changes to ${ExpectedFolder}?"
+            $body = "http://$ExpectedOrigin will be able to edit files in $ExpectedFolder"
+            return ($Names -ccontains $title -and $Names -ccontains $body -and $Names -ccontains 'Save changes' -and $Names -ccontains 'Cancel')
+        }
+        try {
+            if ($WindowToken -cnotmatch '^VIVO-R0123-[a-f0-9]{32}$' -or $Origin -cnotmatch '^127\.0\.0\.1:[0-9]{1,5}$' -or $Folder -cnotmatch '^QA_RAIZ$') { throw 'Unexpected synthetic identifiers' }
+            # Pure policy counterexamples. These do not qualify UIA or browser permission.
+            $title="Save changes to ${Folder}?"
+            $body="http://$Origin will be able to edit files in $Folder"
+            $good=@($title,$body,'Save changes','Cancel')
+            if (-not (Test-DialogScope $good $Origin $Folder)) { throw 'positive scope control failed' }
+            if (Test-DialogScope @('Allow this site to view and copy files?',$body,'Save changes','Cancel') $Origin $Folder) { throw 'read-only control accepted' }
+            $wrongOrigin=if ($Origin -ceq '127.0.0.1:1') { '127.0.0.1:2' } else { '127.0.0.1:1' }
+            if (Test-DialogScope @($title,"http://$wrongOrigin will be able to edit files in $Folder",'Save changes','Cancel') $Origin $Folder) { throw 'wrong origin accepted' }
+            if (Test-DialogScope @($title,"http://$Origin will be able to edit files in $Folder-extra",'Save changes','Cancel') $Origin $Folder) { throw 'wrong folder accepted' }
+            if (Test-DialogScope @($title,$body,'Allow','Cancel') $Origin $Folder) { throw 'wrong button accepted' }
+            if (Test-DialogScope @($title,$body,'Save changes') $Origin $Folder) { throw 'missing cancel accepted' }
+            if (Test-DialogScope @($title,"https://$Origin will be able to edit files in $Folder",'Save changes','Cancel') $Origin $Folder) { throw 'wrong scheme accepted' }
+            if (Test-DialogScope @($title,"http://$Origin will be able to edit files in $Folder-extra", "http://$Origin",$Folder,'Save changes','Cancel') $Origin $Folder) { throw 'split decoy accepted' }
+            $result['scope_controls']='PASS 8/8 on runner; not runtime approval'
+            Save-Evidence
+            Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
+            $walker=[System.Windows.Automation.TreeWalker]::ControlViewWalker
+            $root=[System.Windows.Automation.AutomationElement]::RootElement
+            $clock=[Diagnostics.Stopwatch]::StartNew()
+            while ($clock.Elapsed.TotalSeconds -lt 9) {
+                $windows=@()
+                $w=$walker.GetFirstChild($root)
+                while ($null -ne $w) {
+                    $c=$w.Current
+                    if ($c.ClassName -ceq 'Chrome_WidgetWin_1' -and $c.Name.Contains($WindowToken) -and -not $c.IsOffscreen) {
+                        $proc=Get-Process -Id $c.ProcessId -ErrorAction Stop
+                        if ($proc.ProcessName -ieq 'chrome' -and $proc.SessionId -eq $result.session) { $windows+=,$w }
+                    }
+                    $w=$walker.GetNextSibling($w)
+                }
+                if ($windows.Count -ne 1) { $result.reason="Expected one Chrome QA window, got $($windows.Count)"; Start-Sleep -Milliseconds 350; continue }
+                $win=$windows[0]; $pidChrome=$win.Current.ProcessId
+                $result.window=[ordered]@{title=$win.Current.Name; processId=$pidChrome; session=$result.session}
+                $rows=[Collections.Generic.List[object]]::new()
+                $nodes=[Collections.Generic.List[object]]::new()
+                # Never descend into web documents or another process. Only native chrome controls.
+                function Walk($Element,[int]$Parent,[int]$Depth) {
+                    if ($Depth -gt 35 -or $rows.Count -ge 1500) { throw 'UIA tree exceeds bounded scan' }
+                    $cur=$Element.Current
+                    if ($cur.ControlType -eq [System.Windows.Automation.ControlType]::Document -or $cur.ProcessId -ne $pidChrome) { return }
+                    $i=$rows.Count
+                    $rows.Add([pscustomobject]@{id=$i;parent=$Parent;name=[string]$cur.Name;type=$cur.ControlType.ProgrammaticName;enabled=[bool]$cur.IsEnabled;offscreen=[bool]$cur.IsOffscreen})
+                    $nodes.Add($Element)
+                    $ch=$walker.GetFirstChild($Element)
+                    while ($null -ne $ch) { Walk $ch $i ($Depth+1); $ch=$walker.GetNextSibling($ch) }
+                }
+                Walk $win -1 0
+                $result.snapshots+=,@($rows.ToArray())
+                # Only a unique native button in a non-window-root dialog subtree with exact title,
+                # exact loopback origin and synthetic folder can be invoked. No coordinate/keyboard fallback.
+                $eligible=@()
+                foreach ($row in $rows) {
+                    if ($row.type -cne 'ControlType.Button' -or $row.name -cne 'Save changes' -or -not $row.enabled -or $row.offscreen) { continue }
+                    $parent=$row.parent
+                    while ($parent -gt 0) {
+                        $ancestor=$rows[$parent]
+                        if ($ancestor.type -ceq 'ControlType.Window' -and $ancestor.name -ceq "Save changes to ${Folder}?" -and $ancestor.enabled -and -not $ancestor.offscreen) {
+                            $sub=@(foreach ($r in $rows) { $a=$r.id; while ($a -ge 0 -and $a -ne $parent) { $a=$rows[$a].parent }; if ($a -eq $parent -and -not $r.offscreen) { $r.name } })
+                            if (Test-DialogScope $sub $Origin $Folder) { $eligible+=,[pscustomobject]@{id=$row.id;scope=$parent;names=$sub}; break }
+                        }
+                        $parent=$ancestor.parent
+                    }
+                }
+                if ($eligible.Count -ne 1) { $result.reason="Expected one scoped Save changes control, got $($eligible.Count)"; Save-Evidence; Start-Sleep -Milliseconds 350; continue }
+                $chosen=$eligible[0]; $button=$nodes[$chosen.id]; $cur=$button.Current
+                if ($cur.Name -cne 'Save changes' -or -not $cur.IsEnabled -or $cur.IsOffscreen -or $cur.ProcessId -ne $pidChrome) { throw 'Control changed before invoke' }
+                $scopeNode=$nodes[$chosen.scope]; $scopeCurrent=$scopeNode.Current
+                if ($scopeCurrent.Name -cne "Save changes to ${Folder}?" -or $scopeCurrent.ProcessId -ne $pidChrome -or $scopeCurrent.IsOffscreen -or -not $scopeCurrent.IsEnabled) { throw 'Dialog changed before invoke' }
+                $liveNames=@(foreach ($r in $rows) { $a=$r.id; while ($a -ge 0 -and $a -ne $chosen.scope) { $a=$rows[$a].parent }; if ($a -eq $chosen.scope) { $live=$nodes[$r.id].Current; if (-not $live.IsOffscreen -and $live.ProcessId -eq $pidChrome) { [string]$live.Name } } })
+                if (-not (Test-DialogScope $liveNames $Origin $Folder)) { throw 'Dialog scope changed before invoke' }
+                $pattern=$null
+                if (-not $button.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern,[ref]$pattern)) { throw 'No InvokePattern on scoped control' }
+                $result.selected=$chosen; $result.status='INVOKE_PENDING'; $result.reason='Normal browser UI; awaiting Invoke return'; Save-Evidence
+                $pattern.Invoke(); $result.invokes=1; $result.status='INVOKED'; $result.reason='Normal UI control invoked; browser API and disk readback still required'; Save-Evidence
+                exit 0
+            }
+            Save-Evidence
+            exit 2
+        } catch {
+            $result.status='BLOCKED'; $result.reason=[string]$_; Save-Evidence; exit 2
+        }
+        '@
+        $source = $source.Replace("`r`n","`n") + "`n"
+        [IO.File]::WriteAllText((Join-Path $qa 'confirm-native-prompt.ps1'),$source,$utf8)
+        if ((Get-FileHash -LiteralPath (Join-Path $qa 'confirm-native-prompt.ps1') -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'cabd3c5b1d80cf981da471c5c224e35461a9cf72ee32cfb8e57607ad91033679') { throw 'Hash do instrumento divergente' }
+        $source = @'
+        # QA only. Select/cancel the real Windows folder dialog, scoped to a unique Chrome QA window.
+        param([Parameter(Mandatory=$true)][string]$WindowToken,[Parameter(Mandatory=$true)][string]$Lab,[Parameter(Mandatory=$true)][ValidateSet('Cancel','A','B')][string]$Action,[Parameter(Mandatory=$true)][string]$Evidence)
+        $ErrorActionPreference='Stop'
+        $r=[ordered]@{status='BLOCKED';reason='not evaluated';action=$Action;invokes=0;snapshots=@();discovery=@();target=$null;session=[Diagnostics.Process]::GetCurrentProcess().SessionId}
+        $pickerTitle='Select where this site can save changes'
+        function Save { [IO.File]::WriteAllText($Evidence,($r|ConvertTo-Json -Depth 10),[Text.UTF8Encoding]::new($false)) }
+        try {
+         if ($WindowToken -cnotmatch '^VIVO-R0123-[a-f0-9]{32}$') { throw 'invalid QA window token' }
+         $base=[IO.Path]::GetFullPath($env:RUNNER_TEMP).TrimEnd('\'); $labPath=[IO.Path]::GetFullPath($Lab)
+         if ([IO.Path]::GetDirectoryName($labPath) -ine $base -or [IO.Path]::GetFileName($labPath) -cnotmatch '^vivo-picker-[A-Za-z0-9]{6}$') { throw 'invalid synthetic lab' }
+         $target=$null
+         if ($Action -ne 'Cancel') {
+          $target=Join-Path (Join-Path $labPath $Action) 'QA_RAIZ'; $r.target=$target
+          foreach ($d in @($labPath,(Split-Path -Parent $target),$target)) { $i=Get-Item -LiteralPath $d; if (-not $i.PSIsContainer -or ($i.Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw 'invalid physical fixture' } }
+         }
+         Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
+         Add-Type -TypeDefinition @"
+        using System; using System.Collections.Generic; using System.Runtime.InteropServices; using System.Text;
+        public static class VnOwner {
+         [DllImport("user32.dll")] public static extern IntPtr GetWindow(IntPtr hWnd, uint uCmd);
+         private delegate bool EnumProc(IntPtr h, IntPtr l);
+         [DllImport("user32.dll")] private static extern bool EnumWindows(EnumProc cb, IntPtr l);
+         [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
+         [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+         [DllImport("user32.dll", CharSet=CharSet.Unicode)] private static extern int GetWindowText(IntPtr h, StringBuilder s, int max);
+         [DllImport("user32.dll", CharSet=CharSet.Unicode)] private static extern int GetClassName(IntPtr h, StringBuilder s, int max);
+         public static IntPtr[] Windows(){var a=new List<IntPtr>(); if(!EnumWindows((h,l)=>{a.Add(h);return true;},IntPtr.Zero)) throw new InvalidOperationException("EnumWindows failed");return a.ToArray();}
+         public static uint Pid(IntPtr h){uint p; GetWindowThreadProcessId(h,out p);return p;}
+         public static string Title(IntPtr h){var s=new StringBuilder(512);GetWindowText(h,s,s.Capacity);return s.ToString();}
+         public static string Class(IntPtr h){var s=new StringBuilder(256);GetClassName(h,s,s.Capacity);return s.ToString();}
+        }
+        "@
+         $walker=[System.Windows.Automation.TreeWalker]::ControlViewWalker
+         function OwnedBy([IntPtr]$handle,[IntPtr]$owner) { for ($j=0;$j -lt 6;$j++) { $handle=[VnOwner]::GetWindow($handle,4); if ($handle -eq $owner) {return $true}; if ($handle -eq [IntPtr]::Zero) {break} }; return $false }
+         $clock=[Diagnostics.Stopwatch]::StartNew()
+         while ($clock.Elapsed.TotalSeconds -lt 12) {
+          # Enumerate Win32 top-level windows independently of UIA Control View.
+          $wins=@(); $ds=@(); $meta=@(); $chromeWindows=@()
+          foreach ($h in [VnOwner]::Windows()) {
+           if (-not [VnOwner]::IsWindowVisible($h)) {continue}
+           $p=Get-Process -Id ([VnOwner]::Pid($h)) -ErrorAction SilentlyContinue
+           if ($null -eq $p -or $p.ProcessName -ine 'chrome' -or $p.SessionId -ne $r.session) {continue}
+           $cls=[VnOwner]::Class($h);$name=[VnOwner]::Title($h)
+           if ($cls -ceq 'Chrome_WidgetWin_1' -and $name.Contains($WindowToken)) {$wins+=,$h}
+           $chromeWindows+=,$h
+           if ($cls -ceq '#32770') {$ds+=,$h}
+          }
+          if ($wins.Count -ne 1) {$r.reason="QA window count $($wins.Count)"; if ($r.discovery.Count -lt 60) {$r.discovery+=,[ordered]@{qaWindowCount=$wins.Count;chromeWindowCount=$chromeWindows.Count;dialogCount=$ds.Count}};Save;Start-Sleep -Milliseconds 250;continue}
+          $owner=[IntPtr]$wins[0]
+          $owned=@($ds | Where-Object { OwnedBy ([IntPtr]$_) $owner })
+          $r['ownedTitles']=@($owned|ForEach-Object {[VnOwner]::Title($_)})
+          foreach ($h in $chromeWindows) {if ($h -ne $owner -and (([VnOwner]::Class($h) -ceq '#32770') -or (OwnedBy $h $owner))) {$parent=[VnOwner]::GetWindow($h,4);$meta+=,[ordered]@{handle=$h.ToInt64();pid=[VnOwner]::Pid($h);owner=$parent.ToInt64();owned=(OwnedBy $h $owner);class=[VnOwner]::Class($h);title=[VnOwner]::Title($h)}}}
+          if ($r.discovery.Count -lt 60) {$r.discovery+=,[ordered]@{qaOwner=$owner.ToInt64();dialogs=$meta;ownedCount=$owned.Count}}
+          if ($owned.Count -ne 1 -or [VnOwner]::Title($owned[0]) -cne $pickerTitle) {$r.reason='No unique owned writable-directory dialog';Save;Start-Sleep -Milliseconds 250;continue}
+          $d=[System.Windows.Automation.AutomationElement]::FromHandle($owned[0]);$pidDialog=$d.Current.ProcessId;$proc=Get-Process -Id $pidDialog -ErrorAction Stop
+          if ($proc.ProcessName -ine 'chrome' -or $proc.SessionId -ne $r.session -or $d.Current.Name -cne $pickerTitle -or [IntPtr]$d.Current.NativeWindowHandle -ne $owned[0]) {throw 'dialog process/title/handle mismatch'}
+          $rows=[Collections.Generic.List[object]]::new(); $nodes=[Collections.Generic.List[object]]::new()
+          function Walk($node,[int]$parent,[int]$depth) {
+           if ($depth -gt 35 -or $rows.Count -ge 1800) {throw 'bounded UIA traversal exceeded'}
+           $c=$node.Current; if ($c.ProcessId -ne $pidDialog -or $c.ControlType -eq [System.Windows.Automation.ControlType]::Document) {return}
+           $i=$rows.Count; $rows.Add([pscustomobject]@{id=$i;parent=$parent;name=[string]$c.Name;type=$c.ControlType.ProgrammaticName;automationId=[string]$c.AutomationId;enabled=[bool]$c.IsEnabled;offscreen=[bool]$c.IsOffscreen}); $nodes.Add($node)
+           $ch=$walker.GetFirstChild($node);while ($null -ne $ch) {Walk $ch $i ($depth+1);$ch=$walker.GetNextSibling($ch)}
+          }
+          Walk $d -1 0; $r.snapshots+=,@($rows.ToArray())
+          $ok=@($rows|Where-Object {$_.type -ceq 'ControlType.Button' -and $_.automationId -ceq '1' -and $_.name -ceq 'Select Folder' -and $_.enabled -and -not $_.offscreen})
+          $cancel=@($rows|Where-Object {$_.type -ceq 'ControlType.Button' -and $_.automationId -ceq '2' -and $_.name -ceq 'Cancel' -and $_.enabled -and -not $_.offscreen})
+          if ($ok.Count -ne 1 -or $cancel.Count -ne 1) {$r.reason='ambiguous native OK/Cancel';Save;Start-Sleep -Milliseconds 250;continue}
+          if ($Action -ne 'Cancel') {
+           $ed=@($rows|Where-Object {$_.type -ceq 'ControlType.Edit' -and $_.enabled -and -not $_.offscreen -and ($_.automationId -ceq '1148' -or $_.name -cin @('Folder:','Folder','File name:','File name'))})
+           if ($ed.Count -ne 1) {$r.reason='no unique scoped folder edit';Save;Start-Sleep -Milliseconds 250;continue}
+           $field=$nodes[$ed[0].id];$value=$null
+           if (-not $field.TryGetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern,[ref]$value) -or $value.Current.IsReadOnly) {throw 'folder edit not writable via UIA'}
+           $value.SetValue($target); if ($value.Current.Value -cne $target) {throw 'folder path readback mismatch'}
+           $r['pathReadback']=$value.Current.Value; $button=$nodes[$ok[0].id];$expected='Select Folder';$expectedId='1'
+          } else {$button=$nodes[$cancel[0].id];$expected='Cancel';$expectedId='2'}
+          $dc=$d.Current; $bc=$button.Current
+          if ($dc.Name -cne $pickerTitle -or -not (OwnedBy ([IntPtr]$dc.NativeWindowHandle) $owner) -or $bc.ProcessId -ne $pidDialog -or $bc.Name -cne $expected -or $bc.AutomationId -cne $expectedId -or -not $bc.IsEnabled -or $bc.IsOffscreen) {throw 'scope changed before invocation'}
+          $pattern=$null;if (-not $button.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern,[ref]$pattern)) {throw 'no native InvokePattern'}
+          $r['selected']=[ordered]@{name=$expected;id=$expectedId;owner=$owner.ToInt64();dialog=$dc.NativeWindowHandle;process=$pidDialog};$r.status='INVOKE_PENDING';Save
+          $pattern.Invoke();$r.invokes=1;$r.status='INVOKED';$r.reason='native control invoked; app and disk assertions required';Save;exit 0
+         }
+         Save;exit 2
+        } catch {$r.status='BLOCKED';$r.reason=[string]$_;Save;exit 2}
+        '@
+        $source = $source.Replace("`r`n","`n") + "`n"
+        [IO.File]::WriteAllText((Join-Path $qa 'select-folder.ps1'),$source,$utf8)
+        if ((Get-FileHash -LiteralPath (Join-Path $qa 'select-folder.ps1') -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'f5090e5f58f20fb51aaac790a5d801bf7f3565c79b05549f6a9927a827c2c95d') { throw 'Hash do instrumento divergente' }
+        $source = @'
+        {
+          "A/QA_RAIZ/a.txt": "UkFJWi1BDQpJbmljaWFsDQo=",
+          "A/QA_RAIZ/qa.md": "77u/IyBRQQ0KDQpUZXh0byBvcmlnaW5hbA0K",
+          "A/QA_RAIZ/conflito.txt": "QkFTRS0wMDAwMA==",
+          "A/QA_RAIZ/metadados.txt": "QkFTRS0wMDE=",
+          "A/QA_RAIZ/sentinela.bin": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+          "B/QA_RAIZ/a.txt": "UkFJWi1CDQpJbmljaWFsDQo=",
+          "B/QA_RAIZ/qa.md": "77u/IyBRQQ0KDQpUZXh0byBvcmlnaW5hbA0K",
+          "B/QA_RAIZ/conflito.txt": "QkFTRS0wMDAwMA==",
+          "B/QA_RAIZ/metadados.txt": "QkFTRS0wMDE=",
+          "B/QA_RAIZ/sentinela.bin": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="
+        }
+        '@
+        $source = $source.Replace("`r`n","`n") + "`n"
+        [IO.File]::WriteAllText((Join-Path $qa 'fixtures.json'),$source,$utf8)
+        if ((Get-FileHash -LiteralPath (Join-Path $qa 'fixtures.json') -Algorithm SHA256).Hash.ToLowerInvariant() -ne '74ae79535506c81c06ddc6c26a5e01892f5647bbe5ac1f4cf4089f5b44e91d47') { throw 'Hash do instrumento divergente' }
+        $tokens = $null; $parseErrors = $null
+        [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $qa 'confirm-native-prompt.ps1'),[ref]$tokens,[ref]$parseErrors) | Out-Null
+        if ($parseErrors.Count -ne 0) { throw ($parseErrors | Out-String) }
+        $tokens = $null; $parseErrors = $null
+        [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $qa 'select-folder.ps1'),[ref]$tokens,[ref]$parseErrors) | Out-Null
+        if ($parseErrors.Count -ne 0) { throw ($parseErrors | Out-String) }
+        node --check picker.cjs
+        if ($LASTEXITCODE -ne 0) { throw 'Sintaxe JavaScript inválida' }
+        node --version | Out-File -Encoding utf8 (Join-Path $e 'node-version.txt')
+        npm.cmd install --no-audit --no-fund --save-exact playwright@1.51.1 2>&1 | Tee-Object -FilePath (Join-Path $e 'npm.log')
+        if ($LASTEXITCODE -ne 0) { throw 'Instalação do instrumento bloqueada' }
+        node picker.cjs 2>&1 | Tee-Object -FilePath (Join-Path $e 'qa.log')
+        if ($LASTEXITCODE -ne 0) { exit 1 }
+    - name: Preservar resultados inclusive falhas e bloqueios
+      id: evidence
+      if: always()
+      uses: actions/upload-artifact@v6
+      with:
+        name: R0123-evidencias-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/r0123-evidence/
+        if-no-files-found: error
+        retention-days: 30
+    - name: Gate R0123 — P01 dirigido, NÃO homologação F002
+      if: always()
+      shell: pwsh
+      env:
+        PROBE_RESULT: ${{ steps.probe.outcome }}
+        EVIDENCE_RESULT: ${{ steps.evidence.outcome }}
+      run: |
+        $ErrorActionPreference = 'Stop'
+        "Probe: $env:PROBE_RESULT; evidências: $env:EVIDENCE_RESULT" | Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY
+        if ($env:PROBE_RESULT -ne 'success' -or $env:EVIDENCE_RESULT -ne 'success') { exit 1 }
+        $s = Get-Content -Raw (Join-Path $env:RUNNER_TEMP 'r0123-evidence/staging.json') | ConvertFrom-Json
+        if ($s.status -ne 'PASS') { exit 1 }
+        $r = Get-Content -Raw (Join-Path $env:RUNNER_TEMP 'r0123-evidence/results.json') | ConvertFrom-Json
+        if ($r.status -ne 'PASS_P01_DIRECTED_ONLY') { exit 1 }
