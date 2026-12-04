@@ -1,0 +1,122 @@
+name: R0185 - B07 Early Stable fonte e catalogo
+"on":
+  workflow_dispatch:
+permissions: {}
+jobs:
+  upstream:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Qualificar somente novas versoes
+        id: probe
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          E="$RUNNER_TEMP/r0185-evidence"
+          mkdir -p "$E"
+          export E
+          python3 - <<'PY' | tee "$E/probe.log"
+          import os, json, hashlib, base64, re, urllib.request, datetime, sys
+          from pathlib import Path
+          e = Path(os.environ['E'])
+          digest = lambda b: hashlib.sha256(b).hexdigest()
+          CONTROLS = {'upstream': {'commit': '1956e8ef000522d6fafb45d9c1370d6b6e1c875d', 'sha256': '3276e2f1d1a24aa0309a1bfb64b8f0e85f98b0bca9d282dc1b47b0a87238f874', 'body': 'aW5saW5lIGJvb2wgU2hvdWxkQmxvY2tJbmxpbmVTY3JpcHRBdHRyaWJ1dGVTZXQoCiAgICBFbGVtZW50KiB0YXJnZXQsCiAgICBjb25zdCBFdmVudExpc3RlbmVyKiBsaXN0ZW5lciwKICAgIEVsZW1lbnQ6OkF0dHJpYnV0ZU1vZGlmaWNhdGlvblJlYXNvbiByZWFzb24pIHsKICBpZiAoIVJ1bnRpbWVFbmFibGVkRmVhdHVyZXM6OkNoZWNrQ1NQT25JbmxpbmVTY3JpcHRBdHRyaWJ1dGVTZXRFbmFibGVkKCkpIHsKICAgIHJldHVybiBmYWxzZTsKICB9CgogIGJvb2wgbW9kaWZpZWRfYnlfYXV0aG9yID0KICAgICAgcmVhc29uID09IEVsZW1lbnQ6OkF0dHJpYnV0ZU1vZGlmaWNhdGlvblJlYXNvbjo6a0RpcmVjdGx5IHx8CiAgICAgIHJlYXNvbiA9PSBFbGVtZW50OjpBdHRyaWJ1dGVNb2RpZmljYXRpb25SZWFzb246OmtCeVBhcnNlcjsKCiAgLy8gQSBkb2N1bWVudCBjcmVhdGVkIHdpdGhvdXQgYSB3aW5kb3cgKGUuZy4gYSBkb2N1bWVudCBjcmVhdGVkIGJ5IERPTVBhcnNlciwKICAvLyBvciBhbiBvd25lciBkb2N1bWVudCBvZiB0ZW1wbGF0ZSBjb250ZW50cykgaGFzIGFuIGVtcHR5IENTUCBsaXN0LCBldmVuCiAgLy8gdGhvdWdoIHRoZSBkb2N1bWVudCdzIEV4ZWN1dGlvbkNvbnRleHQgbWF5IGhhdmUgYSBDU1AuCiAgTG9jYWxET01XaW5kb3cqIHdpbmRvdyA9IHRhcmdldC0+R2V0RG9jdW1lbnQoKS5kb21XaW5kb3coKTsKICBpZiAoIXdpbmRvdykgewogICAgcmV0dXJuIGZhbHNlOwogIH0KCiAgLy8gQ2hlY2sgdGhlIENTUCBsaXN0IG9mIHRoZSBlbGVtZW50J3Mgbm9kZSBkb2N1bWVudCwgd2hpY2ggaXMgaGVsZCBieSB0aGUKICAvLyBkb2N1bWVudCdzIHdpbmRvdy4KICBDb250ZW50U2VjdXJpdHlQb2xpY3kqIGNzcCA9IHdpbmRvdy0+R2V0Q29udGVudFNlY3VyaXR5UG9saWN5KCk7CiAgcmV0dXJuIGxpc3RlbmVyICYmIG1vZGlmaWVkX2J5X2F1dGhvciAmJiBjc3AgJiYKICAgICAgICAgIWNzcC0+QWxsb3dJbmxpbmUoQ29udGVudFNlY3VyaXR5UG9saWN5OjpJbmxpbmVUeXBlOjprU2NyaXB0QXR0cmlidXRlLAogICAgICAgICAgICAgICAgICAgICAgICAgICB0YXJnZXQsIGxpc3RlbmVyLT5TY3JpcHRCb2R5KCksIFN0cmluZygpLAogICAgICAgICAgICAgICAgICAgICAgICAgICB3aW5kb3ctPlVybCgpLkdldFN0cmluZygpLAogICAgICAgICAgICAgICAgICAgICAgICAgICBUZXh0UG9zaXRpb246OkJlbG93UmFuZ2VQb3NpdGlvbigpKTsKfQ=='}, 'historical_control': {'commit': 'c5a71dfdfc36ad35a0903e86a428da00c64661d8', 'sha256': 'b3a55804c23b044beaae6d0c84ec72c9e1cf790ca0062e7816934e0d00f5dadd', 'body': 'aW5saW5lIGJvb2wgU2hvdWxkQmxvY2tJbmxpbmVTY3JpcHRBdHRyaWJ1dGVTZXQoCiAgICBFeGVjdXRpb25Db250ZXh0KiBjb250ZXh0LAogICAgRWxlbWVudCogdGFyZ2V0LAogICAgY29uc3QgRXZlbnRMaXN0ZW5lciogbGlzdGVuZXIsCiAgICBFbGVtZW50OjpBdHRyaWJ1dGVNb2RpZmljYXRpb25SZWFzb24gcmVhc29uKSB7CiAgaWYgKCFSdW50aW1lRW5hYmxlZEZlYXR1cmVzOjpDaGVja0NTUE9uSW5saW5lU2NyaXB0QXR0cmlidXRlU2V0RW5hYmxlZCgpKSB7CiAgICByZXR1cm4gZmFsc2U7CiAgfQoKICBib29sIG1vZGlmaWVkX2J5X2F1dGhvciA9CiAgICAgIHJlYXNvbiA9PSBFbGVtZW50OjpBdHRyaWJ1dGVNb2RpZmljYXRpb25SZWFzb246OmtEaXJlY3RseSB8fAogICAgICByZWFzb24gPT0gRWxlbWVudDo6QXR0cmlidXRlTW9kaWZpY2F0aW9uUmVhc29uOjprQnlQYXJzZXI7CiAgQ29udGVudFNlY3VyaXR5UG9saWN5KiBjc3AgPQogICAgICBjb250ZXh0ID8gY29udGV4dC0+R2V0Q29udGVudFNlY3VyaXR5UG9saWN5KCkgOiBudWxscHRyOwogIHJldHVybiBsaXN0ZW5lciAmJiBtb2RpZmllZF9ieV9hdXRob3IgJiYgY3NwICYmCiAgICAgICAgICFjc3AtPkFsbG93SW5saW5lKENvbnRlbnRTZWN1cml0eVBvbGljeTo6SW5saW5lVHlwZTo6a1NjcmlwdEF0dHJpYnV0ZSwKICAgICAgICAgICAgICAgICAgICAgICAgICAgdGFyZ2V0LCBsaXN0ZW5lci0+U2NyaXB0Qm9keSgpLCBTdHJpbmcoKSwKICAgICAgICAgICAgICAgICAgICAgICAgICAgY29udGV4dC0+VXJsKCkuR2V0U3RyaW5nKCksCiAgICAgICAgICAgICAgICAgICAgICAgICAgIFRleHRQb3NpdGlvbjo6QmVsb3dSYW5nZVBvc2l0aW9uKCkpOwp9'}}
+          TARGETS = ['159.0.8154.58','159.0.8154.59']
+          HISTORICAL = {'158.0.8127.91','158.0.8127.107','158.0.8127.108'}
+          ROOT = 'https://chromium.googlesource.com/chromium/src/+/'
+          CFT = 'https://googlechromelabs.github.io/chrome-for-testing/'
+          result = {'scope':'source and official catalog qualification only; no browser or product execution','utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'run_id':os.environ.get('GITHUB_RUN_ID'),'run_attempt':os.environ.get('GITHUB_RUN_ATTEMPT'),'workflow_sha':os.environ.get('GITHUB_WORKFLOW_SHA'),'requests':[],'rows':[],'controls':{}}
+          def get(url,name):
+              record={'url':url,'artifact':name}; result['requests'].append(record)
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'R0185-source-qualification'}),timeout=45) as response:
+                      if response.geturl().split('/')[2] != url.split('/')[2] or not response.geturl().startswith('https://'): raise ValueError('unexpected redirect')
+                      data=response.read(12_000_001)
+                      if len(data)>12_000_000: raise ValueError('response too large')
+                      record.update(status=response.status,final_url=response.geturl(),sha256=digest(data),bytes=len(data))
+                      (e/name).write_bytes(data)
+                      return data
+              except Exception as exc:
+                  record['error']=str(exc); raise
+          def function(data):
+              text = data.decode('utf-8').replace('\r\n','\n')
+              # File-scope inline helper in official element.cc; also accept scoped historical form.
+              pattern = r'^(?:inline[ \t]+)?bool[ \t]+(?:Element::)?ShouldBlockInlineScriptAttributeSet[ \t]*\('
+              matches = list(re.finditer(pattern, text, re.M))
+              if len(matches) != 1: raise ValueError(f'function signature count={len(matches)} (expected 1)')
+              start = matches[0].start()
+              # Known C++ definition layout: signature through first opening brace, then column-zero close.
+              signature = re.match(pattern+r'[^;{}]*\{', text[start:], re.M)
+              if not signature: raise ValueError('function definition opening brace not found')
+              end = re.search(r'^\}[ \t]*(?=\n|$)', text[start+signature.end():], re.M)
+              if not end: raise ValueError('function definition closing brace not found')
+              return text[start:start+signature.end()+end.end()].encode()
+
+          def classify(body, fixed, old):
+              return 'EXACT_FIXED_FUNCTION' if body==fixed else 'EXACT_HISTORICAL_FUNCTION' if body==old else 'INCONCLUSIVE_DIFFERENT_FUNCTION'
+          def catalog(version):
+              try:
+                  obj=json.loads(get(CFT+version+'.json','cft-'+version+'.json'))
+                  if obj['version']!=version: raise ValueError('catalog version mismatch')
+                  expected='https://storage.googleapis.com/chrome-for-testing-public/'+version+'/win64/chrome-win64.zip'
+                  matches=[x for x in obj.get('downloads',{}).get('chrome',[]) if x.get('platform')=='win64' and x.get('url')==expected]
+                  return {'status':'CATALOG_LISTED_WIN64' if len(matches)==1 else 'CATALOG_NOT_LISTED_WIN64','revision':obj.get('revision'),'url':expected if len(matches)==1 else None}
+              except Exception as exc: return {'status':'CATALOG_UNVERIFIED','error':str(exc)}
+          def source(version,fixed,old):
+              raw=get(ROOT+'refs/tags/'+version+'?format=JSON','tag-'+version+'.json')
+              if not raw.startswith(b")]}'"): raise ValueError('unexpected Gitiles prefix')
+              meta=json.loads(raw.split(b'\n',1)[1]); commit=meta['commit']
+              if not re.fullmatch('[0-9a-f]{40}',commit): raise ValueError('invalid commit')
+              data=base64.b64decode(get(ROOT+commit+'/third_party/blink/renderer/core/dom/element.cc?format=TEXT','element-'+version+'.base64').strip(),validate=True)
+              (e/('element-'+version+'.cc')).write_bytes(data)
+              body=function(data); (e/('function-'+version+'.txt')).write_bytes(body)
+              return {'commit':commit,'file_sha256':digest(data),'function_sha256':digest(body),'status':classify(body,fixed,old)}
+          def main():
+              try:
+                  bodies={}
+                  for k,c in CONTROLS.items():
+                      b=base64.b64decode(c['body'],validate=True)
+                      if digest(b)!=c['sha256'] or function(b)!=b: raise ValueError('invalid preserved control '+k)
+                      bodies[k]=b; (e/('control-'+k+'.txt')).write_bytes(b)
+                      result['controls'][k]={x:c[x] for x in ('commit','sha256')}
+                  fixed,old=bodies['upstream'],bodies['historical_control']
+                  if fixed==old: raise ValueError('controls indistinguishable')
+                  versions=TARGETS.copy()
+                  try:
+                      obj=json.loads(get(CFT+'last-known-good-versions-with-downloads.json','cft-channels.json'))
+                      stable=obj['channels']['Stable']['version']
+                      if not re.fullmatch(r'\d+\.\d+\.\d+\.\d+',stable): raise ValueError('invalid Stable version')
+                      result['cft_stable']={'version':stable,'timestamp':obj['timestamp']}
+                      if stable not in versions and stable not in HISTORICAL: versions.append(stable)
+                  except Exception as exc: result['cft_error']=str(exc)
+                  for version in versions:
+                      row={'version':version,'channel_evidence':'EARLY_STABLE_2026-12-02' if version in TARGETS else 'CFT_STABLE_AT_RUN'}
+                      try: row.update(source(version,fixed,old))
+                      except Exception as exc: row.update(status='BLOCKED_SOURCE',error=str(exc))
+                      row['catalog']=catalog(version)
+                      result['rows'].append(row)
+                  fixed_rows=[r for r in result['rows'] if r['status']=='EXACT_FIXED_FUNCTION']
+                  result['status']='SOURCE_FIXED_AND_WIN64_LISTED' if any(r['catalog']['status']=='CATALOG_LISTED_WIN64' for r in fixed_rows) else 'SOURCE_FIXED_CATALOG_UNVERIFIED' if fixed_rows else 'NO_CONFIRMED_DELTA'
+              except Exception as exc: result.update(status='BLOCKED_CONTROL_OR_SOURCE',error=str(exc))
+              finally:
+                  (e/'results.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+                  print(json.dumps(result,ensure_ascii=False,indent=2))
+              return 0 if result['status']=='SOURCE_FIXED_AND_WIN64_LISTED' else 1
+          if __name__=='__main__': sys.exit(main())
+          PY
+      - name: Preservar evidencias
+        id: evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: R0185-evidencias-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/r0185-evidence/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Gate de fonte e catalogo - nao homologacao
+        if: always()
+        env:
+          PROBE: ${{ steps.probe.outcome }}
+          EVIDENCE: ${{ steps.evidence.outcome }}
+        run: test "$PROBE" = success && test "$EVIDENCE" = success
