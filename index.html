@@ -2,11 +2,12 @@
 <html lang="pt-BR">
    <head>
       <meta charset="utf-8">
+      <meta name="referrer" content="same-origin">
       <meta name="viewport" content="width=device-width, initial-scale=1">
             <!-- Segurança (CSP via META): nesta versão estática, os blocos inline autorizados usam hash SHA-256.
            Observação: esta política reforça a superfície de execução, mas em app local-first standalone a sanitização do preview continua sendo a barreira principal.
            Diretivas sem suporte em <meta>, como frame-ancestors, ficam fora desta política e só podem ser aplicadas por header HTTP. -->
-      <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; font-src 'self' data:; img-src 'self' data: https: blob:; media-src 'self' data: https: blob:; connect-src 'none'; style-src 'self' 'nonce-noteapp' 'sha256-YClLHMR2j9kqMXXSDKYv73f+ErnmDcYm8Dbg8jRKoTo=' 'sha256-pgvDUBa4IjFA2yuSJ2cqcyxmNYJMborsd0ORcRv9vw8='; style-src-elem 'self' 'nonce-noteapp' 'sha256-YClLHMR2j9kqMXXSDKYv73f+ErnmDcYm8Dbg8jRKoTo=' 'sha256-pgvDUBa4IjFA2yuSJ2cqcyxmNYJMborsd0ORcRv9vw8='; style-src-attr 'unsafe-inline'; script-src 'self' 'sha256-PKGArhV/C+fhCaav/8+XPrs8UbM0cSNYgrm8JacXcTM='; script-src-elem 'self' 'sha256-PKGArhV/C+fhCaav/8+XPrs8UbM0cSNYgrm8JacXcTM='; script-src-attr 'none';">
+      <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; font-src 'self' data:; img-src 'self' data: https: blob:; media-src 'self' data: https: blob:; connect-src 'none'; style-src 'self' 'nonce-noteapp' 'sha256-ui13uXrwdDdvggQ7utBgH/ewx4knWA2kGNwulzNDWPI=' 'sha256-pgvDUBa4IjFA2yuSJ2cqcyxmNYJMborsd0ORcRv9vw8='; style-src-elem 'self' 'nonce-noteapp' 'sha256-ui13uXrwdDdvggQ7utBgH/ewx4knWA2kGNwulzNDWPI=' 'sha256-pgvDUBa4IjFA2yuSJ2cqcyxmNYJMborsd0ORcRv9vw8='; style-src-attr 'unsafe-inline'; script-src 'self' 'sha256-eaEnv4/BelBr0cxERh6RnA0Bej9AB/zGr5pupsYfff8='; script-src-elem 'self' 'sha256-eaEnv4/BelBr0cxERh6RnA0Bej9AB/zGr5pupsYfff8='; script-src-attr 'none';">
       <title>VIVO NOTE</title>
       <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%2280.9167814%200%2024.2205626%2032.8657315%22%20preserveAspectRatio%3D%22xMidYMid%20meet%22%3E%3Cpath%20d%3D%22M99.1448039%2C6.04065113%20C99.1448039%2C7.20375402%2098.7326817%2C9.01846463%2097.4518617%2C10.2997347%20C97.0012508%2C10.7498955%2096.6103987%2C11.0201045%2096.2980997%2C11.2217765%20C95.6960096%2C11.6115032%2095.2605916%2C11.8826125%2095.5033408%2C12.5329823%20C95.7418135%2C13.1723232%2096.4858167%2C12.9744775%2097.1889678%2C12.8152331%20C97.416074%2C12.7611013%20101.833502%2C11.7040113%20101.888421%2C11.7015354%20C103.075608%2C11.4771302%20104.22183%2C12.2276608%20104.500141%2C13.3886254%20C104.501267%2C13.3934646%20104.854418%2C14.8690916%20104.857569%2C14.8821463%20C105.137344%2C16.0431109%20104.457489%2C17.2329984%20103.298662%2C17.5729823%20C103.249257%2C17.5952653%2098.4218457%2C18.7556672%2098.4137428%2C18.7581431%20C97.4971029%2C18.991664%2096.9599486%2C19.4461013%2096.9599486%2C20.3306672%20C96.9599486%2C20.7257958%2097.1889678%2C21.1546865%2097.4709936%2C21.5112138%20C97.4709936%2C21.5112138%20102.715704%2C28.0117605%20102.743051%2C28.0617283%20C103.456669%2C29.0355386%20103.274241%2C30.3935611%20102.346685%2C31.1457797%20C102.343646%2C31.1490434%20101.165013%2C32.1042846%20101.153646%2C32.1129502%20C100.227778%2C32.8657315%2098.8616527%2C32.7661334%2098.0549646%2C31.8675%20C98.0136624%2C31.8321624%2094.7566367%2C27.8283199%2094.4109132%2C27.4037058%20C94.064627%2C26.9797669%2093.6303344%2C26.3336736%2093.0267814%2C26.3336736%20C92.4242412%2C26.3336736%2091.9899486%2C26.9797669%2091.6433248%2C27.4037058%20C91.298164%2C27.8283199%2088.040463%2C31.8321624%2087.9996109%2C31.8675%20C87.1920225%2C32.7661334%2085.8263473%2C32.8657315%2084.8999164%2C32.1129502%20C84.8895627%2C32.1042846%2083.7104791%2C31.1490434%2083.7074405%2C31.1457797%20C82.7798842%2C30.3935611%2082.5981318%2C29.0355386%2083.3111865%2C28.0617283%20C83.337746%2C28.0117605%2088.5831318%2C21.5112138%2088.5831318%2C21.5112138%20C88.8640322%2C21.1546865%2089.0937267%2C20.7257958%2089.0937267%2C20.3306672%20C89.0937267%2C19.4461013%2088.5581479%2C18.991664%2087.6403826%2C18.7581431%20C87.6316045%2C18.7556672%2082.8049807%2C17.5952653%2082.7547878%2C17.5729823%20C81.5970868%2C17.2329984%2080.9167814%2C16.0431109%2081.1959936%2C14.8821463%20C81.1992572%2C14.8690916%2081.5535338%2C13.3934646%2081.5539839%2C13.3886254%20C81.8322958%2C12.2276608%2082.977955%2C11.4771302%2084.1651415%2C11.7015354%20C84.2207363%2C11.7040113%2088.6377138%2C12.7611013%2088.8640322%2C12.8152331%20C89.5694341%2C12.9744775%2090.3124244%2C13.1723232%2090.5508971%2C12.5329823%20C90.7930836%2C11.8826125%2090.3581158%2C11.6115032%2089.7560257%2C11.2217765%20C89.4430514%2C11.0201045%2089.0528746%2C10.7498955%2088.6027138%2C10.2997347%20C87.3214437%2C9.01846463%2086.9088714%2C7.20375402%2086.9088714%2C6.04065113%20C86.9088714%2C2.70518489%2089.6907524%2C5.62700965e-05%2093.0267814%2C5.62700965e-05%20C96.3626977%2C5.62700965e-05%2099.1448039%2C2.70518489%2099.1448039%2C6.04065113%22%20fill%3D%22%23FFFFFF%22%2F%3E%3C%2Fsvg%3E">
 
@@ -244,9 +245,10 @@
          }
          html, body {
             height: 100%;
-            overflow: hidden;
          }
          html{
+            overflow-x: hidden;
+            overflow-y: auto;
             color-scheme: dark;
             text-rendering: optimizeLegibility;
             -webkit-font-smoothing: antialiased;
@@ -295,15 +297,13 @@ body {
             --app-header-status-gap: 8px;
             --app-header-status-pad-y: 6px;
             --app-header-status-pad-x: 10px;
-            --app-header-tooltip-offset: 10px;
-            --app-header-tooltip-arrow-offset: 4px;
             display: grid;
             grid-template-columns: var(--app-header-grid-cols);
             align-items: center;
             column-gap: var(--app-header-col-gap);
             row-gap: var(--app-header-row-gap);
-            position: sticky;
-            top: 0;
+            position: relative;
+            flex-shrink: 0;
             z-index: 10;
             padding: 2px 14px 0px 22px;
             border-bottom: var(--app-header-border);
@@ -516,74 +516,79 @@ body {
             color: var(--theme-text-muted, var(--muted));
          }
 
-         /* Tooltip (balãozinho) */
-         @media (hover: hover) and (pointer: fine) {
-            .toolbar button[data-tip]::after {
-               content: attr(data-tip);
-               position: absolute;
-               left: 50%;
-               top: calc(100% + var(--app-header-tooltip-offset));
-               background: rgba(0, 0, 0, 0.88);
-               color: #fff;
-               padding: 6px 8px;
-               border-radius: 10px;
-               font-size: 12px;
-               line-height: 1.2;
-               white-space: nowrap;
-               border: 1px solid rgba(255, 255, 255, 0.18);
-               box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
-               opacity: 0;
-               pointer-events: none;
-               transition: opacity 140ms ease, transform 140ms ease;
-               z-index: 80;
-            }
-            .toolbar button[data-tip]::before {
-               content: "";
-               position: absolute;
-               left: 50%;
-               top: calc(100% + var(--app-header-tooltip-arrow-offset));
-               width: 10px;
-               height: 10px;
-               background: rgba(0, 0, 0, 0.88);
-               border-left: 1px solid rgba(255, 255, 255, 0.18);
-               border-top: 1px solid rgba(255, 255, 255, 0.18);
-               transform: translateX(-50%) rotate(45deg);
-               opacity: 0;
-               pointer-events: none;
-               transition: opacity 140ms ease;
-               z-index: 79;
-            }
-            .toolbar button[data-tip]:is(:hover, :focus-visible)::after {
-               opacity: 1;
-               transform: translateX(-50%) translateY(0);
-            }
-            .toolbar button[data-tip]:is(:hover, :focus-visible)::before {
-               opacity: 1;
-            }
-
-            /* Variante de "perigo" para o balão do botão deletar */
-            .toolbar button[data-tip-type="danger"]::after {
-               background: rgba(120, 20, 20, 0.92);
-               border-color: rgba(255, 120, 120, 0.25);
-            }
-            .toolbar button[data-tip-type="danger"]::before {
-               background: rgba(120, 20, 20, 0.92);
-               border-left-color: rgba(255, 120, 120, 0.25);
-               border-top-color: rgba(255, 120, 120, 0.25);
-            }
-
-            /* Variante "primária" (Salvar) */
-            .toolbar button[data-tip-type="primary"]::after {
-               background: rgba(20, 70, 160, 0.92);
-               border-color: rgba(120, 190, 255, 0.25);
-            }
-            .toolbar button[data-tip-type="primary"]::before {
-               background: rgba(20, 70, 160, 0.92);
-               border-left-color: rgba(120, 190, 255, 0.25);
-               border-top-color: rgba(120, 190, 255, 0.25);
-            }
+         /* Tooltip autoral: camada única, fora dos recortes dos painéis. */
+         #authorTooltip {
+            --tip-gap: 10px;
+            --tip-bg: rgba(0, 0, 0, 0.88);
+            --tip-fg: #fff;
+            --tip-border: rgba(255, 255, 255, 0.18);
+            position: fixed;
+            box-sizing: border-box;
+            width: max-content;
+            max-width: calc(100% - 8px);
+            padding-block-start: var(--tip-gap);
+            z-index: 100;
+            pointer-events: auto;
          }
-
+         #authorTooltip[hidden] { display: none; }
+         #authorTooltip[data-side="above"] {
+            padding-block-start: 0;
+            padding-block-end: var(--tip-gap);
+         }
+         #authorTooltip[data-kind="danger"] {
+            --tip-bg: rgba(120, 20, 20, 0.92);
+            --tip-border: rgba(255, 120, 120, 0.25);
+         }
+         #authorTooltip[data-kind="primary"] {
+            --tip-bg: rgba(20, 70, 160, 0.92);
+            --tip-border: rgba(120, 190, 255, 0.25);
+         }
+         #authorTooltip[data-kind="code"] {
+            --tip-gap: 8px;
+            --tip-bg: #fff;
+            --tip-fg: #1f1f1f;
+            --tip-border: transparent;
+         }
+         #authorTooltip > span {
+            position: relative;
+            display: block;
+            box-sizing: border-box;
+            padding: 6px 8px;
+            border: 1px solid var(--tip-border);
+            border-radius: 10px;
+            background: var(--tip-bg);
+            color: var(--tip-fg);
+            font-size: 12px;
+            line-height: 1.2;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            box-shadow: 0 12px 28px rgba(0,0,0,.35);
+         }
+         #authorTooltip[data-kind="code"] > span {
+            padding: 6px 10px;
+            border: 0;
+            border-radius: 8px;
+            font: 600 12px/1 var(--font-family-sans, var(--ui));
+            box-shadow: 0 6px 18px rgba(0,0,0,.28);
+         }
+         #authorTooltip > span::before {
+            content: "";
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            top: -5px;
+            left: var(--tip-arrow-x, 50%);
+            background: var(--tip-bg);
+            border-left: 1px solid var(--tip-border);
+            border-top: 1px solid var(--tip-border);
+            transform: translateX(-50%) rotate(45deg);
+            pointer-events: none;
+         }
+         #authorTooltip[data-side="above"] > span::before {
+            top: auto;
+            bottom: -5px;
+            transform: translateX(-50%) rotate(225deg);
+         }
 
          /* Botões exclusivos dos diálogos genéricos */
          .dialog-action-btn,
@@ -622,16 +627,20 @@ body {
          .toolbar button:focus-visible {
             transform: none;
          }
-         .toolbar button.primary,
-         .toolbar button.primary:focus-visible {
+         /* V02-09: fora do foco a variante primária mantém sua sombra; no foco vale só button:focus-visible (única origem do anel). */
+         .toolbar button.primary {
             border-color: rgba(122,167,255,.55);
             background: linear-gradient(180deg, rgba(122,167,255,.22), rgba(122,167,255,.10));
+         }
+         .toolbar button.primary:not(:focus-visible) {
             box-shadow: 0 12px 22px rgba(47,105,214,.18);
          }
-         .toolbar button.danger,
-         .toolbar button.danger:focus-visible {
+         /* OBS-FOCUS-DANGER-01: mesmo arranjo do primário; no foco vale só button:focus-visible. */
+         .toolbar button.danger {
             border-color: rgba(255,107,107,.55);
             background: linear-gradient(180deg, rgba(255,107,107,.18), rgba(255,107,107,.09));
+         }
+         .toolbar button.danger:not(:focus-visible) {
             box-shadow: 0 12px 22px rgba(140,40,40,.16);
          }
          button.ghost {
@@ -693,44 +702,6 @@ body {
             border-color: rgba(122,167,255,.42);
             background: linear-gradient(180deg, rgba(122,167,255,.18), rgba(122,167,255,.09));
          }
-         .headerInfoButton[data-tip]::after,
-         .headerInfoButton[data-tip]::before {
-            position: absolute;
-            left: 50%;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 140ms ease, transform 140ms ease;
-         }
-         .headerInfoButton[data-tip]::after {
-            content: attr(data-tip);
-            top: calc(100% + var(--app-header-tooltip-offset));
-            transform: translateX(-50%);
-            background: rgba(0, 0, 0, 0.88);
-            color: #fff;
-            padding: 6px 8px;
-            border-radius: 10px;
-            font-size: 12px;
-            line-height: 1.2;
-            white-space: nowrap;
-            border: 1px solid rgba(255,255,255,.18);
-            box-shadow: 0 12px 28px rgba(0,0,0,.35);
-            z-index: 80;
-         }
-         .headerInfoButton[data-tip]::before {
-            content: "";
-            top: calc(100% + var(--app-header-tooltip-arrow-offset));
-            width: 10px;
-            height: 10px;
-            background: rgba(0,0,0,.88);
-            border-left: 1px solid rgba(255,255,255,.18);
-            border-top: 1px solid rgba(255,255,255,.18);
-            transform: translateX(-50%) rotate(45deg);
-            z-index: 79;
-         }
-         .headerInfoButton:is(:hover, :focus-visible)::after,
-         .headerInfoButton:is(:hover, :focus-visible)::before {
-            opacity: 1;
-         }
          .kbd {
 
             border: 1px solid var(--utility-kbd-border, var(--theme-border-default, var(--line)));
@@ -747,8 +718,8 @@ body {
             BLOCO 05 — LAYOUT PRINCIPAL / SIDEBAR / BUSCA DA ÁRVORE
             ===================================================================== */
          main {
-            flex: 1;
-            min-height: 0;
+            flex: 1 0 0px;
+            min-height: min-content;
             display: grid;
             position: relative;
             overflow: hidden;
@@ -953,6 +924,11 @@ body {
             flex: 1; /* ✅ ocupa o restante do ASIDE, sem "buraco" no final */
               position: relative;
               --tree-step: var(--layout-tree-step);
+         }
+
+         /* The desktop tree fills a bounded grid row; its document must not size that row. */
+         @media (width > 860px) {
+            .tree { contain: size; }
          }
 
          .tree .node {
@@ -1472,7 +1448,11 @@ html.tabs-reordering, body.tabs-reordering{
          .ctxmenu {
             position: fixed;
             z-index: 999999;
-            min-width: var(--menu-min-width);
+            min-width: min(var(--menu-min-width), calc(100vw - 8px));
+            max-width: calc(100vw - 8px);
+            max-height: calc(100vh - 16px);
+            overflow: auto;
+            overscroll-behavior: contain;
             border-radius: var(--menu-radius);
             border: 1px solid var(--menu-border, var(--theme-border-default, var(--line)));
             background: var(--menu-surface-bg, color-mix(in srgb, var(--theme-surface-panel, #0f1a2e) 96%, transparent));
@@ -1526,8 +1506,10 @@ html.tabs-reordering, body.tabs-reordering{
             --editor-head-gap: 10px;
             --editor-head-actions-gap: 8px;
             --editor-head-toggle-radius: 10px;
+            --editor-head-toggle-size: 24px; /* V08-02 (WCAG 2.5.8): alvo mínimo de 24×24 CSS px */
+            --editor-head-tab-overlap: 2px; /* a aba ativa desce 2 px sobre o cabeçalho */
             --editor-head-toggle-transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
-            padding-block: 0;
+            padding-block: var(--editor-head-tab-overlap) 0;
             padding-inline: var(--editor-head-pad-inline-start) var(--editor-head-pad-inline-end);
             display: flex;
             align-items: flex-end; /* Garante que as abas fiquem coladas na base */
@@ -1555,7 +1537,16 @@ html.tabs-reordering, body.tabs-reordering{
             color: var(--header-toggle-svg-color);
             cursor: pointer;
             transition: var(--editor-head-toggle-transition);
-            margin-top: -4px;
+            inline-size: var(--editor-head-toggle-size);
+            block-size: var(--editor-head-toggle-size);
+            flex: 0 0 auto;
+            position: relative;
+         }
+         /* V08-02 (WCAG 2.5.8): o raio de 10 px fica só na pintura; esta camada sem raio leva a área de clique ao quadrado inteiro de 24×24 (caixa de borda) */
+         .editor-head-toggle::after {
+            content: "";
+            position: absolute;
+            inset: -1px;
          }
 
          .editor-head-toggle .iconSlot {
@@ -1781,14 +1772,16 @@ html.tabs-reordering, body.tabs-reordering{
          }
 
          .emptyState {
+            --empty-state-pad: clamp(20px, 4vw, 48px);
             display: none;
             flex: 1 1 auto;
-            min-height: 0;
+            contain: size;
+            min-height: calc(2 * var(--empty-state-pad) + 42px);
             min-width: 0;
             align-items: center;
             justify-content: center;
             overflow: auto;
-            padding: clamp(20px, 4vw, 48px);
+            padding: var(--empty-state-pad);
             background: var(--personalizacao-fundo-exibicao-direita);
             color: var(--personalizacao-cor-texto-exibicao-direita);
             text-align: center;
@@ -2607,14 +2600,13 @@ html.tabs-reordering, body.tabs-reordering{
             --cc-pad: 8px;
             --cc-swatch-gap: 8px;
             --cc-hex-radius: 10px;
-            --cc-hex-pad-x: 10px;
+            --cc-hex-pad-x: 6px;
             --cc-border: 1px solid rgba(255,255,255,.14);
             --cc-box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
             --cc-glow-box-shadow: 0 0 0 1px rgba(122,167,255,.18), inset 0 1px 0 rgba(255,255,255,.10);
             --cc-swatch-border: 1px solid rgba(0,0,0,.25);
             --cc-swatch-outline: 1px solid rgba(255,255,255,.16);
             --cc-hex-border: none;
-            --cc-hex-focus-outline: none;
             --cc-right-border-left: 1px solid rgba(255,255,255,.14);
             --cc-right-backdrop: blur(8px);
          }
@@ -2644,7 +2636,7 @@ html.tabs-reordering, body.tabs-reordering{
             min-height: 0;
             }
          @media (max-width: 820px){
-            .modal--customize .customizeBody{ grid-template-columns: minmax(0, 1fr); }
+            .modal--customize .customizeBody{ grid-template-columns: minmax(0, 1fr); grid-auto-rows: max-content; }
             .fieldGrid2{ grid-template-columns: 1fr; }
          }
          .prefPanel{
@@ -3298,6 +3290,27 @@ html.tabs-reordering, body.tabs-reordering{
             border-radius: 2px;
          }
 
+         .md-preview-wrap .markdown-body .md-external-media {
+            display: inline-flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: .5em;
+            max-width: 100%;
+            box-sizing: border-box;
+            padding: .4em .6em;
+            border: 1px solid currentColor;
+            border-radius: 6px;
+            overflow-wrap: anywhere;
+         }
+         .md-preview-wrap .markdown-body .md-external-media button {
+            color: inherit;
+            background: transparent;
+            border: 1px solid currentColor;
+         }
+         .md-preview-wrap .markdown-body .md-external-media button:focus-visible {
+            outline: 2px solid currentColor;
+            outline-offset: 2px;
+         }
          .md-table-scroll {
             overflow-x: auto;
             -webkit-overflow-scrolling: touch;
@@ -3878,42 +3891,7 @@ html.tabs-reordering, body.tabs-reordering{
              pointer-events: none;
           }
 
-          .markdown-body .icon-btn .tip{
-             position: absolute;
-             right: 0;
-             bottom: calc(100% + 8px);
-             transform: translateY(4px);
-             opacity: 0;
-             visibility: hidden;
-             pointer-events: none;
-             z-index: 40;
-             white-space: nowrap;
-             padding: 6px 10px;
-             border-radius: 8px;
-             background: #ffffff;
-             color: #1f1f1f;
-             font: 600 12px/1 var(--font-family-sans, var(--ui));
-             box-shadow: 0 6px 18px rgba(0,0,0,.28);
-             transition: opacity .14s ease, transform .14s ease, visibility .14s ease;
-          }
-
-          .markdown-body .icon-btn .tip::after{
-             content: "";
-             position: absolute;
-             top: 100%;
-             right: 9px;
-             border-width: 5px;
-             border-style: solid;
-             border-color: #ffffff transparent transparent transparent;
-          }
-
-          .markdown-body .icon-btn:is(:hover, :focus-visible) .tip{
-             opacity: 1;
-             visibility: visible;
-             transform: translateY(0);
-          }
-
-          
+          .markdown-body .icon-btn[hidden] { display: none; }
 
 /* Fade (degradê) - Padrão Caixa_CODIGO.html (Preview .MD)
    - Implementação no FIGURE (e não dentro do elemento rolável) para:
@@ -4207,7 +4185,11 @@ html.tabs-reordering, body.tabs-reordering{
                grid-row: 1;
                border-right: 0;
                border-bottom: 1px solid var(--theme-border-default, var(--line));
-               max-height: var(--layout-sidebar-mobile-max-height);
+               --layout-sidebar-title-min-block: 48px;
+               max-height: max(var(--layout-sidebar-mobile-max-height), calc(var(--layout-sidebar-title-min-block) + var(--layout-tree-pad-top) + var(--layout-tree-pad-bottom) + max(18px, 1.5 * var(--personalizacao-tamanho-fonte-arvore-esquerda)) + 3px));
+            }
+            aside#sidebar.sidebar-compact {
+               --layout-sidebar-title-min-block: 93px;
             }
             section#editorPanel {
                grid-column: 1;
@@ -4284,7 +4266,7 @@ html.tabs-reordering, body.tabs-reordering{
                justify-content: flex-end;
             }
             .emptyState {
-               padding: 16px;
+               --empty-state-pad: 16px;
             }
             .emptyCard {
                padding: 16px;
@@ -4397,7 +4379,7 @@ html.tabs-reordering, body.tabs-reordering{
   --cc-right-backdrop-current: var(--cc-right-backdrop);
   --cc-box-shadow-current: var(--cc-box-shadow);
   position:relative; width:100%; min-width:0;
-  height:var(--cc-control-h); border-radius:var(--cc-radius); overflow:hidden;
+  height:var(--cc-control-h); border-radius:var(--cc-radius); overflow:clip;
   background:var(--tint); border:var(--cc-border);
   box-shadow: var(--cc-box-shadow-current);
 }
@@ -4416,8 +4398,9 @@ html.tabs-reordering, body.tabs-reordering{
   background:var(--tint); padding:0; cursor:pointer;
 }
 #customizeBackdrop .color-control .hex{
-  position:absolute; left:calc(var(--cc-pad) + var(--cc-swatch) + var(--cc-swatch-gap));
-  right:calc(var(--cc-right-btn-w) + var(--cc-pad)); top:50%; transform:translateY(-50%);
+  --cc-hex-start: calc(var(--cc-pad) + var(--cc-swatch) + var(--cc-swatch-gap));
+  position:absolute; left:var(--cc-hex-start); top:50%; transform:translateY(-50%);
+  box-sizing:border-box; width:calc(100% - var(--cc-hex-start) - var(--cc-right-btn-w) - 2px);
   height:calc(var(--cc-control-h) - 8px); border-radius:var(--cc-hex-radius);
   border:var(--cc-hex-border); box-shadow: none;
   background:var(--hexBg); color:var(--hexText);
@@ -4425,12 +4408,18 @@ html.tabs-reordering, body.tabs-reordering{
   font-weight:900; letter-spacing:.08em; text-transform:uppercase; outline:none;
 }
 #customizeBackdrop .color-control .hex:is(:focus, :focus-visible){
-  outline: var(--cc-hex-focus-outline);
+  /* V02-09 (OBS-AUTO14-04): anel interno na cor do texto do campo, que já contrasta com --hexBg. */
+  outline: 2px solid var(--hexText, currentColor);
+  outline-offset: -4px;
   box-shadow: none;
 }
 #customizeBackdrop .color-control .hex.invalid{
   border-color: rgba(255, 80, 80, .85);
   box-shadow: 0 0 0 2px rgba(255, 80, 80, .22);
+}
+@media (max-width: 420px){
+  /* V02-09 / V07-07: em tela estreita as cores ficam em 1 coluna, e o valor HEX inteiro cabe até 320 CSS px */
+  #customizeBackdrop .fieldGrid2{ grid-template-columns: minmax(0, 1fr); }
 }
 #customizeBackdrop .color-control .right-btn{
   position:absolute; right:0; top:0; width:var(--cc-right-btn-w); height:100%;
@@ -4617,10 +4606,12 @@ html.tabs-reordering, body.tabs-reordering{
    - no modo split, a posição vertical é sincronizada proporcionalmente
      em ambos os sentidos com proteção contra realimentação de eventos
    ========================================================= */
+/* A bounded minimum includes the actual line pitches and the existing vertical padding. */
 .md-workspace {
   --md-split-editor-width: 50%;
-  flex: 1 1 auto;
-  min-height: 0;
+  --md-split-min-block: round(up, max(calc(38px + var(--personalizacao-tamanho-fonte-exibicao-direita) * var(--personalizacao-espacamento-entre-linhas-editor)), calc(28px + var(--personalizacao-tamanho-fonte-exibicao-direita) * var(--markdown-line-height, 1.6))), 1px);
+  flex: 1 1 0px;
+  min-height: var(--md-split-min-block);
   min-width: 0;
   display: flex;
   position: relative;
@@ -4634,8 +4625,8 @@ html.tabs-reordering, body.tabs-reordering{
 }
 .md-split-divider {
   display: none;
-  width: 6px;
-  min-width: 6px;
+  width: 100%;
+  min-width: 0;
   cursor: col-resize;
   user-select: none;
   touch-action: none;
@@ -4646,11 +4637,16 @@ html.tabs-reordering, body.tabs-reordering{
 .md-split-divider:hover,
 .md-split-divider:focus-visible {
   background: color-mix(in srgb, var(--theme-accent, var(--accent)) 66%, var(--editor-surface-contrast) 34%);
-  outline: none;
+}
+/* Indicador em duas cores para superfícies claras e escuras dos dois painéis. */
+.md-split-divider:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+  box-shadow: inset 1px 0 0 rgba(255,255,255,.06), inset -1px 0 0 rgba(0,0,0,.18), 0 0 0 2px #000;
 }
 .md-workspace.md-split {
   display: grid;
-  grid-template-columns: minmax(0, var(--md-split-editor-width)) 6px minmax(0, 1fr);
+  grid-template-columns: minmax(0, var(--md-split-editor-width)) min(6px, 100%) minmax(min(120px, max(0px, calc((100% - 12px) / 2))), 1fr);
 }
 .md-workspace.md-split > .editorSearchHost {
   grid-column: 1;
@@ -4664,6 +4660,7 @@ html.tabs-reordering, body.tabs-reordering{
 .md-workspace.md-split > .md-preview-wrap {
   grid-column: 3;
   grid-row: 1;
+  padding-inline: min(14px, 25%);
   overflow-y: auto;
   overflow-x: hidden;
   overscroll-behavior: auto;
@@ -4931,6 +4928,9 @@ html.tree-grabbing .tree .node.selected {
             .modal.shake { animation: none; }
             .toast { animation: none; }
             .syncStatusIcon svg { animation: none; }
+            /* V02-09 (OBS-AUTO14-06): .toolbar .md-mode-* tem especificidade maior que .toolbar button. */
+            .toolbar .md-mode-option,
+            .toolbar .md-mode-glider { transition: none; }
          }
 </style>
 
@@ -4938,7 +4938,7 @@ html.tree-grabbing .tree .node.selected {
       <!-- =====================================================================
            BLOCO 09B — BIBLIOTECAS EXTERNAS / PREVIEW MARKDOWN
            ===================================================================== -->
-      <script src="./libs/emojis.js?v=vivo-note-1.0.37"></script>
+      <script src="./derivados/emojis.m05-candidato.js?v=f5ddbc9f"></script>
       <script src="./libs/katex.min.js?v=0.18.4" defer></script>
       <script src="./libs/highlight.min.js?v=11.12.0" defer></script>
       <script src="./libs/dompurify.min.js?v=3.5.0-r0015" defer></script>
@@ -4994,7 +4994,7 @@ html.tree-grabbing .tree .node.selected {
       </button>
             
             <!-- Resize handle (somente quando sidebar expandido) -->
-            <div id="sidebarResizeHandle" class="sidebar-resize-handle" role="separator" tabindex="0" aria-label="Painel lateral da árvore" aria-controls="sidebar" aria-orientation="vertical" aria-valuemin="160" aria-valuemax="320" aria-valuenow="320" aria-valuetext="320 pixels" title="Arraste ou use as setas para ajustar a largura da árvore"></div>
+            <div id="sidebarResizeHandle" class="sidebar-resize-handle" role="separator" tabindex="-1" aria-label="Painel lateral da árvore" aria-controls="sidebar" aria-orientation="vertical" inert title="Arraste ou use as setas para ajustar a largura da árvore"></div>
 <aside id="sidebar" aria-label="Painel lateral da árvore">
                <div class="pane-title">
 
@@ -5099,7 +5099,7 @@ html.tree-grabbing .tree .node.selected {
                      <textarea id="editor" aria-label="Editor de notas" disabled></textarea>
                   </div>
 
-                  <div id="mdSplitDivider" class="md-split-divider" role="separator" aria-orientation="vertical" aria-label="Ajustar largura entre editor e Live Preview" tabindex="0"></div>
+                  <div id="mdSplitDivider" class="md-split-divider" role="separator" aria-orientation="vertical" aria-label="Ajustar largura entre editor e Live Preview" tabindex="-1" aria-controls="editorSearchHost" inert></div>
 
                   <!-- Preview (só para .md) — ✅ SEM ÍNDICE -->
                   <div id="mdPreviewWrap" class="md-preview-wrap">
@@ -5511,7 +5511,7 @@ html.tree-grabbing .tree .node.selected {
            const APP_BUILD_CHANNEL = "vivo-note";
 
          // --- Emoji map (offline-first) -------------------------------------------
-         // Base map vem de ./libs/emojis.js (Unicode, local/offline); nenhuma API externa é necessária.
+         // Base map vem de ./derivados/emojis.m05-candidato.js (Unicode, local/offline); nenhuma API externa é necessária.
          let legacyStorageMigrationFailed = false;
          const VIVO_NOTE_LEGACY_STORAGE_MIGRATION_MARKER = "vivo_note_legacy_storage_migration_v5_done";
          const isLegacyStorageMigrationAllowed = ({ strictRead = false } = {}) => {
@@ -5581,7 +5581,7 @@ html.tree-grabbing .tree .node.selected {
            // =========================================================
            // Emoji bundle (offline-first)
            // =========================================================
-           // - Usa o bundle local (./libs/emojis.js) quando disponível.
+           // - Usa o bundle local (./derivados/emojis.m05-candidato.js) quando disponível.
            // - Aplica um "patch" de fallback para shortcodes GitHub clássicos
            //   que NÃO possuem equivalente Unicode oficial, garantindo que:
            //   ✅ offline sempre mostra algo (sem rede)
@@ -5636,7 +5636,7 @@ html.tree-grabbing .tree .node.selected {
            // v1.0.21: o bundle local de emojis pode carregar depois do script principal
            // em páginas/versões antigas que usavam `defer`. Reconciliamos o mapa
            // a cada leitura para que window.__emojiMap nunca fique preso apenas nos
-           // fallbacks criados antes de ./libs/emojis.js estar disponível.
+           // fallbacks criados antes de ./derivados/emojis.m05-candidato.js estar disponível.
            try {
              const bundled = normalizeEmojiMap(getBundledEmojiMap() || {});
              if (typeof window === 'undefined') return bundled;
@@ -5731,7 +5731,7 @@ html.tree-grabbing .tree .node.selected {
            });
          }
 
-         // Parse do HTML já sanitizado para transformar emojis em documento inerte.
+         // Parse do HTML já sanitizado para emojis e parse inicial do preview em documento inerte.
          // O host nunca é adotado no DOM ativo.
          const createInertMarkdownHost = (html) => {
            const template = document.implementation.createHTMLDocument("").createElement("template");
@@ -5844,7 +5844,6 @@ html.tree-grabbing .tree .node.selected {
                  img.className = 'emoji';
                  img.alt = `:${name}:`;
                  img.src = hit;
-                 img.referrerPolicy = "no-referrer";
 
                  // Tamanho “clássico” (GitHub-like); CSS garante 1em no layout
                  img.width = 20;
@@ -6080,24 +6079,18 @@ html.tree-grabbing .tree .node.selected {
              btnCustomizeReset: $("#btnCustomizeReset"),
 
              cfgArvoreFundo: $("#cfgArvoreFundo"),
-             cfgArvoreFundoCode: $("#cfgArvoreFundoCode"),
              cfgArvoreTexto: $("#cfgArvoreTexto"),
-             cfgArvoreTextoCode: $("#cfgArvoreTextoCode"),
              cfgArvoreFonte: $("#cfgArvoreFonte"),
               cfgArvoreFonteCustomRow: $("#cfgArvoreFonteCustomRow"),
               cfgArvoreFonteCustom: $("#cfgArvoreFonteCustom"),
              cfgArvoreTamanho: $("#cfgArvoreTamanho"),
 
              cfgArvoreCorPasta: $("#cfgArvoreCorPasta"),
-             cfgArvoreCorPastaCode: $("#cfgArvoreCorPastaCode"),
              cfgArvoreCorLinha: $("#cfgArvoreCorLinha"),
-             cfgArvoreCorLinhaCode: $("#cfgArvoreCorLinhaCode"),
              cfgArvoreLinhaEspessura: $("#cfgArvoreLinhaEspessura"),
 
              cfgEditorFundo: $("#cfgEditorFundo"),
-             cfgEditorFundoCode: $("#cfgEditorFundoCode"),
              cfgEditorTexto: $("#cfgEditorTexto"),
-             cfgEditorTextoCode: $("#cfgEditorTextoCode"),
              cfgEditorFonte: $("#cfgEditorFonte"),
              cfgEditorFonteCustomRow: $("#cfgEditorFonteCustomRow"),
              cfgEditorFonteCustom: $("#cfgEditorFonteCustom"),
@@ -6186,16 +6179,70 @@ const getSidebarMaxPx = () => {
   return Math.max(SIDEBAR_W_MIN, max);
 };
 
+           const hasVisibleLayoutPoint = (el, ignoreFeedback = false) => {
+             const r = el.getBoundingClientRect();
+             const left = Math.max(0, r.left), right = Math.min(window.innerWidth, r.right);
+             const top = Math.max(0, r.top), bottom = Math.min(window.innerHeight, r.bottom);
+             if (left >= right || top >= bottom) return false;
+             for (const x of [(left + right) / 2, left + (right - left) / 4, right - (right - left) / 4]) {
+               for (const y of [(top + bottom) / 2, top + (bottom - top) / 4, bottom - (bottom - top) / 4]) {
+                 // Keyboard context menus must not treat passive feedback as a modal barrier.
+                 const hit = ignoreFeedback
+                   ? document.elementsFromPoint(x, y).find(node => !ui.toast.contains(node) && !authorTooltip.contains(node))
+                   : document.elementFromPoint(x, y);
+                 if (hit && (hit === el || el.contains(hit))) return true;
+               }
+             }
+             return false;
+           };
+           const focusReachableLayoutControl = (ids) => {
+             const controls = ids.map(id => document.getElementById(id)).filter(el => el && !el.disabled && !el.closest("[hidden], [inert], [aria-hidden='true']"));
+             for (const el of controls) {
+               if (!hasVisibleLayoutPoint(el)) continue;
+               el.focus({ preventScroll: true });
+               if (document.activeElement === el) return;
+             }
+             // A bounded document can make an off-screen control reachable by scrolling.
+             for (const el of controls) {
+               const r = el.getBoundingClientRect();
+               if (r.width <= 0 || r.height <= 0) continue;
+               el.focus();
+               if (document.activeElement === el) {
+                 if (hasVisibleLayoutPoint(el)) return;
+                 el.blur();
+               }
+             }
+           };
+
+           const setLayoutSeparatorInactive = (handle) => {
+             const hadFocus = document.activeElement === handle;
+             handle.tabIndex = -1;
+             if (!handle.inert) handle.inert = true;
+             for (const name of ["aria-valuemin", "aria-valuemax", "aria-valuenow", "aria-valuetext"]) handle.removeAttribute(name);
+             if (hadFocus && document.activeElement === handle) handle.blur();
+             return hadFocus;
+           };
+const sidebarResizeMedia = window.matchMedia('(max-width: 860px)');
+const canResizeSidebar = () => !document.body.classList.contains('sidebar-collapsed') && !sidebarResizeMedia.matches;
+const syncSidebarSeparator = (width, max) => {
+  const handle = document.getElementById('sidebarResizeHandle');
+  if (!handle) return;
+  if (!canResizeSidebar()) {
+    if (setLayoutSeparatorInactive(handle)) focusReachableLayoutControl(["btnSidebarToggle", "btnHeaderToggle", "search", "editor", "hintShortcutsButton"]);
+    return;
+  }
+  handle.setAttribute('aria-valuemin', String(SIDEBAR_W_MIN));
+  handle.setAttribute('aria-valuemax', String(max));
+  handle.setAttribute('aria-valuenow', String(width));
+  handle.setAttribute('aria-valuetext', `${width} pixels`);
+  handle.inert = false;
+  handle.tabIndex = 0;
+};
 const applySidebarWidthPx = (px, { persist = true } = {}) => {
   const max = getSidebarMaxPx();
   const w = clamp(Math.round(Number.isFinite(px) ? px : SIDEBAR_W_DEFAULT), SIDEBAR_W_MIN, max);
   document.documentElement.style.setProperty('--sidebar-w', `${w}px`);
-  const handle = document.getElementById('sidebarResizeHandle');
-  if (handle) {
-    handle.setAttribute('aria-valuemax', String(max));
-    handle.setAttribute('aria-valuenow', String(w));
-    handle.setAttribute('aria-valuetext', `${w} pixels`);
-  }
+  syncSidebarSeparator(w, max);
   if (persist) {
     sidebarPreferredWidth = w;
     persistLayoutPreference(SIDEBAR_WIDTH_KEY, String(w));
@@ -6279,6 +6326,136 @@ const replaceButtonLeadingSvg = (btn, svgHtml) => {
   btn.insertAdjacentHTML('afterbegin', svgHtml);
 };
 
+// Shared hover/focus tooltip. Text is assigned as textContent, not markup.
+const codeTooltipButtons = new WeakSet();
+const authorTooltip = document.createElement("div");
+authorTooltip.id = "authorTooltip";
+authorTooltip.hidden = true;
+// Labels already belong to their invokers; do not repeat them in the AX tree.
+authorTooltip.setAttribute("aria-hidden", "true");
+const authorTooltipText = document.createElement("span");
+authorTooltip.append(authorTooltipText);
+document.body.append(authorTooltip);
+let tooltipAnchor = null;
+let tooltipPointer = null;
+let tooltipFocus = null;
+let tooltipDismissed = null;
+let tooltipOnBalloon = false;
+let tooltipLeaveTimer = 0;
+const tooltipMedia = window.matchMedia("(hover: hover) and (pointer: fine)");
+const tooltipTarget = target => {
+  const btn = target instanceof Element ? target.closest("button[data-tip]") : null;
+  return btn && (codeTooltipButtons.has(btn) || (ui.appHeader?.contains(btn) && btn.matches(".toolbar button[data-tip], .headerInfoButton[data-tip]"))) ? btn : null;
+};
+const tooltipAnchorRect = btn => {
+  if (!btn?.isConnected || btn.closest("[hidden], [inert], [aria-hidden='true']") || !btn.dataset.tip) return null;
+  const r = btn.getBoundingClientRect();
+  if (!r.width || !r.height || getComputedStyle(btn).visibility !== "visible") return null;
+  const left = Math.max(0, r.left), right = Math.min(innerWidth, r.right);
+  const top = Math.max(0, r.top), bottom = Math.min(innerHeight, r.bottom);
+  if (left >= right || top >= bottom) return null;
+  const hit = document.elementFromPoint((left + right) / 2, (top + bottom) / 2);
+  return hit && btn.contains(hit) ? r : null;
+};
+const hideAuthorTooltip = () => {
+  clearTimeout(tooltipLeaveTimer);
+  tooltipLeaveTimer = 0;
+  tooltipAnchor = null;
+  tooltipOnBalloon = false;
+  authorTooltip.hidden = true;
+  authorTooltipText.textContent = "";
+};
+const refreshAuthorTooltip = (btn = tooltipAnchor) => {
+  if (!tooltipAnchor || btn !== tooltipAnchor) return;
+  const r = tooltipAnchorRect(btn);
+  if (!r || getOpenBackdrop() || !ui.tabMenu.hidden || !ui.treeMenu.hidden) { hideAuthorTooltip(); return; }
+  const code = codeTooltipButtons.has(btn);
+  authorTooltip.dataset.kind = code ? "code" : (btn.dataset.tipType || "default");
+  if (authorTooltipText.textContent !== btn.dataset.tip) authorTooltipText.textContent = btn.dataset.tip;
+  authorTooltip.dataset.side = code ? "above" : "below";
+  authorTooltip.hidden = false;
+  const w = authorTooltip.offsetWidth, h = authorTooltip.offsetHeight;
+  if (w <= 0 || h <= 0 || w > innerWidth - 8 || h > innerHeight - 8) { hideAuthorTooltip(); return; }
+  const below = innerHeight - r.bottom - 4, above = r.top - 4;
+  const preferAbove = code;
+  const useAbove = (preferAbove && above >= h) || (below < h && above >= h);
+  if (!useAbove && below < h) { hideAuthorTooltip(); return; }
+  authorTooltip.dataset.side = useAbove ? "above" : "below";
+  const center = r.left + r.width / 2;
+  const alignRight = code || btn.matches(".headerInfoButton") || (btn.id === "btnCustomize" && innerWidth > 860 && innerWidth <= 1200);
+  const x = clamp(alignRight ? r.right - w : center - w / 2, 4, innerWidth - w - 4);
+  const y = useAbove ? r.top - h : r.bottom;
+  authorTooltip.style.left = `${x}px`;
+  authorTooltip.style.top = `${y}px`;
+  authorTooltip.style.setProperty("--tip-arrow-x", `${clamp(center - x, 8, Math.max(8, w - 8))}px`);
+};
+const releaseAuthorTooltipDismissal = () => {
+  if (tooltipDismissed && tooltipPointer !== tooltipDismissed && tooltipFocus !== tooltipDismissed) tooltipDismissed = null;
+};
+const reconcileAuthorTooltip = () => {
+  releaseAuthorTooltipDismissal();
+  const next = (tooltipOnBalloon ? tooltipAnchor : null) || tooltipPointer || tooltipFocus;
+  if (!next || next === tooltipDismissed) { hideAuthorTooltip(); return; }
+  if (tooltipAnchor !== next) { hideAuthorTooltip(); tooltipAnchor = next; }
+  refreshAuthorTooltip();
+};
+const deferAuthorTooltipLeave = () => {
+  clearTimeout(tooltipLeaveTimer);
+  tooltipLeaveTimer = setTimeout(() => { tooltipLeaveTimer = 0; reconcileAuthorTooltip(); }, 200);
+};
+const clearAuthorTooltip = () => {
+  tooltipPointer = tooltipFocus = tooltipDismissed = null;
+  hideAuthorTooltip();
+};
+const dismissAuthorTooltip = () => {
+  if (!tooltipAnchor || authorTooltip.hidden) return false;
+  tooltipDismissed = tooltipAnchor;
+  releaseAuthorTooltipDismissal();
+  hideAuthorTooltip();
+  return true;
+};
+const bindAuthorTooltips = () => {
+document.addEventListener("pointerover", event => {
+  if (!tooltipMedia.matches || event.pointerType === "touch") return;
+  if (authorTooltip.contains(event.target)) {
+    tooltipPointer = null;
+    tooltipOnBalloon = true;
+    releaseAuthorTooltipDismissal();
+    clearTimeout(tooltipLeaveTimer);
+    tooltipLeaveTimer = 0;
+    return;
+  }
+  const next = tooltipTarget(event.target);
+  if (next === tooltipPointer) return;
+  tooltipPointer = next;
+  tooltipOnBalloon = false;
+  releaseAuthorTooltipDismissal();
+  if (next) reconcileAuthorTooltip();
+  else deferAuthorTooltipLeave();
+});
+document.addEventListener("pointerout", event => {
+  if (authorTooltip.contains(event.target)) {
+    if (authorTooltip.contains(event.relatedTarget)) return;
+    tooltipOnBalloon = false;
+  } else if (tooltipTarget(event.target) === tooltipPointer && tooltipPointer) {
+    if (tooltipPointer.contains(event.relatedTarget)) return;
+    tooltipPointer = null;
+  } else return;
+  releaseAuthorTooltipDismissal();
+  deferAuthorTooltipLeave();
+});
+document.addEventListener("focusin", event => {
+  tooltipFocus = event.target.matches?.(":focus-visible") ? tooltipTarget(event.target) : null;
+  reconcileAuthorTooltip();
+});
+document.addEventListener("focusout", event => {
+  if (tooltipFocus && tooltipFocus.contains(event.target)) { tooltipFocus = null; releaseAuthorTooltipDismissal(); deferAuthorTooltipLeave(); }
+});
+window.addEventListener("blur", clearAuthorTooltip);
+window.addEventListener("resize", () => refreshAuthorTooltip(), { passive: true });
+document.addEventListener("scroll", () => refreshAuthorTooltip(), { capture: true, passive: true });
+};
+
 const setButtonHintState = (btn, options = {}) => {
   if (!btn) return null;
   const {
@@ -6287,14 +6464,13 @@ const setButtonHintState = (btn, options = {}) => {
     title,
     srText,
     iconHtml,
-    tipEl,
     useDataTip = false,
     ensureSr = false
   } = options;
   if (label) btn.setAttribute('aria-label', label);
   if (useDataTip && tip !== undefined) btn.setAttribute('data-tip', tip ?? '');
   if (title !== undefined) btn.title = title ?? '';
-  if (tipEl && tip !== undefined) tipEl.textContent = tip ?? '';
+  if (useDataTip) refreshAuthorTooltip(btn);
   if (ensureSr || srText !== undefined) {
     const sr = ensureButtonSrOnly(btn);
     if (sr) sr.textContent = srText ?? label ?? '';
@@ -6327,6 +6503,8 @@ const setButtonHintState = (btn, options = {}) => {
 
            const setHeaderCollapsed = (collapsed, { persist = true } = {}) => {
              const isCollapsed = !!collapsed;
+             const hadHeaderFocus = isCollapsed && ui.appHeader?.contains(document.activeElement);
+             if (isCollapsed && ui.appHeader?.contains(tooltipAnchor)) clearAuthorTooltip();
              document.body.classList.toggle("header-collapsed", isCollapsed);
              if (ui.appHeader) ui.appHeader.hidden = isCollapsed;
 
@@ -6340,6 +6518,7 @@ const setButtonHintState = (btn, options = {}) => {
              });
 
              renderHeaderToggleIcon(isCollapsed);
+             if (hadHeaderFocus) focusReachableLayoutControl(["btnHeaderToggle", "editor", "search", "hintShortcutsButton"]);
              if (persist) persistLayoutPreference(HEADER_TOGGLE_KEY, isCollapsed ? "1" : "0");
            };
 
@@ -6362,9 +6541,12 @@ const setButtonHintState = (btn, options = {}) => {
 
            const setSidebarCollapsed = (collapsed, { persist = true } = {}) => {
              const isCollapsed = !!collapsed;
+             const handle = document.getElementById('sidebarResizeHandle');
+             const hadSeparatorFocus = isCollapsed && document.activeElement === handle;
              document.body.classList.toggle('sidebar-collapsed', isCollapsed);
+             if (isCollapsed) syncSidebarSeparator(0, 0);
+             if (hadSeparatorFocus && document.activeElement === document.body) focusReachableLayoutControl(["btnSidebarToggle", "btnHeaderToggle", "editor", "search"]);
 
-             
              if (!isCollapsed) {
                // Ao expandir, restaura a largura que o usuário deixou.
                try { restoreSidebarWidthPx(); } catch (_) {}
@@ -6451,7 +6633,7 @@ const bindSidebarResize = () => {
   let moveRaf = 0;
   let pendingWidth = null;
   let lastAppliedWidth = null;
-  const canResize = () => !document.body.classList.contains('sidebar-collapsed') && !window.matchMedia('(max-width: 860px)').matches;
+  const canResize = canResizeSidebar;
 
   const getCurrentSidebarWidth = () => {
     const w = sidebar.getBoundingClientRect().width;
@@ -6534,6 +6716,7 @@ const bindSidebarResize = () => {
   addWindowResizeTask(() => {
     if (dragging) stop(undefined, false);
     if (canResize()) applySidebarWidthPx(sidebarPreferredWidth, { persist: false });
+    else syncSidebarSeparator(0, 0);
   });
 };
 
@@ -6661,6 +6844,7 @@ const bindSidebarToggle = () => {
             if (includeDraft) tabState.draft = ui.editor.value ?? "";
             tabState.selectionStart = ui.editor.selectionStart ?? 0;
             tabState.selectionEnd = ui.editor.selectionEnd ?? tabState.selectionStart;
+            tabState.selectionDirection = ui.editor.selectionDirection || "none";
             tabState.scrollTop = ui.editor.scrollTop ?? 0;
             tabState.scrollLeft = ui.editor.scrollLeft ?? 0;
             return tabState;
@@ -7808,6 +7992,30 @@ if (ui.tabsScroll && ui.btnTabsLeft && ui.btnTabsRight && !ui.tabsScroll.dataset
              }
            };
 
+           // V03-09: o legado entra só com campos escalares do vocabulário atual do log (lista branca); nunca conteúdo
+           // de nota, e nunca sobrescrevendo version/at/appVersion/channel do registro novo (preservados como legacy*).
+           const LEGACY_FS_AUDIT_ALLOWED_FIELDS = Object.freeze(["action", "backupFileName", "confirmationRequired", "destinationPath", "directory", "diskLastModifiedMs", "diskSize", "entryName", "errorName", "expectedAction", "failedPhase", "gestureSource", "hiddenFiles", "itemType", "operation", "orderCommitted", "phase", "physicalEntries", "plannedOverwrites", "reason", "recursive", "result", "sourceFile", "sourcePath", "treeConfirmed", "trigger", "typedFolderConfirmation"]);
+           const sanitizeLegacyFsAuditEntry = (entry) => {
+             const scalar = (value) => {
+               if (typeof value === "string") return value.slice(0, 512);
+               if ((typeof value === "number" && Number.isFinite(value)) || typeof value === "boolean") return value;
+               return undefined;
+             };
+             const out = {};
+             const source = entry && typeof entry === "object" ? entry : {};
+             for (const key of LEGACY_FS_AUDIT_ALLOWED_FIELDS) {
+               if (!Object.prototype.hasOwnProperty.call(source, key)) continue;
+               const value = scalar(source[key]);
+               if (value !== undefined) out[key] = value;
+             }
+             for (const [key, legacyKey] of [["version", "legacyVersion"], ["at", "legacyAt"], ["appVersion", "legacyAppVersion"]]) {
+               const value = Object.prototype.hasOwnProperty.call(source, key) ? scalar(source[key]) : undefined;
+               if (value !== undefined) out[legacyKey] = value;
+             }
+             out.migratedFromLegacyLog = true;
+             return out;
+           };
+
            const migrateLegacyFsAuditLogOnce = async () => {
              const markerKey = "fs-audit-store-v2-migrated";
              try {
@@ -7821,7 +8029,7 @@ if (ui.tabsScroll && ui.btnTabsLeft && ui.btnTabsRight && !ui.tabsScroll.dataset
                    legacyRequest.onsuccess = () => {
                      const legacy = legacyRequest.result;
                      const entries = Array.isArray(legacy?.entries) ? legacy.entries.slice(-FS_AUDIT_LOG_MAX_ENTRIES) : [];
-                     enqueueFsAuditEntries(tx.objectStore(FS_AUDIT_STORE_NAME), entries.map(entry => ({ ...entry, migratedFromLegacyLog: true })));
+                     enqueueFsAuditEntries(tx.objectStore(FS_AUDIT_STORE_NAME), entries.map(sanitizeLegacyFsAuditEntry));
                      store.put({ migratedAt: nowISO(), count: entries.length }, markerKey);
                    };
                  };
@@ -11776,7 +11984,8 @@ if (ui.tabsScroll && ui.btnTabsLeft && ui.btnTabsRight && !ui.tabsScroll.dataset
              };
 
              return async prefs => {
-               if (!prefs || !ctx || !maskCtx) return;
+               if (!prefs) return;
+               if (!ctx || !maskCtx) { syncMdSplitTypography(); return; }
                const family = prefs.editorFonte, size = Number(prefs.editorTamanho);
                const dpr = window.devicePixelRatio || 1;
                const key = JSON.stringify([family,size,dpr]);
@@ -11786,6 +11995,7 @@ if (ui.tabsScroll && ui.btnTabsLeft && ui.btnTabsRight && !ui.tabsScroll.dataset
                for (const token of [editorStack,previewStack,pitchToken,"--markdown-line-height"]) css.removeProperty(token);
                for (const face of activeFaces) document.fonts.delete(face);
                activeFaces = [];
+               syncMdSplitTypography();
                const consoleEditor = family === ui.cfgEditorFonte.querySelector("[data-console-font]").value;
                try {
                  const sample = "█Árvore ação Fábrica gjçpqy_‾";
@@ -11814,6 +12024,7 @@ if (ui.tabsScroll && ui.btnTabsLeft && ui.btnTabsRight && !ui.tabsScroll.dataset
                  css.setProperty("--markdown-line-height", String(previewPitch / size));
                  if (needsEditor) css.setProperty(editorStack, `"${editorName}", ${family}`);
                  if (needsPreview) css.setProperty(previewStack, `"${previewName}", ${family}`);
+                 syncMdSplitTypography();
                } catch (error) {
                  console.warn("Tipografia: mantida a fonte local original.", error);
                }
@@ -13533,6 +13744,8 @@ const closeTabs = async (tabIds, { keepId = null, operationLabel = null } = {}) 
       const plan = entries.targetEntries
         .map((entry) => ({ entry, choice: entry.dirty ? decisions.get(entry.tabId) : null }))
         .filter(({ choice }) => choice !== "keep");
+      // Fechar a aba ativa por último: sua remoção abre a validação física da nova ativa (OBS-AUTO01-01).
+      plan.sort((a, b) => (a.entry.tabId === activeId) - (b.entry.tabId === activeId));
       // Validar o lote inteiro antes de qualquer efeito e cada alvo novamente após I/O.
       if (!contextCurrent() || isTabCloseFsBusy() || !plan.every(({ entry }) => batchCloseEntryCurrent(entry))) {
         toast("A sessão ou o rascunho mudou. Revise as anotações antes de fechar.");
@@ -13873,6 +14086,15 @@ setTimeout(() => updateTabNavButtons(), 60);
           };
 
           const openKeyboardContextMenu = (invoker, id, openMenu) => {
+            if (getOpenBackdrop()) return;
+            if (!invoker.isConnected || invoker.closest("[hidden], [inert], [aria-hidden='true']") ||
+                getComputedStyle(invoker).visibility !== "visible" || !hasVisibleLayoutPoint(invoker, true)) {
+              if (document.activeElement === invoker) {
+                focusReachableLayoutControl(["btnHeaderToggle", "btnSidebarToggle", "search", "editor", "hintShortcutsButton"]);
+                if (document.activeElement === invoker) invoker.blur();
+              }
+              return;
+            }
             const rect = invoker.getBoundingClientRect();
             openMenu(rect.left + Math.min(24, rect.width / 2), rect.bottom + 6, id, { invoker });
           };
@@ -13913,6 +14135,7 @@ setTimeout(() => updateTabNavButtons(), 60);
 
           const openTabContextMenu = (x, y, tabId, { invoker = null } = {}) => {
             closeContextMenus({ restoreFocus: false });
+            clearAuthorTooltip();
             state.tabMenuForTabId = tabId;
             state._lastTabMenuInvoker = invoker || getTabElement(tabId);
             if (state._lastTabMenuInvoker && state._lastTabMenuInvoker.setAttribute) {
@@ -14117,6 +14340,7 @@ setTimeout(() => updateTabNavButtons(), 60);
            const openTreeContextMenu = (x, y, nodeId, { invoker = null } = {}) => {
             if (!ui.treeMenu) return;
             closeContextMenus({ restoreFocus: false });
+             clearAuthorTooltip();
             state.treeMenuForNodeId = nodeId;
             state._lastTreeMenuInvoker = invoker || (nodeId ? ui.tree?.querySelector?.(`.node[data-id="${nodeId}"]`) : ui.tree);
 
@@ -16413,6 +16637,33 @@ ${edgeFallbackRules}`;
               });
             };
 
+            /*
+             * journey — nota fora do contrato (OBS-AUTO16-01, autorizado pelo Diego no lote A02)
+             * userJourney.md (mermaid@12.4.0): a nota é um número de 1 a 5, inclusive. O parser oficial aceita
+             * qualquer texto e o renderer gera SVG com NaN. A checagem usa o PRÓPRIO parser (getDiagramFromText,
+             * mesma regra Number() do addTask), sem reimplementar a gramática, e só atua quando o diagrama é journey.
+             * Falha de parse ou API ausente => segue o caminho normal (o render dá o diagnóstico de sempre).
+             */
+            const findInvalidMermaidJourneyTask = async (source) => {
+              const text = String(source || "");
+              if (!/journey/.test(text)) return null;
+              const fromText = window.mermaid?.mermaidAPI?.getDiagramFromText;
+              if (typeof fromText !== "function") return null;
+              let diagram = null;
+              try { diagram = await fromText(text); } catch (_) { return null; }
+              if (!diagram || diagram.type !== "journey") return null;
+              let tasks = null;
+              try { tasks = diagram.db?.getTasks?.(); } catch (_) { return null; }
+              if (!Array.isArray(tasks)) return null;
+              for (const task of tasks) {
+                const score = task?.score;
+                if (typeof score !== "number" || !Number.isFinite(score) || score < 1 || score > 5) {
+                  return { task: String(task?.task ?? "").trim() };
+                }
+              }
+              return null;
+            };
+
             const showMermaidFallback = (block, source, message, className) => {
               try { __mdMermaidSourceByBlock.set(block, String(source || "")); } catch (_) {}
               const status = document.createElement("div");
@@ -16562,6 +16813,33 @@ ${edgeFallbackRules}`;
               });
             };
 
+            const markdownMermaidMediaDomains = (source) => {
+              // Os renderizadores Mermaid podem criar imagens no contêiner de medição antes do SVG final.
+              // Delimitar o pré-filtro às construções de mídia, sem bloquear links click comuns.
+              const decoder = createInertMarkdownHost("").ownerDocument.createElement("textarea");
+              decoder.innerHTML = source;
+              const decoded = decoder.value;
+              if (!/(?:\b(?:img|icon)["']?\s*[:=]|<\s*(?:img|image|audio|video|source)\b|\\includegraphics\b)/i.test(decoded)) return [];
+              const normalized = decoded.replace(/\\\//g, "/").replace(/\\+/g, "/");
+              const domains = new Set();
+              for (const raw of normalized.match(/(?:https?:)?\/\/[^\s"'<>),}\]]+/gi) || []) {
+                const url = classifyMarkdownMediaUrl(raw);
+                if (url) domains.add(url.host);
+              }
+              // OBS-B07-02: valores relativos (src=, img:, \includegraphics{}) também vão à rede e podem ser
+              // redirecionados pelo servidor; exigem o mesmo gesto, com o domínio da própria origem.
+              const relativeValues = [
+                ...[...normalized.matchAll(/\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/gi)].map(m => m[1] ?? m[2] ?? m[3]),
+                ...[...normalized.matchAll(/\bimg["']?\s*[:=]\s*(?:"([^"]*)"|'([^']*)'|([^\s,"'}]+))/gi)].map(m => m[1] ?? m[2] ?? m[3]),
+                ...[...normalized.matchAll(/\\?includegraphics(?:\[[^\]]*\])?\{([^}]*)\}/gi)].map(m => m[1])
+              ];
+              for (const raw of relativeValues) {
+                const url = isMarkdownNetworkUrl(String(raw || "").trim());
+                if (url) domains.add(url.host);
+              }
+              return [...domains];
+            };
+            const markdownMermaidMediaConsent = new WeakMap();
             let mdMermaidRenderActive = false;
             let mdMermaidRenderPending = null;
             const renderMermaidDiagrams = (rootEl, { renderSeq = __mdPreviewRenderSeq } = {}) => new Promise((resolve) => {
@@ -16615,6 +16893,21 @@ ${edgeFallbackRules}`;
 
                 const source = block.textContent || "";
                 try { __mdMermaidSourceByBlock.set(block, source); } catch (_) {}
+                const domains = markdownMermaidMediaDomains(source);
+                if (domains.length && markdownMermaidMediaConsent.get(block) !== renderSeq) {
+                  block.dataset.mermaidRendered = "awaiting-media";
+                  const placeholder = makeMarkdownMediaPlaceholder(document, domains, "Mídia do diagrama", () => {
+                    if (isStale() || !root.contains(block)) return;
+                    markdownMermaidMediaConsent.set(block, renderSeq);
+                    block.textContent = source;
+                    delete block.dataset.mermaidRendered;
+                    block.tabIndex = -1;
+                    block.focus({ preventScroll: true });
+                    void renderMermaidDiagrams(root, { renderSeq });
+                  });
+                  block.replaceChildren(placeholder);
+                  continue;
+                }
                 syncMarkdownMermaidRenderBoxSize(renderBox, block);
                 configureMarkdownMermaidForBlock(block, source);
                 if (!source.trim()) continue;
@@ -16626,6 +16919,13 @@ ${edgeFallbackRules}`;
 
                 try {
                   renderBox.textContent = "";
+                  const invalidJourneyTask = await findInvalidMermaidJourneyTask(source);
+                  if (invalidJourneyTask) {
+                    const err = new Error("Nota inválida no diagrama journey.");
+                    err.code = "MERMAID_JOURNEY_SCORE_INVALID";
+                    err.task = invalidJourneyTask.task;
+                    throw err;
+                  }
                   const result = await renderMermaidSvg(source, svgId, renderBox);
                   if (isStale() || !block.isConnected || !root.contains(block)) return;
                   const safeSvg = normalizeMermaidSvgSize(injectMarkdownMermaidContrastStyle(sanitizeMermaidSvg(result.svg), block, source));
@@ -16642,7 +16942,10 @@ ${edgeFallbackRules}`;
                 } catch (err) {
                   if (isStale() || !block.isConnected || !root.contains(block)) return;
                   block.dataset.mermaidRendered = "error";
-                  const message = err?.code === "MERMAID_CSS_PRIORITY_FORBIDDEN"
+                  const journeyTask = String(err?.task || "").slice(0, 80);
+                  const message = err?.code === "MERMAID_JOURNEY_SCORE_INVALID"
+                    ? `⚠️ Nota inválida no diagrama de jornada${journeyTask ? ` (tarefa «${journeyTask}»)` : ""}: use um número de 1 a 5. Código original preservado.`
+                    : err?.code === "MERMAID_CSS_PRIORITY_FORBIDDEN"
                     ? "⚠️ Prioridade CSS autoral não permitida neste diagrama Mermaid. Código original preservado."
                     : err?.code === "MERMAID_CSS_PRIORITY_VALIDATION_FAILED"
                       ? "⚠️ Falha ao validar os estilos CSS do diagrama Mermaid. Código original preservado."
@@ -16792,7 +17095,36 @@ ${edgeFallbackRules}`;
              };
 
              if (window.markdownitFootnote) md.use(window.markdownitFootnote);
-             if (window.markdownitTaskLists) md.use(window.markdownitTaskLists, { enabled: true, label: true, labelAfter: true });
+             if (window.markdownitTaskLists) {
+               md.use(window.markdownitTaskLists, { enabled: true, label: true, labelAfter: true });
+               // Registrar a proveniência dos tokens gerados, nunca inferir pela classe autoral.
+               md.core.ruler.before("github-task-lists", "vivo-task-provenance-before", state => {
+                 if (!state.env.taskPairMarker) return;
+                 state.env.taskBefore = new Map();
+                 for (const token of state.tokens) {
+                   if (token.type === "inline" && /^\[(?: |x|X)\] /.test(token.content) && token.children?.length) {
+                     state.env.taskBefore.set(token, new Set(token.children));
+                   }
+                 }
+               });
+               md.core.ruler.after("github-task-lists", "vivo-task-provenance-after", state => {
+                 const { taskPairMarker: marker, taskBefore: before } = state.env;
+                 if (!marker || !before) return;
+                 let index = 0;
+                 for (const [token, originalChildren] of before) {
+                   const children = token.children;
+                   if (!children?.length) continue;
+                   const first = children[0], last = children[children.length - 1];
+                   if (first === last || originalChildren.has(first) || originalChildren.has(last) || first.type !== "html_inline" || last.type !== "html_inline") continue;
+                   const input = /^<input class="task-list-item-checkbox"(?: checked="")?type="checkbox" id="(task-item--?\d+)">$/.exec(first.content);
+                   if (!input || !last.content.startsWith(`<label class="task-list-item-label" for="${input[1]}">`)) continue;
+                   index += 1;
+                   first.content = first.content.slice(0, -1).replace('"type=', '" type=') + ` ${marker}="input-${index}">`;
+                   last.content = last.content.replace("<label ", `<label ${marker}="label-${index}" `);
+                 }
+                 delete state.env.taskBefore;
+               });
+             }
 
              function registerMath(md) {
 
@@ -16881,15 +17213,15 @@ ${edgeFallbackRules}`;
                    const start = state.pos;
                    const src = state.src;
 
-                   if (src.charCodeAt(start) !== 0x24 /* $ */) return false;
+                   if (start >= state.posMax || src.charCodeAt(start) !== 0x24 /* $ */) return false;
 
                    // avoid $$ here (block handled separately)
-                   if (src.charCodeAt(start + 1) === 0x24) return false;
+                   if (start + 1 < state.posMax && src.charCodeAt(start + 1) === 0x24) return false;
 
                    // Find closing $
                    let pos = start + 1;
                    let found = false;
-                   while (pos < src.length) {
+                   while (pos < state.posMax) {
                      if (src.charCodeAt(pos) === 0x24 /* $ */) {
                        // ignore escaped \$
                        if (src.charCodeAt(pos - 1) !== 0x5C /* \\ */) {
@@ -16905,7 +17237,10 @@ ${edgeFallbackRules}`;
                    const content = src.slice(start + 1, pos);
                    if (!content.trim()) return false;
 
-                   if (silent) return true;
+                   if (silent) {
+                     state.pos = pos + 1;
+                     return true;
+                   }
 
                    const token = state.push('math_inline', 'span', 0);
                    token.content = content.trim();
@@ -16915,6 +17250,16 @@ ${edgeFallbackRules}`;
 
                  md.block.ruler.before('fence', 'math_block', blockMath, { alt: ['paragraph', 'reference', 'blockquote', 'list'] });
                  md.inline.ruler.before('escape', 'math_inline', inlineMath);
+
+                 const renderInlineAsText = md.renderer.renderInlineAsText;
+                 md.renderer.renderInlineAsText = function(tokens, options, env) {
+                   const projected = tokens.some(t => t.type === 'math_inline')
+                     ? tokens.map(t => t.type === 'math_inline'
+                       ? { ...t, type: 'text', content: `$${t.content}$` }
+                       : t)
+                     : tokens;
+                   return renderInlineAsText.call(this, projected, options, env);
+                 };
 
                  md.renderer.rules.math_inline = (tokens, idx) => {
                    const expr = tokens[idx].content;
@@ -17294,6 +17639,10 @@ ${edgeFallbackRules}`;
 
                      // Permite fragmentos (#ancora) e URLs relativas já homologadas.
                      if (v.startsWith("#") || v.startsWith("/") || v.startsWith("./") || v.startsWith("../")) return;
+                     // OBS-AUTO13-01/OBS-AUTO14-02: referência relativa sem prefixo (ex.: foo.html, audio.mp3) é a mesma
+                     // classe de ./foo.html. Esquema é detectado como o parser de URL faz (sem TAB/LF/CR e C0 iniciais).
+                     const relNorm = v.replace(/[\t\n\r]/g, "").replace(/^[\u0000-\u0020]+/, "");
+                     if (relNorm && !relNorm.startsWith("\\") && !/^[a-z][a-z0-9+.-]*:/i.test(relNorm)) return;
 
                      // Normaliza para checagem de protocolo
                      const low = v.toLowerCase();
@@ -17353,16 +17702,18 @@ ${edgeFallbackRules}`;
            const sanitizeMarkdownHtml = (dirtyHtml) => {
              const html = String(dirtyHtml || "");
 
-             // Se por algum motivo DOMPurify não existir, nunca injete HTML cru.
-             if (!window.DOMPurify) return escapeHtml(html);
-
-             if (!installMarkdownPurifyHooksOnce()) return escapeHtml(html);
-
-             // O primeiro parser de HTML não confiável é o sanitizador, com os hooks já instalados.
-             const clean = sanitizeWithMarkdownProtection(html, {
+             // O documento proprietário de template é inerte, inclusive durante a sanitização.
+             // Não passar o HTML com URLs de mídia ao DOMParser de um documento ativo.
+             const restricted = () => createInertMarkdownHost(escapeHtml(html));
+             if (!window.DOMPurify?.isSupported || !installMarkdownPurifyHooksOnce()) return restricted();
+             const host = createInertMarkdownHost(html);
+             const clean = sanitizeWithMarkdownProtection(host, {
+               IN_PLACE: true,
                USE_PROFILES: { html: true },
-               FORBID_TAGS: ['script', 'style', 'iframe', 'object', 'embed', 'foreignobject'],
-               FORBID_ATTR: ['srcset'],
+               // OBS-FN-XSS-01: formulário de nota não é canal de envio; o Chromium abre conexão com o
+               // host do action antes de a CSP form-action bloquear o envio. Remove a tag e mantém o texto.
+               FORBID_TAGS: ['script', 'style', 'iframe', 'object', 'embed', 'foreignobject', 'meta', 'link', 'base', 'form'],
+               FORBID_ATTR: ['srcset', 'referrerpolicy', 'ping', 'attributionsrc', 'action', 'formaction'],
                ADD_TAGS: [
                  'math-renderer','math','mi','mn','mo','mrow','msup','msub','msubsup','mfrac','msqrt','mroot','mtext','mover','munder','munderover','mtable','mtr','mtd','semantics','annotation','annotation-xml',
                  'span',
@@ -17380,24 +17731,255 @@ ${edgeFallbackRules}`;
                ],
              });
 
-             if (typeof clean === 'string') return clean;
-             if (clean && typeof clean === 'object') {
-               if (clean.nodeType) {
-                 const tmp = document.createElement('div');
-                 tmp.appendChild(clean.cloneNode(true));
-                 return tmp.innerHTML;
-               }
-               if (typeof clean.toString === 'function') return String(clean);
-             }
-             return escapeHtml(html);
+             return clean === host ? host : restricted();
            };
 
-           const addHeadingAnchors = (rootEl) => {
+           // Identidades futuras do host não necessariamente presentes durante o render.
+           const markdownHostFutureIds = new Set([
+             "dialogPromptFieldHeading", "dialogDeleteFolderNameInput", "jsonCopyFeedback",
+             "SVGAJr23c0y", "SVGEcIK9dOL", "SVGEcIK9dOLEmptyNote", "SVGObSJ6dNI",
+             "SVGUPLe7d8F", "SVGUPLe7d8FEmptyFolder", "SVGVJz9mbsS", "SVGk4d2PcWu"
+           ]);
+           const isMarkdownReservedIdentity = (value, hasMermaid) =>
+             markdownHostFutureIds.has(value) || /^(?:tab_|md-author-|md-code-|[di]?md-mermaid-)/.test(value)
+             || (hasMermaid && /^(?:actor[0-9]+|root-[0-9]+)$/.test(value));
+
+           const addHeadingAnchors = (rootEl, used, targets, anchorNames, reservedIdentity) => {
+             const pending = [];
+             const remember = (base, h) => {
+               if (base && !targets.has(base)) targets.set(base, h.id);
+             };
+             const generated = [];
              rootEl.querySelectorAll("h1,h2,h3,h4,h5,h6").forEach((h) => {
                const txt = h.textContent.trim();
-               if (!txt) return;
-               if (!h.id) h.id = slugify(txt);
+               if (!txt || h.id) return;
+               const slug = slugify(txt);
+               const reserved = reservedIdentity(slug);
+               const base = reserved ? `secao-${slug}`.slice(0, 80) : (slug || "secao");
+               generated.push([h, slug]);
+               if (!slug || reserved || used.has(base)) {
+                 pending.push([h, base]);
+               } else {
+                 h.id = base;
+                 used.add(base);
+               }
              });
+             // Preserve free natural slugs before allocating suffixes to collisions.
+             const nextSuffix = new Map();
+             for (const [h, base] of pending) {
+               if (!used.has(base) && !reservedIdentity(base)) {
+                 h.id = base;
+                 used.add(base);
+                 continue;
+               }
+               let n = nextSuffix.get(base) || 2;
+               let id;
+               do {
+                 const suffix = `-${n++}`;
+                 id = base.slice(0, 80 - suffix.length) + suffix;
+               } while (used.has(id) || reservedIdentity(id));
+               h.id = id;
+               used.add(id);
+               nextSuffix.set(base, n);
+             }
+             // An explicit ID, or an existing free slug, precedes the fallback alias.
+             for (const [h] of generated) remember(h.id, h);
+             for (const [h, slug] of generated) if (!anchorNames.has(slug)) remember(slug, h);
+           };
+
+           const isolateMarkdownIdentities = (rootEl, liveRoot) => {
+             const used = new Set(markdownHostFutureIds);
+             const hostNames = new Set(["fmt"]);
+             liveRoot.ownerDocument.querySelectorAll("[id],[name]").forEach((el) => {
+               if (el !== liveRoot && liveRoot.contains(el)) return;
+               if (el.id) used.add(el.id);
+               const name = el.getAttribute("name");
+               if (name) {
+                 hostNames.add(name);
+                 if (el.localName === "a" || el.localName === "map") used.add(name);
+               }
+             });
+             const hostIds = new Set(used);
+             const hasMermaid = !!rootEl.querySelector(".mermaid,pre code.language-mermaid");
+             const reservedIdentity = value => isMarkdownReservedIdentity(value, hasMermaid);
+             const identities = Array.from(rootEl.querySelectorAll("[id],[name]"));
+             // A fresh ID must not consume any author-supplied literal, even a later one.
+             const original = new Set();
+             for (const el of identities) {
+               for (const attr of ["id", "name"]) if (el.hasAttribute(attr)) original.add(el.getAttribute(attr));
+             }
+             let next = 0;
+             const allocate = () => {
+               let value;
+               do { value = `md-author-${++next}`; }
+               while (used.has(value) || original.has(value) || hostNames.has(value));
+               used.add(value);
+               return value;
+             };
+             const validId = value => value !== "" && !/[\t\n\f\r ]/.test(value);
+             const free = value => validId(value) && !used.has(value) && !reservedIdentity(value);
+             const targets = new Map();
+             const anchorNames = new Map();
+             const mapNames = new Map();
+             const controlNames = new Map();
+             // ID lookup has precedence over legacy named anchors, as in HTML fragment navigation.
+             for (const el of identities) {
+               if (!el.hasAttribute("id")) continue;
+               const raw = el.getAttribute("id");
+               if (!raw) { el.removeAttribute("id"); continue; }
+               const value = free(raw) ? raw : allocate();
+               used.add(value);
+               if (value !== raw) el.id = value;
+               if (!targets.has(raw)) targets.set(raw, value);
+             }
+             for (const el of identities) {
+               if (!el.hasAttribute("name")) continue;
+               const raw = el.getAttribute("name");
+               if (!raw) continue;
+               if (el.localName === "a" || el.localName === "map") {
+                 const same = el.id && (el.localName === "map" || targets.get(raw) === el.id);
+                 const value = same ? el.id : free(raw) && !hostNames.has(raw) ? raw : allocate();
+                 used.add(value);
+                 if (value !== raw) el.setAttribute("name", value);
+                 const names = el.localName === "a" ? anchorNames : mapNames;
+                 if (!names.has(raw)) names.set(raw, value);
+               } else if (hostIds.has(raw) || hostNames.has(raw) || reservedIdentity(raw) || raw.startsWith("batchCloseAction_")) {
+                 // Equal radio-group names remain equal inside the note.
+                 if (!controlNames.has(raw)) controlNames.set(raw, allocate());
+                 el.setAttribute("name", controlNames.get(raw));
+               }
+             }
+             addHeadingAnchors(rootEl, used, targets, anchorNames, reservedIdentity);
+             // A literal ID/name in the source is resolved once, never against the host.
+             const decodeFragment = value => {
+               try { return decodeURIComponent(value); } catch (_) { return value; }
+             };
+             const fragmentTarget = (value, names) => {
+               const raw = decodeFragment(value);
+               return (names ? names.get(value) : (targets.get(raw) || anchorNames.get(raw))) || null;
+             };
+             const encodeFragment = value => {
+               try { return encodeURIComponent(value); } catch (_) { return value; }
+             };
+             const listRefs = ["aria-controls", "aria-describedby", "aria-details", "aria-flowto", "aria-labelledby", "aria-owns", "headers"];
+             const singleRefs = ["aria-activedescendant", "aria-errormessage", "form", "list", "popovertarget", "commandfor"];
+             const idRefAttrs = [...listRefs, ...singleRefs, "for"];
+             const refSelector = [...idRefAttrs, "href", "xlink\\:href", "usemap"].map(attr => `[${attr}]`).join(",");
+             for (const el of rootEl.querySelectorAll(refSelector)) {
+               for (const attr of idRefAttrs) {
+                 if (!el.hasAttribute(attr)) continue;
+                 const raw = el.getAttribute(attr);
+                 const multiple = listRefs.includes(attr) || (attr === "for" && el.localName === "output");
+                 const tokens = multiple ? raw.split(/[\t\n\f\r ]+/).filter(Boolean) : [raw];
+                 const mapped = tokens.map(token => targets.get(token)).filter(Boolean);
+                 if (!mapped.length) el.removeAttribute(attr);
+                 else if (tokens.length !== mapped.length || tokens.some((token, i) => token !== mapped[i])) {
+                   el.setAttribute(attr, mapped.join(" "));
+                 }
+               }
+               for (const attr of ["href", "xlink:href", "usemap"]) {
+                 const raw = el.getAttribute(attr);
+                 if (!raw || raw === "#" || !raw.startsWith("#")) continue;
+                 const target = fragmentTarget(raw.slice(1), attr === "usemap" ? mapNames : null);
+                 if (target) {
+                   if (target !== (attr === "usemap" ? raw.slice(1) : decodeFragment(raw.slice(1)))) {
+                     const value = `#${attr === "usemap" ? target : encodeFragment(target)}`;
+                     if (attr === "xlink:href") el.setAttributeNS("http://www.w3.org/1999/xlink", attr, value);
+                     else el.setAttribute(attr, value);
+                   }
+                 } else if (attr !== "href" || el.localName !== "a" || raw.toLowerCase() !== "#top" || hostIds.has(decodeFragment(raw.slice(1)))) {
+                   el.removeAttribute(attr);
+                 }
+               }
+             }
+             // Only direct local functional IRIs in presentation attributes and CSSOM values.
+             // Generated Mermaid styles/selectors are handled by their existing pipeline.
+             const iriProperties = ["fill", "stroke", "filter", "clip-path", "mask", "marker", "marker-start", "marker-mid", "marker-end"];
+             const remapIri = value => {
+               const match = /^url\(\s*(?:"#([^"\\]*)"|'#([^'\\]*)'|#([^\s()'"\\]+))\s*\)(.*)$/i.exec(value.trim());
+               if (!match) return value;
+               const raw = match[1] ?? match[2] ?? match[3];
+               const target = targets.get(decodeFragment(raw));
+               if (!target) return match[4].trim() || "none";
+               if (target === decodeFragment(raw)) return value;
+               return `url("#${encodeFragment(target)}")${match[4]}`;
+             };
+             const iriSelector = ['[style*="url(" i]', ...iriProperties.map(attr => `[${attr}*="url(" i]`)].join(",");
+             for (const el of rootEl.querySelectorAll(iriSelector)) {
+               for (const prop of iriProperties) {
+                 if (el.namespaceURI === "http://www.w3.org/2000/svg" && el.hasAttribute(prop)) {
+                   const old = el.getAttribute(prop), value = remapIri(old);
+                   if (old !== value) el.setAttribute(prop, value);
+                 }
+                 const style = el.hasAttribute("style") ? el.style : null;
+                 const old = style?.getPropertyValue(prop);
+                 if (!old || style.getPropertyPriority(prop)) continue;
+                 const value = remapIri(old);
+                 if (old !== value) style.setProperty(prop, value);
+               }
+             }
+             // Syncbase/eventbase references in the existing SVG timing attributes.
+             for (const el of rootEl.querySelectorAll("[begin],[end]")) {
+               if (el.namespaceURI !== "http://www.w3.org/2000/svg") continue;
+               for (const attr of ["begin", "end"]) {
+                 const old = el.getAttribute(attr);
+                 if (!old) continue;
+                 const value = old.split(";").map(part => {
+                   const match = /^(\s*)([^\s]+)\.([a-zA-Z][\w-]*(?:\(\d+\))?[^;]*)$/.exec(part);
+                   if (!match) return part;
+                   const target = targets.get(match[2]);
+                   if (target && target !== match[2]) return `${match[1]}${target}.${match[3]}`;
+                   if (!target && (hostIds.has(match[2]) || reservedIdentity(match[2]))) return "indefinite";
+                   return part;
+                 }).join(";");
+                 if (value !== old) el.setAttribute(attr, value);
+               }
+             }
+           };
+
+           const stabilizeMarkdownTaskPairs = (host, liveRoot, marker) => {
+             const inputs = new Map(), labels = new Map();
+             for (const el of host.querySelectorAll(`[${marker}]`)) {
+               const value = el.getAttribute(marker);
+               el.removeAttribute(marker);
+               const match = /^(input|label)-(\d+)$/.exec(value);
+               if (!match) continue;
+               if (match[1] === "input" && el.localName === "input" && el.type === "checkbox") inputs.set(match[2], el);
+               if (match[1] === "label" && el.localName === "label") labels.set(match[2], el);
+             }
+             if (!inputs.size && !labels.size) return;
+             const generated = new Set(inputs.values());
+             const used = new Set(markdownHostFutureIds);
+             const reserve = el => {
+               if (el.id && !generated.has(el)) used.add(el.id);
+               if (el.hasAttribute("name")) used.add(el.getAttribute("name"));
+             };
+             host.querySelectorAll("[id],[name]").forEach(reserve);
+             liveRoot.ownerDocument.querySelectorAll("[id],[name]").forEach(el => {
+               if (el === liveRoot || !liveRoot.contains(el)) reserve(el);
+             });
+             let next = 0;
+             for (const [key, input] of inputs) {
+               let id;
+               do { id = `task-item-${++next}`; } while (used.has(id));
+               used.add(id);
+               input.id = id;
+               const label = labels.get(key);
+               if (label) label.htmlFor = id;
+             }
+             // Uma contraparte removida pelo parser/sanitizador não deve apontar para outra caixa.
+             for (const [key, label] of labels) if (!inputs.has(key)) label.removeAttribute("for");
+           };
+
+           const commitMarkdownPreview = (host, liveRoot, renderSeq, taskPairMarker) => {
+             stabilizeMarkdownTaskPairs(host, liveRoot, taskPairMarker);
+             // Não publicar IDs conflitantes nem URLs externas antes da autorização.
+             isolateMarkdownIdentities(host, liveRoot);
+             postprocessLinksAndImages(host);
+             gateMarkdownExternalMedia(host, liveRoot, renderSeq);
+             const fragment = host.ownerDocument.createDocumentFragment();
+             while (host.firstChild) fragment.appendChild(host.firstChild);
+             liveRoot.replaceChildren(fragment);
            };
 
            const markTightLists = (rootEl) => {
@@ -17620,6 +18202,7 @@ ${edgeFallbackRules}`;
              scheduleMdCodeBlockLayoutRefresh(ui.mdPreview, { force: true });
            };
 
+           let mdCodeViewportCounter = 0;
            const decorateCodeBlocks = (rootEl) => {
              // IMPORTANTE: wrap (quebra de linha) é POR BLOCO. Não persiste em "Personalização" e não usa tabState.
              const root = rootEl || ui?.mdPreview || document;
@@ -17641,18 +18224,15 @@ ${edgeFallbackRules}`;
                btn.className = "icon-btn";
                btn.innerHTML = svgHtml;
 
-               const tip = document.createElement("span");
-               tip.className = "tip";
-               btn.appendChild(tip);
-
+               codeTooltipButtons.add(btn);
                setButtonHintState(btn, {
                  label,
                  tip: tipText || label,
                  title: label,
-                 tipEl: tip
+                 useDataTip: true
                });
 
-               return { btn, tip };
+               return { btn };
              };
 
              const createFooter = (viewport) => {
@@ -17848,7 +18428,7 @@ const measure = (viewport, pre, code, block) => {
 
                const viewport = document.createElement("div");
                viewport.className = "code-viewport";
-               viewport.id = `md-code-${Math.random().toString(36).slice(2,10)}`;
+               viewport.id = `md-code-${++mdCodeViewportCounter}`;
 
                const footerUI = createFooter(viewport);
 
@@ -17872,7 +18452,7 @@ const measure = (viewport, pre, code, block) => {
                    label,
                    tip: isWrapped ? "Sem quebra" : "Quebrar linha",
                    title: label,
-                   tipEl: wrapUI.tip,
+                   useDataTip: true,
                    iconHtml: isWrapped ? svg.justify : svg.wrap
                  });
                };
@@ -17880,7 +18460,10 @@ const measure = (viewport, pre, code, block) => {
                const refresh = () => {
                  const s = measure(viewport, pre, code, block);
                  const isWrapped = block.classList.contains("wrap");
-                 wrapUI.btn.hidden = !(s.hasOverflowX || isWrapped);
+                 const hideWrap = !(s.hasOverflowX || isWrapped);
+                 if (hideWrap && document.activeElement === wrapUI.btn) copyUI.btn.focus({ preventScroll: true });
+                 wrapUI.btn.hidden = hideWrap;
+                 refreshAuthorTooltip(wrapUI.btn);
 
                  if (isMermaidCodeBlock) {
                    footerUI.footer.hidden = true;
@@ -17915,12 +18498,12 @@ const measure = (viewport, pre, code, block) => {
                  const ok = wrote || tryExecCommandCopy(textToCopy);
 
                  if (ok) {
-                   const prev = copyUI.tip.textContent;
+                   const prev = copyUI.btn.dataset.tip;
                    setButtonHintState(copyUI.btn, {
                      label: "Copiar código",
                      tip: "Copiado!",
                      title: "Copiar código",
-                     tipEl: copyUI.tip,
+                     useDataTip: true,
                      iconHtml: svg.check
                    });
                    toast("Copiado ✅");
@@ -17931,7 +18514,7 @@ const measure = (viewport, pre, code, block) => {
                          label: "Copiar código",
                          tip: prev,
                          title: "Copiar código",
-                         tipEl: copyUI.tip,
+                         useDataTip: true,
                          iconHtml: svg.copy
                        });
                      } catch {}
@@ -17965,6 +18548,160 @@ const measure = (viewport, pre, code, block) => {
              scheduleMdCodeBlockLayoutRefresh(root, { force: true });
            };
 
+           // Consentimento por mídia e por geração do preview. Nunca persistido em preferências.
+           const markdownActiveExternalMedia = new Set();
+           const classifyMarkdownMediaUrl = (raw) => {
+             try {
+               const url = new URL(String(raw), document.baseURI);
+               if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+               return url.origin === location.origin ? null : url;
+             } catch (_) { return null; }
+           };
+           // OBS-B07-01/OBS-B07-02: qualquer URL de mídia que vá à rede (http/https), inclusive relativa ou da
+           // própria origem, exige gesto: o servidor pode redirecioná-la a outra origem antes da autorização
+           // (Fetch, HTTP-redirect fetch). Imagem relativa não chega aqui: vai ao pipeline local sem src.
+           // Fragmento (#id) não é rede. Mesma normalização do parser de URL para o fragmento inicial.
+           const isMarkdownNetworkUrl = (raw) => {
+             const value = String(raw ?? "").replace(/[\t\n\r]/g, "").replace(/^[\u0000-\u0020]+/, "");
+             if (!value || value.startsWith("#")) return null;
+             try {
+               const url = new URL(value, document.baseURI);
+               return (url.protocol === "https:" || url.protocol === "http:") ? url : null;
+             } catch (_) { return null; }
+           };
+           const classifyMarkdownGatedMediaUrl = (raw) => isMarkdownNetworkUrl(raw);
+           const releaseMarkdownExternalMedia = () => {
+             for (const media of markdownActiveExternalMedia) {
+               for (const [node, attr] of media.entries) node.removeAttribute(attr);
+               if (media.root.matches("audio,video")) {
+                 media.root.pause();
+                 media.root.load();
+               }
+             }
+             markdownActiveExternalMedia.clear();
+           };
+
+           // CSS de autor não é um canal de autorização de mídia. Preserva IRIs locais (#id), data:image
+           // e valores CSS comuns; rejeita URL de rede (inclusive da própria origem: redirect) e formas ambíguas.
+           const markdownCssMediaValueAllowed = (value) => {
+             // CSSOM serializa funções URL de propriedades reconhecidas. Valores ambíguos
+             // (escapes e substituição de imagem por var) não são canais autorizados.
+             if (/\\/.test(value)) return false;
+             const local = (raw) => raw.startsWith("#") || /^data:image\/(?:png|gif|jpeg|jpg|webp);/i.test(raw);
+             let allowed = true;
+             const rest = value.replace(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^"'()\s]+))\s*\)/gi, (_, a, b, c) => {
+               if (!local(a ?? b ?? c)) allowed = false;
+               return "";
+             });
+             if (!allowed || /url\s*\(/i.test(rest)) return false;
+             if (/(?:-webkit-)?image-set\s*\(|\b(?:image|cross-fade|src)\s*\(/i.test(rest)) {
+               if (/var\s*\(/i.test(rest)) return false;
+               for (const match of rest.matchAll(/"([^"]*)"|'([^']*)'/g)) if (!local(match[1] ?? match[2])) return false;
+             }
+             return true;
+           };
+           const neutralizeMarkdownAuxiliaryMedia = (root) => {
+             for (const el of root.querySelectorAll("[style],[background],[href],[xlink\\:href],[src],[poster],[attributeName],[fill],[stroke],[filter],[mask],[clip-path],[marker-start],[marker-mid],[marker-end]")) {
+               // src/poster de mídia HTML são tratados pelo gate principal. Demais canais
+               // automáticos não podem ser usados como alternativa à autorização.
+               if (el.hasAttribute("background") && isMarkdownNetworkUrl(el.getAttribute("background"))) el.removeAttribute("background");
+               if (el.hasAttribute("src") && !el.matches("img,audio,video,source,track") && isMarkdownNetworkUrl(el.getAttribute("src"))) el.removeAttribute("src");
+               if (el.hasAttribute("poster") && !el.matches("video")) el.removeAttribute("poster");
+               if (el.namespaceURI === "http://www.w3.org/2000/svg") {
+                 if (el.localName !== "a") for (const attr of ["href", "xlink:href"]) {
+                   if (el.hasAttribute(attr) && isMarkdownNetworkUrl(el.getAttribute(attr))) el.removeAttribute(attr);
+                 }
+                 const animated = String(el.getAttribute("attributeName") || "").toLowerCase();
+                 const iriAttrs = ["fill", "stroke", "filter", "mask", "clip-path", "marker-start", "marker-mid", "marker-end"];
+                 const animatedUrl = ["href", "xlink:href", "src", "poster"].includes(animated);
+                 if (animatedUrl || animated === "style" || iriAttrs.includes(animated)) {
+                   const values = ["values", "from", "to", "by"].flatMap(attr => el.hasAttribute(attr) ? el.getAttribute(attr).split(";") : []);
+                   if (values.some(value => animatedUrl ? !!isMarkdownNetworkUrl(value.trim()) : !markdownCssMediaValueAllowed(value))) {
+                     el.remove();
+                     continue;
+                   }
+                 }
+                 for (const attr of iriAttrs) {
+                   if (el.hasAttribute(attr) && !markdownCssMediaValueAllowed(el.getAttribute(attr))) el.removeAttribute(attr);
+                 }
+               }
+               if (el.hasAttribute("style") && el.style) {
+                 for (const prop of Array.from(el.style)) {
+                   if (!markdownCssMediaValueAllowed(el.style.getPropertyValue(prop))) el.style.removeProperty(prop);
+                 }
+               }
+             }
+           };
+           const makeMarkdownMediaPlaceholder = (owner, domains, label, activate) => {
+             const shell = owner.createElement("span");
+             shell.className = "md-external-media";
+             const text = owner.createElement("span");
+             text.textContent = `${label} externa: ${domains.join(", ")}`;
+             const button = owner.createElement("button");
+             button.type = "button";
+             button.textContent = "Carregar";
+             button.setAttribute("aria-label", `Carregar ${label.toLowerCase()} externa de ${domains.join(", ")}`);
+             button.addEventListener("click", (event) => { if (event.isTrusted) activate(shell, button); });
+             shell.append(text, button);
+             return shell;
+           };
+           const gateMarkdownExternalMedia = (host, liveRoot, renderSeq) => {
+             neutralizeMarkdownAuxiliaryMedia(host);
+             const groups = new Map();
+             for (const node of host.querySelectorAll("img[src],audio[src],video[src],video[poster],source[src],track[src]")) {
+               const group = node.closest("picture,audio,video") || (node.matches("img,audio,video") ? node : null);
+               for (const attr of ["src", "poster"]) {
+                 if (!node.hasAttribute(attr)) continue;
+                 const raw = node.getAttribute(attr);
+                 const url = classifyMarkdownGatedMediaUrl(raw);
+                 if (!url) continue;
+                 node.removeAttribute(attr);
+                 // CSP vigente permite HTTPS externo, não HTTP externo; HTTP só na própria origem.
+                 if ((url.protocol !== "https:" && url.origin !== location.origin) || !group) continue;
+                 if (!groups.has(group)) groups.set(group, []);
+                 groups.get(group).push([node, attr, raw, url.host]);
+               }
+             }
+             for (const [root, entries] of groups) {
+               if (!host.contains(root)) continue;
+               const domains = [...new Set(entries.map(entry => entry[3]))];
+               const label = root.matches("audio") ? "Mídia de áudio" : root.matches("video") ? "Mídia de vídeo" : "Imagem";
+               // Em mídia mista, não bloquear o componente local já autorizado.
+               const hasLocal = root.hasAttribute("src") || root.hasAttribute("poster") || !!root.querySelector("[src],[data-md-local-src]") || root.hasAttribute(MD_LOCAL_IMAGE_ATTR);
+               const wasHidden = root.hidden;
+               if (!hasLocal) root.hidden = true;
+               // Uma imagem-link não pode receber um botão interativo dentro do <a>.
+               const link = root.closest("a[href]");
+               const hideLink = !!link && !hasLocal && !link.textContent.trim() && link.querySelectorAll("img,audio,video,picture").length === 1;
+               const linkWasHidden = link?.hidden;
+               if (hideLink) link.hidden = true;
+               const alt = root.matches("img") ? root.getAttribute("alt") : root.querySelector("img")?.getAttribute("alt");
+               const shell = makeMarkdownMediaPlaceholder(host.ownerDocument, domains, label, (placeholder) => {
+                 if (renderSeq !== __mdPreviewRenderSeq || !liveRoot.contains(placeholder) || !liveRoot.contains(root)) return;
+                 // Atribuir URLs somente depois de um gesto real e de conferir a geração.
+                 root.hidden = wasHidden;
+                 if (hideLink) link.hidden = linkWasHidden;
+                 markdownActiveExternalMedia.add({ root, entries });
+                 for (const [node, attr, raw] of entries) node.setAttribute(attr, raw);
+                 if (root.matches("audio,video")) root.load();
+                 const focusTarget = link || (root.matches("picture") ? root.querySelector("img") : root);
+                 if (focusTarget) {
+                   if (!focusTarget.hasAttribute("tabindex")) focusTarget.tabIndex = -1;
+                   focusTarget.focus({ preventScroll: true });
+                 }
+                 placeholder.remove();
+                 scheduleMdCodeBlockLayoutRefresh(liveRoot, { force: true });
+                 scheduleMdPreviewToTopVisibility();
+               });
+               if (alt) {
+                 shell.firstElementChild.append(host.ownerDocument.createTextNode(` — ${alt}`));
+                 const button = shell.querySelector("button");
+                 button.setAttribute("aria-label", `${button.getAttribute("aria-label")}: ${alt}`);
+               }
+               (link || root.closest("button, label") || root).before(shell);
+             }
+           };
+
            const postprocessLinksAndImages = (rootEl) => {
              // Links: target blank + rel
              rootEl.querySelectorAll("a[href]").forEach((a) => {
@@ -17975,13 +18712,6 @@ const measure = (viewport, pre, code, block) => {
                a.setAttribute("rel", "noopener noreferrer");
              });
 
-             // Recursos de imagem externos continuam permitidos pela CSP (img-src https:),
-             // mas nunca recebem Referer da página VIVO NOTE.
-             rootEl.querySelectorAll("img[src]").forEach((img) => {
-               const src = String(img.getAttribute("src") || "");
-               if (/^https:\/\//i.test(src)) img.setAttribute("referrerpolicy", "no-referrer");
-             });
-
              // Auto-embed: links que são só uma URL de imagem viram <img>
              const imgExt = /\.(png|jpe?g|gif|webp|svg)(\?.*)?$/i;
              rootEl.querySelectorAll("a[href]").forEach((a) => {
@@ -17990,13 +18720,12 @@ const measure = (viewport, pre, code, block) => {
                if (!href || !imgExt.test(href)) return;
                if (txt !== href) return;
 
-               const img = document.createElement("img");
+               const img = rootEl.ownerDocument.createElement("img");
                img.alt = "";
                if (isMarkdownLocalImageReference(href)) {
                  img.setAttribute(MD_LOCAL_IMAGE_ATTR, href);
                } else {
-                 img.src = href;
-                 img.referrerPolicy = "no-referrer";
+                 img.setAttribute("src", href);
                }
                img.loading = "lazy";
                img.decoding = "async";
@@ -18006,32 +18735,94 @@ const measure = (viewport, pre, code, block) => {
              });
            };
 
-           const preprocessMarkdownForImages = (src) => {
-             // Converte linhas que são SOMENTE uma URL de imagem em Markdown de imagem,
-             // mas nunca altera conteúdo dentro de fenced code blocks ``` / ~~~.
-             const lines = String(src || "").split(/\r?\n/);
+           const preprocessMarkdownForImages = (src, md) => {
+             // Only convert standalone image URLs in parser-classified inline content.
+             // Keep literal blocks and the structure of their containing lists/quotes intact.
+             const lines = String(src || "").split(/\r\n?|\n/);
              const imgRe = /^(https?:\/\/\S+\.(?:png|jpe?g|gif|webp|svg))(?:\?\S+)?$/i;
-             let fenceChar = "";
-             let fenceLen = 0;
-             return lines.map((line) => {
-               const t = line.trim();
-               const fenceMatch = t.match(/^(`{3,}|~{3,})/);
-               if (fenceMatch) {
-                 const marker = fenceMatch[1];
-                 const ch = marker[0];
-                 if (!fenceChar) {
-                   fenceChar = ch;
-                   fenceLen = marker.length;
-                 } else if (ch === fenceChar && marker.length >= fenceLen) {
-                   fenceChar = "";
-                   fenceLen = 0;
-                 }
-                 return line;
+             const matches = lines.map((line) => line.trim().match(imgRe));
+             const text = lines.join("\n");
+             if (!matches.some(Boolean)) return text;
+
+             // Cache only context-independent literal summaries for this invocation.
+             // The pinned inline rules for code, math and HTML require `, $ or < respectively.
+             // References and footnotes can depend on or mutate env: keep the original full path for them.
+             const cache = new Map();
+             const summaries = new WeakMap();
+             const literalChildren = (items) => items.flatMap((item) => {
+               if (item.type === "code_inline" || item.type === "math_inline" || item.type === "html_inline") {
+                 return [[item.type, item.content, item.markup]];
                }
-               if (fenceChar || !t) return line;
-               const m = t.match(imgRe);
-               return m ? `![](${m[0]})` : line;
-             }).join("\n");
+               return item.children ? literalChildren(item.children) : [];
+             });
+             const literalSignature = (items) => JSON.stringify(literalChildren(items));
+             const summarize = (content, env, independent) => {
+               if (independent && !/[`$<\[\]^&\\]/.test(content)) return { literal: "[]", single: false };
+               const cacheable = independent && content.length <= 4096;
+               if (cacheable && cache.has(content)) return cache.get(content);
+               const children = [];
+               md.inline.parse(content, md, env, children);
+               const result = { literal: literalSignature(children), single: children.length === 1 };
+               if (cacheable && cache.size < 256) cache.set(content, result);
+               return result;
+             };
+             const parse = (source) => {
+               const env = {};
+               const tokens = [];
+               md.block.parse(source.replace(/\0/g, "\uFFFD"), md, env, tokens);
+               const independent = Object.keys(env).length === 0 && !source.includes("^");
+               for (const item of tokens) {
+                 if (item.type === "inline") summaries.set(item, summarize(item.content, env, independent));
+               }
+               return tokens;
+             };
+             const tokens = parse(text);
+             const replacements = new Map();
+             // Inline source ranges permit conversion only outside literal blocks.
+             for (const item of tokens) {
+               if (item.type !== "inline" || !item.map) continue;
+               const parts = item.content.split("\n");
+               const [start, end] = item.map;
+               const { literal, single } = summaries.get(item);
+               if (single && literal !== "[]") continue;
+               const candidates = [];
+               for (let offset = 0; offset < parts.length && start + offset < end; offset++) {
+                 const index = start + offset;
+                 const match = matches[index];
+                 if (match && parts[offset].trim() === match[0]) candidates.push({ offset, index, image: `![](${match[0]})` });
+               }
+               if (!candidates.length) continue;
+               const preservesLiterals = () => {
+                 const content = parts.join("\n");
+                 return summarize(content, {}, !content.includes("^")).literal === literal;
+               };
+               const originals = parts.slice();
+               for (const { offset, image } of candidates) parts[offset] = image;
+               let accepted = candidates;
+               if (literal !== "[]" && !preservesLiterals()) {
+                 // Resolve mixed literal/prose paragraphs only when the batch changes literal content.
+                 for (const { offset } of candidates) parts[offset] = originals[offset];
+                 accepted = candidates.filter(({ offset, image }) => {
+                   parts[offset] = image;
+                   if (preservesLiterals()) return true;
+                   parts[offset] = originals[offset];
+                   return false;
+                 });
+               }
+               for (const { index, image } of accepted) {
+                 // Preserve leading indentation so a list continuation cannot escape its container.
+                 replacements.set(index, lines[index].match(/^\s*/)[0] + image);
+               }
+             }
+             if (!replacements.size) return text;
+             const result = lines.map((line, index) => replacements.get(index) ?? line).join("\n");
+             // Recheck actual block structure and literal content after source-level replacement.
+             // If a parser extension makes the mapping ambiguous, prefer the original Markdown.
+             const structure = (items) => JSON.stringify(items.map((item) => [
+               item.type, item.tag, item.nesting, item.level, item.map, item.hidden, item.attrs, item.markup, item.info, item.meta,
+               item.type === "inline" ? summaries.get(item).literal : item.content
+             ]));
+             return structure(parse(result)) === structure(tokens) ? result : text;
            };
            // Preserva NBSP (ex.: ALT+255 no Windows) como caractere real no preview Markdown.
            // Usa token dinâmico por renderização, validado contra o próprio texto, para evitar colisão
@@ -18049,9 +18840,12 @@ const measure = (viewport, pre, code, block) => {
            };
            const protectMarkdownSpecialChars = (src) => {
              const base = String(src || "");
-             if (!base.includes(" ")) return { text: base, nbspSentinel: "" };
+             // OBS-AUTO14-01: NBSP entre caracteres visíveis segue a regra CommonMark (ênfase, destino de link);
+             // protege só as sequências que o parser apararia (início/fim de linha ou vizinhas de espaço/TAB).
+             const trimmable = /(?<=^|[ \t])\u00a0+|\u00a0+(?=$|[ \t])/gm;
+             if (!base.includes("\u00a0") || !trimmable.test(base)) return { text: base, nbspSentinel: "" };
              const nbspSentinel = createMarkdownNbspSentinel(base);
-             return { text: base.replace(/ /g, nbspSentinel), nbspSentinel };
+             return { text: base.replace(trimmable, (run) => nbspSentinel.repeat(run.length)), nbspSentinel };
            };
            const restoreMarkdownSpecialCharsInHtml = (html, nbspSentinel) => {
              const base = String(html || "");
@@ -18411,6 +19205,8 @@ const measure = (viewport, pre, code, block) => {
 
 let __mdPreviewRenderSeq = 0;
            const leaveMarkdownPreview = () => {
+             releaseMarkdownExternalMedia();
+             if (codeTooltipButtons.has(tooltipAnchor)) clearAuthorTooltip();
              __mdPreviewRenderSeq += 1;
              if (mdSplitScrollSyncRaf) cancelAnimationFrame(mdSplitScrollSyncRaf);
              mdSplitScrollSyncRaf = 0;
@@ -18442,6 +19238,8 @@ let __mdPreviewRenderSeq = 0;
            };
 
            const renderMarkdownPreview = (mdText, tabId) => {
+             releaseMarkdownExternalMedia();
+             if (tooltipAnchor && codeTooltipButtons.has(tooltipAnchor)) clearAuthorTooltip();
              const sourceText = String(mdText ?? "");
              const renderSeq = ++__mdPreviewRenderSeq;
              const md = ensureMarkdown();
@@ -18451,31 +19249,38 @@ let __mdPreviewRenderSeq = 0;
                return;
              }
 
-             const { text: src, nbspSentinel } = protectMarkdownSpecialChars(preprocessMarkdownForImages(sourceText));
+             const { text: src, nbspSentinel } = protectMarkdownSpecialChars(preprocessMarkdownForImages(sourceText, md));
 
-             let html = md.render(src);
+             // Nomes de atributos HTML não decodificam entidades; escolher um nome ausente do texto autoral.
+             let taskPairMarker = "data-vivo-task-pair";
+             const sourceLower = src.toLowerCase();
+             while (sourceLower.includes(taskPairMarker)) taskPairMarker += "-";
+             let html = md.render(src, { taskPairMarker });
 
              html = restoreMarkdownSpecialCharsInHtml(html, nbspSentinel);
-             html = sanitizeMarkdownHtml(html);
-
-             // A transformação de emojis recebe somente HTML já sanitizado.
-             // Se gerar imagens, revalida o resultado com a mesma política antes da inserção.
-             if (__mdPurifyHooksInstalled === true) {
-               const withEmojiImages = applyEmojiImagesToHtml(html);
-               if (withEmojiImages !== html) html = sanitizeMarkdownHtml(withEmojiImages);
+             try {
+               let host = sanitizeMarkdownHtml(html);
+               // Emojis recebem HTML sanitizado; nenhum nó é adotado no documento ativo.
+               if (__mdPurifyHooksInstalled === true) {
+                 const sanitized = host.innerHTML;
+                 const withEmojiImages = applyEmojiImagesToHtml(sanitized);
+                 if (withEmojiImages !== sanitized) host = sanitizeMarkdownHtml(withEmojiImages);
+               }
+               commitMarkdownPreview(host, ui.mdPreview, renderSeq, taskPairMarker);
              }
-
-             ui.mdPreview.innerHTML = html;
+             catch (_) {
+               ui.mdPreview.replaceChildren(document.createTextNode(sourceText));
+               reportMarkdownPreviewFailure("identificadores");
+               return;
+             }
              if (ui.mdPreviewStatus) ui.mdPreviewStatus.textContent = __mdPurifyHooksInstalled === false
                ? 'Preview restrito: falha nas proteções.' : 'Preview Markdown atualizado.';
-             postprocessLinksAndImages(ui.mdPreview);
              resolveMarkdownLocalImages(ui.mdPreview, tabId, renderSeq).catch(() => {
                if (renderSeq === __mdPreviewRenderSeq) reportMarkdownPreviewFailure("imagens locais");
              });
              markTightLists(ui.mdPreview);
              wrapTables(ui.mdPreview);
              decorateGithubAlerts(ui.mdPreview);
-             addHeadingAnchors(ui.mdPreview);
              decorateCodeBlocks(ui.mdPreview);
              renderMermaidDiagrams(ui.mdPreview, { renderSeq });
 
@@ -18506,7 +19311,10 @@ let __mdPreviewRenderSeq = 0;
              if (!ui.mdModeToggle) return;
              const isMd = !!node && node.ext === "md";
              ui.mdModeToggle.classList.toggle("is-hidden", !isMd);
-             if (!isMd) return;
+             if (!isMd) {
+               if (ui.mdModeToggle.contains(tooltipAnchor)) clearAuthorTooltip();
+               return;
+             }
              const mode = ["edit", "split", "preview"].includes(state.mdMode) ? state.mdMode : "preview";
              ui.mdModeToggle.dataset.mode = mode;
              [ui.btnMdEdit, ui.btnMdLivePreview, ui.btnMdPreview].forEach((btn) => {
@@ -18540,56 +19348,190 @@ let __mdPreviewRenderSeq = 0;
              }, 120);
            };
 
+           const getMdSplitGeometry = (workspace, handle) => {
+             const { width: total, height: block } = workspace.getBoundingClientRect();
+             const measuredDivider = handle.getBoundingClientRect().width;
+             const dividerW = Math.max(6, measuredDivider || 6);
+             const usable = Math.max(0, total - dividerW);
+             const minPane = Math.min(usable / 2, 240, Math.max(120, usable * 0.25));
+             return { total, block, measuredDivider, usable, minPane };
+           };
+
+           let mdSplitMinBlock = Infinity;
+           let mdSplitActivationPending = false;
+           let mdSplitActivationRaf = 0;
+           let mdSplitDeferredViewportSync = null;
+           const cancelMdSplitActivation = () => {
+             if (mdSplitActivationRaf) cancelAnimationFrame(mdSplitActivationRaf);
+             mdSplitActivationRaf = 0;
+             mdSplitActivationPending = false;
+             mdSplitDeferredViewportSync = null;
+           };
+           const refreshMdSplitBudget = () => {
+             if (mdSplitActivationPending) return;
+             const resolved = ui.mdWorkspace ? getComputedStyle(ui.mdWorkspace).minHeight : "";
+             const value = resolved.endsWith("px") ? Number(resolved.slice(0, -2)) : NaN;
+             mdSplitMinBlock = Number.isFinite(value) && value > 0 ? value : Infinity;
+           };
+           const isMdSplitUsable = ({ total, block, measuredDivider }) =>
+             Number.isFinite(total) && total > 12 && Number.isFinite(block) && block >= mdSplitMinBlock && Number.isFinite(measuredDivider) && measuredDivider > 0;
+
+           const deactivateMdSplit = () => {
+             const handle = ui.mdSplitDivider;
+             if (!handle) return;
+             const hadFocus = setLayoutSeparatorInactive(handle);
+             finishMdSplitResize?.({ discardPending: true });
+             setLayoutSeparatorInactive(handle);
+             if (hadFocus) focusReachableLayoutControl(["btnHeaderToggle", "btnMdEdit", "search", "hintShortcutsButton"]);
+           };
+           const syncMdSplitAccessibleValue = () => {
+             if (mdSplitActivationPending) return;
+             const { mdSplitDivider: handle, mdWorkspace: workspace, editorSearchHost: editorHost } = ui;
+             if (!handle) return;
+             if (state.mdMode !== "split" || !workspace || !editorHost) { deactivateMdSplit(); return; }
+             const geometry = getMdSplitGeometry(workspace, handle);
+             const { usable, minPane } = geometry;
+             const rect = handle.getBoundingClientRect();
+             if (!isMdSplitUsable(geometry) || rect.right <= 0 || rect.bottom <= 0 ||
+                 rect.left >= innerWidth || rect.top >= innerHeight) { deactivateMdSplit(); return; }
+             // Inert elements do not participate in hit testing. Keep the inactive
+             // tab order until the candidate has a genuinely reachable point.
+             if (handle.inert) handle.inert = false;
+             if (!hasVisibleLayoutPoint(handle)) { deactivateMdSplit(); return; }
+             const width = editorHost.getBoundingClientRect().width;
+             if (!Number.isFinite(width) || width < 0) { deactivateMdSplit(); return; }
+             const current = Math.round(width);
+             // Preserve the existing clamp, including a current position outside it after a layout change.
+             const min = Math.min(current, Math.round(minPane));
+             const max = Math.max(current, Math.round(Math.max(minPane, usable - minPane)));
+             for (const [name, value] of Object.entries({
+               "aria-valuemin": String(min),
+               "aria-valuemax": String(max),
+               "aria-valuenow": String(current),
+               "aria-valuetext": `${current} pixels`
+             })) {
+               if (handle.getAttribute(name) !== value) handle.setAttribute(name, value);
+             }
+             handle.tabIndex = 0;
+           };
+
+           const syncMdSplitTypography = () => {
+             refreshMdSplitBudget();
+             if (state.mdMode === "split") syncMdSplitAccessibleValue();
+           };
+
+           let finishMdSplitResize = null;
            const bindMdSplitResize = () => {
              const handle = ui.mdSplitDivider;
              const workspace = ui.mdWorkspace;
              if (!handle || !workspace || !bindElementOnce(handle, "mdSplitBound")) return;
 
-             let dragging = false;
+             let activePointerId = null;
              let startX = 0;
              let startW = 0;
+             let startWidthPreference = "";
+             let preserveCancelledWidth = false;
+             // OBS-FN-SPLIT-01: intenção do usuário (px) separada da largura medida; null = padrão CSS.
+             let preferredWidth = null;
+             let startPreferredWidth = null;
              let moveRaf = 0;
              let pendingWidth = null;
+             let observerReady = false;
+             let accessibleRaf = 0;
 
-             const applyWidth = (candidate, { syncScroll = true } = {}) => {
-               const total = workspace.getBoundingClientRect().width;
-               if (!Number.isFinite(total) || total <= 12) return;
-               const dividerW = Math.max(6, handle.getBoundingClientRect().width || 6);
-               const usable = Math.max(0, total - dividerW);
-               const minPane = Math.min(240, Math.max(120, usable * 0.25));
+             const syncAccessibleValue = () => {
+               if (accessibleRaf) {
+                 cancelAnimationFrame(accessibleRaf);
+                 accessibleRaf = 0;
+               }
+               syncMdSplitAccessibleValue();
+             };
+
+             const applyWidth = (candidate, { syncScroll = true, deferAccessibleSync = false, userResize = false } = {}) => {
+               const geometry = getMdSplitGeometry(workspace, handle);
+               const { usable, minPane } = geometry;
+               if (handle.inert || !isMdSplitUsable(geometry) || !hasVisibleLayoutPoint(handle)) { syncAccessibleValue(); return false; }
                const next = Math.max(minPane, Math.min(Number(candidate) || usable / 2, usable - minPane));
+               if (userResize) { preserveCancelledWidth = false; preferredWidth = next; }
                workspace.style.setProperty("--md-split-editor-width", `${Math.round(next)}px`);
+               // During drag, measure the real layout in the existing observer. A frame fallback
+               // also covers writes that do not change the observed box or skip notification.
+               if (deferAccessibleSync && observerReady && state.mdMode === "split") {
+                 if (!accessibleRaf) accessibleRaf = requestAnimationFrame(syncAccessibleValue);
+               } else {
+                 syncAccessibleValue();
+               }
                if (syncScroll && state.mdMode === "split") resyncMdSplitScroll();
+               return true;
              };
 
              const flushWidth = () => {
                moveRaf = 0;
                if (!Number.isFinite(pendingWidth)) return;
-               applyWidth(pendingWidth, { syncScroll: false });
+               const width = pendingWidth;
                pendingWidth = null;
+               applyWidth(width, { syncScroll: false, deferAccessibleSync: activePointerId !== null, userResize: true });
              };
 
              const onMove = (event) => {
-               if (!dragging) return;
+               if (activePointerId === null || event.pointerId !== activePointerId) return;
+               if ((event.buttons & 1) === 0 || state.mdMode !== "split" || handle.inert) {
+                 stop({ discardPending: handle.inert });
+                 return;
+               }
                pendingWidth = startW + (event.clientX - startX);
                if (!moveRaf) moveRaf = requestAnimationFrame(flushWidth);
                event.preventDefault();
              };
 
-             const stop = () => {
-               if (!dragging) return;
-               dragging = false;
+             const onEnd = (event) => {
+               if (event.pointerId === activePointerId) stop();
+             };
+             const onLostCapture = (event) => {
+               if (event.pointerId === activePointerId && !handle.hasPointerCapture(event.pointerId)) stop();
+             };
+             const onWindowBlur = (event) => {
+               if (event.target === window) stop();
+             };
+             const onVisibilityChange = () => {
+               if (document.visibilityState === "hidden") stop();
+             };
+
+             const stop = ({ discardPending = false } = {}) => {
+               if (activePointerId === null) return;
+               // A terminal event can precede the resize/observer notification.
+               discardPending ||= state.mdMode !== "split" || handle.inert ||
+                 !isMdSplitUsable(getMdSplitGeometry(workspace, handle)) || !hasVisibleLayoutPoint(handle);
+               const pointerId = activePointerId;
+               activePointerId = null;
+
+               window.removeEventListener("pointermove", onMove, true);
+               window.removeEventListener("pointerup", onEnd, true);
+               window.removeEventListener("pointercancel", onEnd, true);
+               window.removeEventListener("blur", onWindowBlur);
+               document.removeEventListener("visibilitychange", onVisibilityChange);
+               handle.removeEventListener("lostpointercapture", onLostCapture);
+               try {
+                 if (handle.hasPointerCapture(pointerId)) handle.releasePointerCapture(pointerId);
+               } catch (_) {}
 
                if (moveRaf) {
                  cancelAnimationFrame(moveRaf);
                  moveRaf = 0;
                }
-               flushWidth();
+               if (discardPending) {
+                 pendingWidth = null;
+                 // Restore the committed preference, not the last measured pixel width.
+                 // An absent inline value must remain absent (CSS default).
+                 if (startWidthPreference) workspace.style.setProperty("--md-split-editor-width", startWidthPreference);
+                 else workspace.style.removeProperty("--md-split-editor-width");
+                 preferredWidth = startPreferredWidth;
+                 preserveCancelledWidth = true;
+               } else flushWidth();
+               startWidthPreference = "";
+               if (discardPending || accessibleRaf) syncAccessibleValue();
 
                document.documentElement.classList.remove("is-resizing-md-split");
-               window.removeEventListener("pointermove", onMove, true);
-               window.removeEventListener("pointerup", stop, true);
-               window.removeEventListener("pointercancel", stop, true);
 
                // Recalcula somente no tamanho final; durante o drag o CSS faz o reflow.
                try { scheduleMdCodeBlockLayoutRefresh(ui.mdPreview, { force: true }); } catch (_) {}
@@ -18597,36 +19539,107 @@ let __mdPreviewRenderSeq = 0;
                try { scheduleMdPreviewToTopVisibility(); } catch (_) {}
              };
 
+             finishMdSplitResize = stop;
+
              handle.addEventListener("pointerdown", (event) => {
-               if (state.mdMode !== "split") return;
-               dragging = true;
+               if (state.mdMode !== "split" || activePointerId !== null || event.button !== 0 || (event.buttons & 1) === 0 || handle.inert) return;
+               refreshMdSplitBudget();
+               if (!isMdSplitUsable(getMdSplitGeometry(workspace, handle)) || !hasVisibleLayoutPoint(handle)) { syncAccessibleValue(); return; }
+               activePointerId = event.pointerId;
+               startWidthPreference = workspace.style.getPropertyValue("--md-split-editor-width");
+               startPreferredWidth = preferredWidth;
                startX = event.clientX;
                startW = ui.editorSearchHost?.getBoundingClientRect().width || (workspace.getBoundingClientRect().width / 2);
                pendingWidth = null;
-               try { handle.setPointerCapture(event.pointerId); } catch (_) {}
+               try {
+                 handle.setPointerCapture(event.pointerId);
+                 if (handle.hasPointerCapture(event.pointerId)) handle.addEventListener("lostpointercapture", onLostCapture);
+               } catch (_) {}
                document.documentElement.classList.add("is-resizing-md-split");
                window.addEventListener("pointermove", onMove, true);
-               window.addEventListener("pointerup", stop, true);
-               window.addEventListener("pointercancel", stop, true);
+               window.addEventListener("pointerup", onEnd, true);
+               window.addEventListener("pointercancel", onEnd, true);
+               window.addEventListener("blur", onWindowBlur);
+               document.addEventListener("visibilitychange", onVisibilityChange);
                event.preventDefault();
                event.stopPropagation();
              });
 
              handle.addEventListener("keydown", (event) => {
-               if (state.mdMode !== "split" || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+               if (state.mdMode !== "split" || handle.inert || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+               refreshMdSplitBudget();
                const current = ui.editorSearchHost?.getBoundingClientRect().width || (workspace.getBoundingClientRect().width / 2);
-               applyWidth(current + (event.key === "ArrowLeft" ? -24 : 24));
+               if (!applyWidth(current + (event.key === "ArrowLeft" ? -24 : 24), { userResize: true })) return;
                try { scheduleMdCodeBlockLayoutRefresh(ui.mdPreview, { force: true }); } catch (_) {}
                event.preventDefault();
              });
 
-             addWindowResizeTask(() => {
+             const syncViewport = () => {
                if (state.mdMode !== "split") return;
+               if (mdSplitActivationPending) {
+                 mdSplitDeferredViewportSync = syncViewport;
+                 return;
+               }
+               refreshMdSplitBudget();
                const current = ui.editorSearchHost?.getBoundingClientRect().width || (workspace.getBoundingClientRect().width / 2);
-               applyWidth(current);
+               // Passive viewport recovery must not recommit the cancelled drag,
+               // nor materialize the restored CSS default as a pixel preference.
+               if (preserveCancelledWidth && activePointerId === null) {
+                 syncAccessibleValue();
+                 if (handle.inert) return;
+                 resyncMdSplitScroll();
+               } else if (preferredWidth === null) {
+                 // Sem escolha do usuário: manter o padrão CSS, sem materializar pixels.
+                 if (workspace.style.getPropertyValue("--md-split-editor-width")) workspace.style.removeProperty("--md-split-editor-width");
+                 syncAccessibleValue();
+                 if (handle.inert) return;
+                 resyncMdSplitScroll();
+               } else if (!applyWidth(preferredWidth)) return;
                try { scheduleMdCodeBlockLayoutRefresh(ui.mdPreview); } catch (_) {}
+             };
+             addWindowResizeTask(syncViewport);
+
+             // Observe the actual panes, including sidebar changes without a window resize.
+             // Synchronize actual geometry and availability; no extra observer or polling.
+             if ("ResizeObserver" in window && ui.editorSearchHost) {
+               const observer = new ResizeObserver(syncAccessibleValue);
+               observer.observe(workspace);
+               observer.observe(ui.editorSearchHost);
+               observerReady = true;
+             }
+             document.addEventListener("scroll", event => {
+               if (state.mdMode !== "split" || (event.target !== document &&
+                   !(event.target instanceof Element && event.target !== workspace && event.target.contains(workspace)))) return;
+               if (!accessibleRaf) accessibleRaf = requestAnimationFrame(syncAccessibleValue);
+             }, { capture: true, passive: true });
+             document.addEventListener("visibilitychange", () => {
+               if (document.visibilityState !== "visible" || state.mdMode !== "split") return;
+               refreshMdSplitBudget();
+               syncAccessibleValue();
              });
+             refreshMdSplitBudget();
+             syncMdSplitAccessibleValue();
            };
+
+           // As animações SMIL destes ícones têm um quadro estático completo.
+           const mdIconMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+           const mdIconFrames = [
+             [ui.btnMdEdit.querySelector("svg"), 1.2],
+             [ui.btnMdPreview.querySelector("svg"), 3]
+           ];
+           const syncMdIconMotion = () => {
+             for (const [icon, staticTime] of mdIconFrames) {
+               if (mdIconMotion.matches) {
+                 icon.pauseAnimations();
+                 icon.setCurrentTime(staticTime);
+               } else if (icon.animationsPaused()) {
+                 icon.setCurrentTime(0);
+                 icon.unpauseAnimations();
+               }
+             }
+           };
+           syncMdIconMotion();
+           mdIconMotion.addEventListener("change", syncMdIconMotion);
 
            ui.btnMdEdit.addEventListener("click", () => setMarkdownMode("edit"));
            ui.btnMdLivePreview.addEventListener("click", () => setMarkdownMode("split"));
@@ -18663,7 +19676,8 @@ let __mdPreviewRenderSeq = 0;
                && ui.editor.style.display !== "none";
              if (!isCurrent()) return;
              // A seleção pertence à transição síncrona do editor; frames posteriores não devem reescrevê-la.
-             try { ui.editor.setSelectionRange(start, end); }
+             const direction = tabState?.selectionDirection || "none";
+             try { ui.editor.setSelectionRange(start, end, direction); }
              catch (_) { console.warn("VIVO NOTE: seleção do editor não pôde ser restaurada."); }
              const restoredStart = ui.editor.selectionStart;
              const restoredEnd = ui.editor.selectionEnd;
@@ -18700,10 +19714,14 @@ let __mdPreviewRenderSeq = 0;
            };
 
            const updateEditorForActiveTab = ({ validatePhysical = false, focusEditor = true } = {}) => {
+             // End the active resize before rebuilding the panes or replacing their content.
+             finishMdSplitResize?.();
              editorViewGeneration += 1;
              const panel = document.getElementById('editorPanel');
              if (panel) panel.removeAttribute('aria-labelledby');
              const tab = getTab(state.activeTabId);
+             cancelMdSplitActivation();
+             deactivateMdSplit();
              if (ui.mdWorkspace) ui.mdWorkspace.classList.remove("md-split");
              clearTimeout(mdLivePreviewTimer);
 
@@ -18748,6 +19766,9 @@ let __mdPreviewRenderSeq = 0;
                  restoreEditorViewState(tabState, { focusEditor });
                  clearMdPreviewSearchHighlights();
                } else if (state.mdMode === "split") {
+                 // Keep the separator inert until the new preview has replaced the old DOM.
+                 // Geometry reads against the old preview at its new width force redundant layout.
+                 mdSplitActivationPending = true;
                  ui.mdWorkspace?.classList.add("md-split");
                  ui.editor.disabled = false;
                  ui.editorSearchHost.style.display = "flex";
@@ -18756,6 +19777,18 @@ let __mdPreviewRenderSeq = 0;
                  ui.editor.value = draft;
                  restoreEditorViewState(tabState, { focusEditor });
                  renderMarkdownPreview(draft, tab.id);
+                 const activationGeneration = editorViewGeneration;
+                 mdSplitActivationRaf = requestAnimationFrame(() => {
+                   mdSplitActivationRaf = 0;
+                   mdSplitActivationPending = false;
+                   const deferredViewportSync = mdSplitDeferredViewportSync;
+                   mdSplitDeferredViewportSync = null;
+                   if (activationGeneration !== editorViewGeneration || state.mdMode !== "split" || state.activeTabId !== tab.id) return;
+                   refreshMdSplitBudget();
+                   syncMdSplitAccessibleValue();
+                   // A real viewport event during activation still needs its ordinary clamp/recovery.
+                   deferredViewportSync?.();
+                 });
                  scheduleMdPreviewSearchRefresh({ scrollActive: false });
                  scheduleMdPreviewToTopVisibility();
                  mdSplitLastScrollSource = ui.editor;
@@ -19086,7 +20119,7 @@ let __mdPreviewRenderSeq = 0;
              setTimeout(() => input.focus(), 0);
              const res = await p;
              if (!res.ok) return null;
-             return { value: input.value.trim(), trusted: res.trusted === true };
+             return { value: input.value.trim(), raw: input.value, trusted: res.trusted === true };
            };
 
            const promptText = async (title, label, initial = "", placeholder = "") => {
@@ -19190,7 +20223,7 @@ let __mdPreviewRenderSeq = 0;
              const res = await pr;
              if (!res.ok) return null;
              const ext = rMd.checked ? "md" : "txt";
-             return { name: name.value.trim() || suggestions[ext], ext, manualName };
+             return { name: name.value.trim() || suggestions[ext], rawName: name.value, ext, manualName };
            };
 
            const findFolderTarget = ({ preferActiveTab = false } = {}) => {
@@ -19211,6 +20244,7 @@ let __mdPreviewRenderSeq = 0;
                && getNode(parentId) === parentNode && isFolder(parentNode);
              const collisionMessage = "Já existe uma entrada com esse nome na árvore. Confira os rascunhos, atualize a árvore e tente novamente.";
              const rawFolderName = await promptText("Criar pasta", "Nome da pasta", "Nova pasta");
+             if (rawFolderName === null) return;
              const folderNameError = getFsEntryNameValidationError(rawFolderName);
              if (folderNameError) return toast(folderNameError);
              const pname = normalizeFsEntryName(rawFolderName);
@@ -19274,6 +20308,28 @@ let __mdPreviewRenderSeq = 0;
              await createFolderAt(parentId);
            };
 
+           const openCreatedNoteInTab = (nodeId) => {
+             const previousFocus = state._focusTrap?.lastFocus;
+             openInTab(nodeId, { focusEditor: false });
+             const tab = getTab(state.activeTabId);
+             if (tab?.nodeId !== nodeId) return null;
+             return { tab, node: getNode(nodeId), data: state.data, root: state.fs?.rootHandle,
+               generation: editorViewGeneration, previousFocus, value: ui.editor.value,
+               start: ui.editor.selectionStart, end: ui.editor.selectionEnd, direction: ui.editor.selectionDirection };
+           };
+
+           const focusCreatedNoteAfterSync = (target) => {
+             if (!target || isFsSyncOverlayActive() || ui.app.inert || getOpenBackdrop() || !document.hasFocus()) return;
+             if (target.data !== state.data || target.root !== state.fs?.rootHandle || target.generation !== editorViewGeneration
+                 || target.tab !== getTab(state.activeTabId) || target.node !== getNode(target.tab.nodeId)
+                 || target.value !== ui.editor.value || target.start !== ui.editor.selectionStart
+                 || target.end !== ui.editor.selectionEnd || target.direction !== ui.editor.selectionDirection) return;
+             const active = document.activeElement;
+             if (active !== document.body && active !== target.previousFocus) return;
+             if (!ui.editor.disabled && ui.editor.getClientRects().length && !ui.editor.closest("[inert],[hidden]")) focusElementSafely(ui.editor);
+             else focusTabEl(target.tab.id);
+           };
+
            const createNoteAt = async (parentId) => {
              if (!isFsConnected()) return toast("Escolha a pasta raiz primeiro.");
              const parentData = state.data;
@@ -19293,9 +20349,15 @@ let __mdPreviewRenderSeq = 0;
              const res = await promptNote("Criar nota", suggestions, parentId);
              if (!res) return;
 
-             const noteNameError = getFsEntryNameValidationError(res.name);
+             // OBS-M2E2-01/-02: valida a entrada bruta (sem aparar o fim) e não duplica extensão igual à escolhida.
+             if (res.rawName && !res.rawName.trim()) return toast("Digite um nome válido para a nota.");
+             if (/[.\s]$/.test(res.rawName || "")) return toast("No Windows, nomes não podem terminar com ponto ou espaço.");
+             const noteParts = splitFsFileName(res.name);
+             const noteInputName = noteParts.ext && noteParts.ext === res.ext ? noteParts.name : res.name;
+             const noteNameError = getFsEntryNameValidationError(noteInputName);
              if (noteNameError) return toast(noteNameError);
-             const baseName = normalizeFsEntryName(res.name);
+             if (/[.\s]$/.test(noteInputName)) return toast("No Windows, nomes não podem terminar com ponto ou espaço.");
+             const baseName = normalizeFsEntryName(noteInputName);
              if (!baseName) return toast("Digite um nome válido para a nota.");
 
              if (state.data !== parentData || state.fs?.rootHandle !== parentRoot || getNode(parentId) !== parentNode
@@ -19343,82 +20405,91 @@ let __mdPreviewRenderSeq = 0;
                if (!overwriteToken) return toast("Substituição bloqueada: confirmação humana confiável ausente.");
 
                try {
-                 await withFsMutationMutex("create-note-overwrite", async () => await withFsSyncOverlay({
-                   title: "Substituindo nota…",
-                   text: "Atualizando o arquivo real e sincronizando o conteúdo em memória. Aguarde um instante.",
-                   hint: "A interface fica bloqueada só enquanto a substituição termina para evitar conflito de ações.",
-                 }, async () => {
-                   const overwriteAuthorization = consumeTrustedFsMutationToken(overwriteToken, "overwrite-file");
-                   if (!overwriteAuthorization) throw new Error("Substituição bloqueada por token inválido ou expirado.");
-                   if (state.data !== parentData || state.fs?.rootHandle !== parentRoot || getNode(parentId) !== parentNode
-                     || getFsHandleForNode(dupId) !== dupHandle || getFsHandleForNode(parentId) !== parentDirHandle
-                     || !ensureNoDirtyOpenTabsForFsMutation("substituição da nota", { nodeIds: duplicateNodeIds })) return;
-                   await appendFsAuditLog({ operation: "OVERWRITE_FILE", phase: "attempt", result: "pending", sourcePath: getNode(dupId)?.relPath || buildFsFileName(baseName, res.ext), trigger: "create-note" });
-                   await writeFsFileContent(dupId, "", { force: true, expectedPhysicalSnapshot: overwriteSnapshot });
-                   await appendFsAuditLog({ operation: "OVERWRITE_FILE", phase: "complete", result: "success", sourcePath: getNode(dupId)?.relPath || buildFsFileName(baseName, res.ext), trigger: "create-note" });
-                   const existing = getNode(dupId);
-                   if (existing && isFile(existing)) {
-                     existing.content = "";
-                     invalidateSearchCache(existing.id);
-                     updateNodeUpdatedAt(existing.id);
-                     setDirty(existing.id, false);
-                     // UX: uma nota Markdown recém-criada/substituída deve abrir pronta para edição.
-                     if (res.ext === "md") state.mdMode = "edit";
-                     openInTab(existing.id);
-                     try { saveData(); saveTabs(); saveClosedTabs(); } catch (_) {}
-                   }
-                   toast("Nota substituída ✅");
-                 }));
-               } catch (error) {
-                 toast(error?.code === "FS_NOTE_FORMAT_UNSUPPORTED" ? error.message : "Não foi possível substituir a nota.");
+                 await withFsMutationMutex("create-note-overwrite", async () => {
+                   const target = await withFsSyncOverlay({
+                       title: "Substituindo nota…",
+                       text: "Atualizando o arquivo real e sincronizando o conteúdo em memória. Aguarde um instante.",
+                       hint: "A interface fica bloqueada só enquanto a substituição termina para evitar conflito de ações.",
+                     }, async () => {
+                       const overwriteAuthorization = consumeTrustedFsMutationToken(overwriteToken, "overwrite-file");
+                       if (!overwriteAuthorization) throw new Error("Substituição bloqueada por token inválido ou expirado.");
+                       if (state.data !== parentData || state.fs?.rootHandle !== parentRoot || getNode(parentId) !== parentNode
+                         || getFsHandleForNode(dupId) !== dupHandle || getFsHandleForNode(parentId) !== parentDirHandle
+                         || !ensureNoDirtyOpenTabsForFsMutation("substituição da nota", { nodeIds: duplicateNodeIds })) return;
+                       await appendFsAuditLog({ operation: "OVERWRITE_FILE", phase: "attempt", result: "pending", sourcePath: getNode(dupId)?.relPath || buildFsFileName(baseName, res.ext), trigger: "create-note" });
+                       await writeFsFileContent(dupId, "", { force: true, expectedPhysicalSnapshot: overwriteSnapshot });
+                       await appendFsAuditLog({ operation: "OVERWRITE_FILE", phase: "complete", result: "success", sourcePath: getNode(dupId)?.relPath || buildFsFileName(baseName, res.ext), trigger: "create-note" });
+                       const existing = getNode(dupId);
+                       let target = null;
+                       if (existing && isFile(existing)) {
+                         existing.content = "";
+                         invalidateSearchCache(existing.id);
+                         updateNodeUpdatedAt(existing.id);
+                         setDirty(existing.id, false);
+                         // UX: uma nota Markdown recém-criada/substituída deve abrir pronta para edição.
+                         if (res.ext === "md") state.mdMode = "edit";
+                         target = openCreatedNoteInTab(existing.id);
+                         try { saveData(); saveTabs(); saveClosedTabs(); } catch (_) {}
+                       }
+                       toast("Nota substituída ✅");
+                       return target;
+                     });
+                     focusCreatedNoteAfterSync(target);
+                   });
+                 } catch (error) {
+                   toast(error?.code === "FS_NOTE_FORMAT_UNSUPPORTED" ? error.message : "Não foi possível substituir a nota.");
+                 }
+                 return;
                }
-               return;
-             }
 
-             try {
-               await withFsMutationMutex("create-note", async () => await withFsSyncOverlay({
-                 title: "Criando nota…",
-                 text: "Gravando a nova nota e sincronizando a árvore. Aguarde um instante.",
-                 hint: "A interface fica bloqueada só enquanto a criação termina para evitar ações concorrentes.",
-               }, async () => {
-                 if (state.data !== parentData || state.fs?.rootHandle !== parentRoot || getNode(parentId) !== parentNode
-                     || getFsHandleForNode(parentId) !== parentDirHandle
-                     || (state.fs?.lazyAttach && (await resolveFsNodeHandle(parentId, { fresh: true })) !== parentDirHandle)) return toast("A pasta de destino mudou. Abra a criação novamente.");
-                 const allowed = await ensureFsHandlePermission(parentDirHandle, "readwrite", { prompt: true });
-                 if (!allowed) return toast("Permissão de escrita não concedida para criar nota.");
-                 if (!res.manualName && (await getDefaultNoteNames(parentDirHandle))[res.ext] !== baseName) {
-                   return toast("Os nomes da pasta mudaram. Abra a criação novamente para atualizar a sugestão.");
-                 }
-                 const collisionKind = await getFsEntryCollisionKind(parentDirHandle, fileName);
-                 if (collisionKind) {
-                   const recovered = await tryFsMutationRecovery(parentRoot, parentData, () => refreshFsTree({ silent: true, serialize: false }));
-                   return toast(collisionKind === "file" ? (recovered ? "Este arquivo passou a existir no disco antes da criação. A árvore foi atualizada." : "Este arquivo passou a existir no disco. Atualização da árvore não confirmada.") : "Existe uma pasta com esse nome no disco.");
-                 }
-                 await assertFsDirectoryContext(parentRoot, parentData, [[parentId, parentDirHandle]]);
-                 const newFileHandle = await parentDirHandle.getFileHandle(fileName, { create: true });
-                 if ((await newFileHandle.getFile()).size !== 0) {
-                   await refreshFsTree({ silent: true, serialize: false });
-                   return toast("O arquivo já contém dados. A criação foi interrompida.");
-                 }
-                 if (!await isFsNamedEntryStillSame(parentDirHandle, fileName, newFileHandle)) {
-                   throw createFsTransferConflict("Arquivo substituído durante criação; nota não confirmada.");
-                 }
-                 await assertFsDirectoryContext(parentRoot, parentData, [[parentId, parentDirHandle]]);
-                 const focusId = createLocalFsFileNode({ parentId, baseName, ext: res.ext, handle: newFileHandle, content: "" });
-                 if (!focusId) throw new Error("Falha ao reconciliar a nota criada em memória.");
-                 const baselineConfirmed = await refreshNodeFsBaselineFromHandle(focusId).catch(() => false);
-                 state.selectedId = focusId;
-                 state.treeFocusId = focusId;
-                 const orderConfirmed = await persistFsFolderOrderForFolderId(parentId).catch(() => false);
-                 // UX: ao criar .md, entrar diretamente no editor; preview continua disponível pelo toggle.
-                 if (res.ext === "md") state.mdMode = "edit";
-                 openInTab(focusId);
-                 try { saveData(); saveTabs(); saveClosedTabs(); } catch (_) {}
-                 scheduleRenderTree();
-                 updateActionButtons();
-                 const pending = [!baselineConfirmed && "metadados físicos", !orderConfirmed && "ordem"].filter(Boolean);
-                 toast(pending.length ? `Nota criada no disco. Não foi possível confirmar: ${pending.join(" e ")}. Atualize a árvore.` : "Nota criada ✅");
-               }));
+               try {
+                 await withFsMutationMutex("create-note", async () => {
+                   const target = await withFsSyncOverlay({
+                   title: "Criando nota…",
+                   text: "Gravando a nova nota e sincronizando a árvore. Aguarde um instante.",
+                   hint: "A interface fica bloqueada só enquanto a criação termina para evitar ações concorrentes.",
+                 }, async () => {
+                   if (state.data !== parentData || state.fs?.rootHandle !== parentRoot || getNode(parentId) !== parentNode
+                       || getFsHandleForNode(parentId) !== parentDirHandle
+                       || (state.fs?.lazyAttach && (await resolveFsNodeHandle(parentId, { fresh: true })) !== parentDirHandle)) return toast("A pasta de destino mudou. Abra a criação novamente.");
+                   const allowed = await ensureFsHandlePermission(parentDirHandle, "readwrite", { prompt: true });
+                   if (!allowed) return toast("Permissão de escrita não concedida para criar nota.");
+                   if (!res.manualName && (await getDefaultNoteNames(parentDirHandle))[res.ext] !== baseName) {
+                     return toast("Os nomes da pasta mudaram. Abra a criação novamente para atualizar a sugestão.");
+                   }
+                   const collisionKind = await getFsEntryCollisionKind(parentDirHandle, fileName);
+                   if (collisionKind) {
+                     const recovered = await tryFsMutationRecovery(parentRoot, parentData, () => refreshFsTree({ silent: true, serialize: false }));
+                     return toast(collisionKind === "file" ? (recovered ? "Este arquivo passou a existir no disco antes da criação. A árvore foi atualizada." : "Este arquivo passou a existir no disco. Atualização da árvore não confirmada.") : "Existe uma pasta com esse nome no disco.");
+                   }
+                   await assertFsDirectoryContext(parentRoot, parentData, [[parentId, parentDirHandle]]);
+                   const newFileHandle = await parentDirHandle.getFileHandle(fileName, { create: true });
+                   if ((await newFileHandle.getFile()).size !== 0) {
+                     await refreshFsTree({ silent: true, serialize: false });
+                     return toast("O arquivo já contém dados. A criação foi interrompida.");
+                   }
+                   if (!await isFsNamedEntryStillSame(parentDirHandle, fileName, newFileHandle)) {
+                     throw createFsTransferConflict("Arquivo substituído durante criação; nota não confirmada.");
+                   }
+                   await assertFsDirectoryContext(parentRoot, parentData, [[parentId, parentDirHandle]]);
+                   const focusId = createLocalFsFileNode({ parentId, baseName, ext: res.ext, handle: newFileHandle, content: "" });
+                   if (!focusId) throw new Error("Falha ao reconciliar a nota criada em memória.");
+                   const baselineConfirmed = await refreshNodeFsBaselineFromHandle(focusId).catch(() => false);
+                   state.selectedId = focusId;
+                   state.treeFocusId = focusId;
+                   const orderConfirmed = await persistFsFolderOrderForFolderId(parentId).catch(() => false);
+                   // UX: ao criar .md, entrar diretamente no editor; preview continua disponível pelo toggle.
+                   if (res.ext === "md") state.mdMode = "edit";
+                   const target = openCreatedNoteInTab(focusId);
+                   try { saveData(); saveTabs(); saveClosedTabs(); } catch (_) {}
+                   scheduleRenderTree();
+                   updateActionButtons();
+                   const pending = [!baselineConfirmed && "metadados físicos", !orderConfirmed && "ordem"].filter(Boolean);
+                   toast(pending.length ? `Nota criada no disco. Não foi possível confirmar: ${pending.join(" e ")}. Atualize a árvore.` : "Nota criada ✅");
+                   return target;
+                 });
+                 focusCreatedNoteAfterSync(target);
+               });
              } catch (error) {
                console.error("Falha ao criar a nota:", error);
                const recovered = await tryFsMutationRecovery(parentRoot, parentData);
@@ -19522,9 +20593,14 @@ let __mdPreviewRenderSeq = 0;
              const renameMeta = getRenameDialogMeta(n);
              const renamePrompt = await promptTextWithMeta(renameMeta.title, renameMeta.fieldLabel, n.name);
              if (!renamePrompt) return;
-             const renameNameError = getFsEntryNameValidationError(renamePrompt.value);
+             // OBS-M2E2-01/-02: valida a entrada bruta (sem aparar o fim) e não duplica a extensão atual.
+             if (/[.\s]$/.test(renamePrompt.raw ?? renamePrompt.value)) return toast("No Windows, nomes não podem terminar com ponto ou espaço.");
+             const renameParts = n.type === "file" ? splitFsFileName(renamePrompt.value) : null;
+             const renameInputName = renameParts && renameParts.ext && renameParts.ext === String(n.ext || "").toLowerCase() ? renameParts.name : renamePrompt.value;
+             const renameNameError = getFsEntryNameValidationError(renameInputName);
              if (renameNameError) return toast(renameNameError);
-             const newName = normalizeFsEntryName(renamePrompt.value);
+             if (/[.\s]$/.test(renameInputName)) return toast("No Windows, nomes não podem terminar com ponto ou espaço.");
+             const newName = normalizeFsEntryName(renameInputName);
              if (!newName || newName === n.name) return;
 
              const renameNodeIds = new Set([id, ...(isFolder(n) ? descendants(id) : [])]);
@@ -20204,6 +21280,7 @@ let __mdPreviewRenderSeq = 0;
              btn.setAttribute("data-tip", label);
              btn.setAttribute("aria-label", label);
              btn.setAttribute("title", label);
+             refreshAuthorTooltip(btn);
              const sr = btn.querySelector(".sr-only");
              if (sr) sr.textContent = label;
            };
@@ -21618,6 +22695,7 @@ let __mdPreviewRenderSeq = 0;
              } else {
                endCustomizeSession();
              }
+             syncMdSplitTypography();
            };
 
            
@@ -21850,14 +22928,7 @@ let __mdPreviewRenderSeq = 0;
              btn.addEventListener('click', () => {
                const next = !getPref();
                sync(next);
-               if (typeof liveApply === 'function') {
-                 liveApply(prefKey, () => next);
-               } else {
-                 if (!state.prefs) state.prefs = defaultPrefs();
-                 state.prefs[prefKey] = next;
-                 applyPrefsToCSS();
-                 try { if (typeof updateCustomizeDirtyUI === 'function') updateCustomizeDirtyUI(); } catch (_) {}
-               }
+               liveApply(prefKey, () => next);
              });
            };
 
@@ -22032,7 +23103,7 @@ let __mdPreviewRenderSeq = 0;
                },
                {
                  title: "Recursos externos e rede",
-                 text: "A CSP mantém <code>connect-src 'none'</code> para impedir conexões JavaScript por fetch/XHR/WebSocket. Imagens ou mídias HTTPS explicitamente colocadas no Markdown ainda podem ser carregadas pelo navegador por <code>img-src/media-src</code>; imagens externas recebem <code>referrerpolicy=no-referrer</code>. Imagens locais do Markdown podem usar <code>./</code> ou <code>../</code> em relação ao arquivo atual e <code>/</code> em relação à pasta raiz autorizada; elas são lidas pelo File System Access API e expostas ao preview por URL <code>blob:</code> temporária, sem conexão de rede. SVG inline escrito diretamente no Markdown permanece suportado pelo pipeline sanitizado atual."
+                 text: "A CSP mantém <code>connect-src 'none'</code> para impedir conexões JavaScript por fetch/XHR/WebSocket. Imagens, áudio e vídeo HTTPS de outra origem no Markdown aguardam o botão Carregar; a autorização vale apenas para a exibição atual. A política de documento <code>same-origin</code> omite o Referer em requisições cross-origin. Recursos externos podem observar o acesso após a autorização. Imagens locais do Markdown podem usar <code>./</code> ou <code>../</code> em relação ao arquivo atual e <code>/</code> em relação à pasta raiz autorizada; elas são lidas pelo File System Access API e expostas ao preview por URL <code>blob:</code> temporária, sem conexão de rede. SVG inline escrito diretamente no Markdown permanece suportado pelo pipeline sanitizado atual."
                },
                {
                  title: "Backup recomendado",
@@ -22810,6 +23881,9 @@ let __mdPreviewRenderSeq = 0;
            document.addEventListener('pointerup', (e) => treeDragStopDelegated(e));
            document.addEventListener('pointercancel', (e) => treeDragStopDelegated(e, { cancelCommit: true }));
            ui.tree.addEventListener('keydown', handleTreeKeydown);
+           // V08-01: com foco num item, o contêiner sai da ordem de Tab (evita a volta por Shift+Tab); volta ao sair da árvore.
+           ui.tree.addEventListener('focusin', (e) => { if (e.target !== ui.tree) ui.tree.tabIndex = -1; });
+           ui.tree.addEventListener('focusout', (e) => { if (!ui.tree.contains(e.relatedTarget)) ui.tree.tabIndex = 0; });
            ui.tree.addEventListener('focus', (e) => {
              if (e.target !== ui.tree) return;
              const order = getTreeOrder();
@@ -22892,6 +23966,7 @@ let __mdPreviewRenderSeq = 0;
             e.preventDefault();
             const start = ui.editor.selectionStart ?? 0;
             const end = ui.editor.selectionEnd ?? start;
+            const direction = ui.editor.selectionDirection || "none";
             const value = ui.editor.value ?? "";
             const newline = "\n";
             const lineStart = value.lastIndexOf(newline, Math.max(0, start - 1)) + 1;
@@ -22916,6 +23991,9 @@ let __mdPreviewRenderSeq = 0;
                 return line;
               }).join(newline);
 
+              // Sem desindentação: não altera valor, seleção, histórico nem dirty.
+              if (removedTotal === 0) return;
+
               ui.editor.value = value.slice(0, lineStart) + updated + value.slice(blockEnd);
 
               const firstLineEnd = value.indexOf(newline, lineStart);
@@ -22923,7 +24001,7 @@ let __mdPreviewRenderSeq = 0;
               const removedFromFirstLine = firstLine.startsWith("\t") ? 1 : (firstLine.startsWith("    ") ? 4 : 0);
               const nextStart = Math.max(lineStart, start - removedFromFirstLine);
               const nextEnd = Math.max(nextStart, end - removedTotal);
-              ui.editor.setSelectionRange(nextStart, nextEnd);
+              ui.editor.setSelectionRange(nextStart, nextEnd, direction);
               dispatchEditorInputAndPersistState();
               return;
             }
@@ -22934,7 +24012,7 @@ let __mdPreviewRenderSeq = 0;
               ui.editor.value = value.slice(0, lineStart) + updated + value.slice(blockEnd);
               const nextStart = start + 1;
               const nextEnd = end + lines.length;
-              ui.editor.setSelectionRange(nextStart, nextEnd);
+              ui.editor.setSelectionRange(nextStart, nextEnd, direction);
               dispatchEditorInputAndPersistState();
               return;
             }
@@ -22979,6 +24057,11 @@ let __mdPreviewRenderSeq = 0;
                   e.stopPropagation();
                   closeContextMenus();
                 }
+                return;
+              }
+              if (dismissAuthorTooltip()) {
+                e.preventDefault();
+                e.stopPropagation();
                 return;
               }
               if (document.activeElement === ui.search && ui.search.value) {
@@ -23364,7 +24447,7 @@ let __mdPreviewRenderSeq = 0;
            const initPreviewDependencies = async () => {
              // espera libs do preview (sem travar o app)
              const ok = await waitForPreviewLibs();
-             // Segurança/offline-first: não consulta APIs externas. O mapa local ./libs/emojis.js
+             // Segurança/offline-first: não consulta APIs externas. O mapa local ./derivados/emojis.m05-candidato.js
              // continua sendo a fonte de emojis do preview. CSP: connect-src 'none'.
              if (!ok) {
                toast("⚠️ Preview MD: libs não carregaram. Verifique ./libs/");
@@ -23443,6 +24526,7 @@ let __mdPreviewRenderSeq = 0;
              updateActionButtons();
            };
 
+           bindAuthorTooltips();
            document.addEventListener("DOMContentLoaded", init);
          })();</script>
    
